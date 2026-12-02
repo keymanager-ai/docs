@@ -7,11 +7,11 @@ A KryptoVault **gateway** is a proxy connection object: a saved SOCKS or HTTP pr
 
 Gateways are assigned in two places:
 
-- **[Discovery jobs](/certificates/discovery)** — the scan runs through the assigned proxy, so it can enumerate certificates on hosts in the proxied network.
-- **[Remote deployment](/certificates/remote-deployment) SSH targets** — file pushes to the target travel through the assigned proxy.
+- **[Discovery jobs](/certificates/discovery)**: the scan runs through the assigned proxy, so it can enumerate certificates on hosts in the proxied network.
+- **[Remote deployment](/certificates/remote-deployment) SSH targets**: file pushes to the target travel through the assigned proxy.
 
 <Info>
-A gateway runs in the instance's egress path — no software is installed in your network. KryptoVault dials your existing proxy server; the proxy opens the connection to the target host. See [architecture](/get-started/architecture).
+A gateway runs in the instance's egress path; no software is installed in your network. KryptoVault dials your existing proxy server; the proxy opens the connection to the target host. See [architecture](/get-started/architecture).
 </Info>
 
 ## Proxy types
@@ -19,25 +19,25 @@ A gateway runs in the instance's egress path — no software is installed in you
 | Type | Variants | Authentication | Options |
 |---|---|---|---|
 | SOCKS | SOCKS5, SOCKS4 | Optional username and password | Remote DNS flag (see below) |
-| HTTP | HTTP CONNECT | Optional username and password | — |
+| HTTP | HTTP CONNECT | Optional username and password | None |
 
 Both types need a proxy host (hostname or IP) and a port between 1 and 65535. The proxy password is treated as sensitive connection data and is excluded from list views.
 
-The gateway's type is fixed at creation and cannot be changed later — create a new gateway if you need to switch a network path from SOCKS to HTTP or back.
+The gateway's type is fixed at creation and cannot be changed later, so create a new gateway if you need to switch a network path from SOCKS to HTTP or back.
 
 ## Remote DNS
 
-SOCKS gateways have a **remote DNS** option. When enabled, hostnames are resolved at the proxy's end of the connection rather than locally by the instance before proxying — the right choice when the instance's own resolver cannot see the target network's internal DNS.
+SOCKS gateways have a **remote DNS** option. When enabled, hostnames are resolved at the proxy's end of the connection rather than locally by the instance before proxying. This is the right choice when the instance's own resolver cannot see the target network's internal DNS.
 
 <Info>
-This flag only controls proxy-side DNS resolution for the proxied connection. It is unrelated to [Remote DNS](/certificates/remote-dns), the ACME DNS-challenge capability — nothing about a gateway affects how DNS-01 challenges are pushed or validated.
+This flag only controls proxy-side DNS resolution for the proxied connection. It is unrelated to [Remote DNS](/certificates/remote-dns), the ACME DNS-challenge capability; nothing about a gateway affects how DNS-01 challenges are pushed or validated.
 </Info>
 
 ## Gateway lifecycle
 
 <Steps>
   <Step title="Create the gateway">
-    Give it a name (unique case-insensitively, up to 100 characters — including against previously deleted gateways), choose SOCKS or HTTP, and fill in the proxy endpoint.
+    Give it a name (unique case-insensitively, up to 100 characters, even against previously deleted gateways), choose SOCKS or HTTP, and fill in the proxy endpoint.
   </Step>
   <Step title="Test the connection">
     Supply any reachable `host:port` on the far side of the proxy. KryptoVault fetches a certificate chain from that endpoint through the proxy; success within roughly 10 seconds proves the proxy path works end to end.
@@ -46,7 +46,7 @@ This flag only controls proxy-side DNS resolution for the proxied connection. It
     Attach it to discovery jobs and remote-deployment SSH targets that need this network path.
   </Step>
   <Step title="Edit or disable">
-    Connection details can be updated as your network changes. Disabling a gateway is blocked while it is assigned to a discovery job — unassign it first.
+    Connection details can be updated as your network changes. Disabling a gateway is blocked while it is assigned to a discovery job. Unassign it first.
   </Step>
   <Step title="Delete">
     Deleting a gateway is a hard delete. Discovery jobs referencing it are unassigned automatically; the gateway itself cannot be restored.
@@ -57,5 +57,5 @@ This flag only controls proxy-side DNS resolution for the proxied connection. It
 
 Two other product features share vocabulary with gateways, and neither is related:
 
-- **Remote DNS connections** are integrations with external DNS providers for ACME DNS-01 challenges. A gateway's SOCKS "remote DNS" flag is a proxy-resolution setting — see [Remote DNS](/certificates/remote-dns).
+- **Remote DNS connections** are integrations with external DNS providers for ACME DNS-01 challenges. A gateway's SOCKS "remote DNS" flag is a proxy-resolution setting. See [Remote DNS](/certificates/remote-dns).
 - **Service accounts** in the [agent API](/api-reference/introduction) are machine identities that call the instance's API. No KryptoVault software is deployed into your network to act as a gateway.

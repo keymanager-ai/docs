@@ -1,9 +1,9 @@
 ---
 title: "Certificate stores"
-description: "Logical groupings that make certificates managed — store fields, membership scope, expiry notifications, and dynamic membership rules."
+description: "Logical groupings that make certificates managed: store fields, membership scope, expiry notifications, and dynamic membership rules."
 ---
 
-A certificate store is a logical grouping of certificates — by application, environment, team, or criticality. Linking a certificate to a store is what makes it **managed**: store membership attaches owners, criticality, expiry notifications, and eligibility for [auto-renewal](/certificates/auto-renewal) and discovery auto-import. A certificate can belong to several stores at once; a certificate in none is unmanaged.
+A certificate store is a logical grouping of certificates by application, environment, team, or criticality. Linking a certificate to a store is what makes it **managed**: store membership attaches owners, criticality, expiry notifications, and eligibility for [auto-renewal](/certificates/auto-renewal) and discovery auto-import. A certificate can belong to several stores at once; a certificate in none is unmanaged.
 
 Stores never copy or move certificates. The inventory stays single (see [inventory & private keys](/certificates/inventory-private-keys)); a store is a link collection over it, like a label applied to many certificates at once.
 
@@ -14,11 +14,11 @@ Stores never copy or move certificates. The inventory stays single (see [invento
 | Name | Required, unique among stores, up to 100 characters |
 | Description | Free text, up to 500 characters |
 | Tags | Free-form labels for filtering |
-| Criticality | Low, medium, or high — required |
-| Owners | Required — one or more users responsible for the store's certificates |
-| Delete lock | ON by default — blocks deletion of the store while enabled |
+| Criticality | Low, medium, or high (required) |
+| Owners | Required: one or more users responsible for the store's certificates |
+| Delete lock | ON by default; blocks deletion of the store while enabled |
 | Membership scope | Client certificates ON by default, server certificates OFF by default, and an optional maximum certificate count |
-| Expiry notifications | Per-store policy — see below |
+| Expiry notifications | Per-store policy (see below) |
 
 ## Membership scope and EKU compatibility
 
@@ -32,7 +32,7 @@ This rule is enforced everywhere a certificate can gain a store: manual linking,
 A certificate with both EKUs needs both scope flags on. The maximum certificate count, when set, caps how many certificates the store will hold.
 
 <Note>
-Default scope is client-certificates ON, server-certificates OFF. If you create stores for TLS server certificates — the common case — enable server certificates, or issuance and discovery auto-import will reject them.
+Default scope is client-certificates ON, server-certificates OFF. If you create stores for TLS server certificates (the common case), enable server certificates, or issuance and discovery auto-import will reject them.
 </Note>
 
 ## Expiry notifications
@@ -48,22 +48,22 @@ Each store carries its own expiry notification policy, enabled by default:
 | Email recipients | Store owners | Store owners, plus any additional addresses |
 | Webhook | Off | One URL, with optional custom headers |
 
-Notifications are consolidated: one digest email and/or webhook per store per day, sent at 02:00 UTC, listing every matching certificate. Store owners receive it by default; add extra addresses or a webhook (with custom headers) as needed. Renewed and revoked certificates are excluded by default — enable the flags to include them, and a digest shows only live risk.
+Notifications are consolidated: one digest email and/or webhook per store per day, sent at 02:00 UTC, listing every matching certificate. Store owners receive it by default; add extra addresses or a webhook (with custom headers) as needed. Renewed and revoked certificates are excluded by default; enable the flags to include them, and a digest shows only live risk.
 
 <Info>
-Expiry notifications are per store, so a certificate in two stores is watched under both policies. Owners on the certificate itself get a separate daily expiry summary — see [inventory & private keys](/certificates/inventory-private-keys).
+Expiry notifications are per store, so a certificate in two stores is watched under both policies. Owners on the certificate itself get a separate daily expiry summary (see [inventory & private keys](/certificates/inventory-private-keys)).
 </Info>
 
 ## Linking and unlinking
 
-Link a certificate to a store from its detail page, in bulk from the inventory, or automatically through any of the paths above. Unlinking removes the reference only — the certificate stays in the inventory, its private key, tags, and locations untouched.
+Link a certificate to a store from its detail page, in bulk from the inventory, or automatically through any of the paths above. Unlinking removes the reference only. The certificate stays in the inventory, its private key, tags, and locations untouched.
 
 What a link affects:
 
-- **Expiry notifications** — the store's policy now covers the certificate
-- **Dashboard filters** — analytics can be scoped to one store
-- **Auto-renewal targeting** — renewal rules select certificates through their stores
-- **Discovery auto-import** — jobs with auto-import place discovered certificates into their linked stores
+- **Expiry notifications**: the store's policy now covers the certificate
+- **Dashboard filters**: analytics can be scoped to one store
+- **Auto-renewal targeting**: renewal rules select certificates through their stores
+- **Discovery auto-import**: jobs with auto-import place discovered certificates into their linked stores
 
 What it never affects: the certificate itself, which exists once in the inventory regardless of how many stores reference it.
 
@@ -83,17 +83,17 @@ Criteria combine with **OR** semantics: a certificate matches when *any* criteri
 
 Three rules govern evaluation:
 
-- Rules only **add** certificates — a certificate that stops matching is never removed from a store.
-- Scope compatibility still applies — a rule whose key usage requires serverAuth cannot add to a store with server certificates off.
-- The store's maximum certificate count is respected — once a store is full, the rule skips it.
+- Rules only **add** certificates. A certificate that stops matching is never removed from a store.
+- Scope compatibility still applies: a rule whose key usage requires serverAuth cannot add to a store with server certificates off.
+- The store's maximum certificate count is respected; once a store is full, the rule skips it.
 
 <Warning>
-Rules add silently, every day. If a regex matches too broadly, a store's population grows without anyone noticing — check a rule's matched-certificate count after you widen its criteria.
+Rules add silently, every day. If a regex matches too broadly, a store's population grows without anyone noticing. Check a rule's matched-certificate count after you widen its criteria.
 </Warning>
 
 ## Deleting stores and rules
 
-Stores and dynamic rules are **hard-deleted** — there is no recycle bin for either. Deleting a store:
+Stores and dynamic rules are **hard-deleted**. There is no recycle bin for either. Deleting a store:
 
 1. Requires delete lock to be turned off first.
 2. Unlinks every certificate from the store.

@@ -1,6 +1,6 @@
 ---
 title: "MFA"
-description: "TOTP multi-factor authentication — enrollment, recovery codes, enforcement modes, exemptions, and troubleshooting."
+description: "TOTP multi-factor authentication: enrollment, recovery codes, enforcement modes, exemptions, and troubleshooting."
 ---
 
 KryptoVault **Multi-Factor Authentication (MFA)** strengthens user authentication by adding an additional verification layer after the primary sign-in process.
@@ -78,18 +78,18 @@ MFA enrollment connects a user's KryptoVault account with an authenticator appli
 </Steps>
 
 <Note>
-  Authenticator apps list the account under the issuer label **"KeyManager"**. If a user enrolls multiple instances, each entry appears as KeyManager — rename the entry in the app to tell instances apart.
+  Authenticator apps list the account under the issuer label **"KeyManager"**. If a user enrolls multiple instances, each entry appears as KeyManager. Rename the entry in the app to tell instances apart.
 </Note>
 
 <Warning>
-  Recovery codes are shown only when MFA enrollment is completed, and each code can be used only once. Only a hash of each code is stored, so no one — including administrators — can retrieve them later.
+  Recovery codes are shown only when MFA enrollment is completed, and each code can be used only once. Only a hash of each code is stored, so no one, including administrators, can retrieve them later.
 </Warning>
 
 ## Authentication flow
 
 For enrolled users, MFA becomes part of the sign-in lifecycle.
 
-After the primary login succeeds — local [password](/access/password-policy) or [SSO](/access/sso) — the user receives only temporary access required to complete MFA verification. Full access is granted only after successful MFA verification.
+After the primary login succeeds (local [password](/access/password-policy) or [SSO](/access/sso)), the user receives only temporary access required to complete MFA verification. Full access is granted only after successful MFA verification.
 
 This applies to both:
 
@@ -154,9 +154,9 @@ They can continue without enrolling or choose not to see the optional enrollment
 
 Users manage their own MFA from the MFA section of their profile:
 
-- **Enroll** — start or re-start enrollment with a new QR code.
-- **Check status** — enrollment state, applicable enforcement mode, and the number of recovery codes remaining.
-- **Reset** — disable MFA for the account. Resetting revokes all remaining recovery codes and clears the authenticator association; re-enabling requires a full new enrollment.
+- **Enroll**: start or re-start enrollment with a new QR code.
+- **Check status**: enrollment state, applicable enforcement mode, and the number of recovery codes remaining.
+- **Reset**: disable MFA for the account. Resetting revokes all remaining recovery codes and clears the authenticator association; re-enabling requires a full new enrollment.
 
 MFA enablement and disablement are recorded as events, and email notifications are sent when an email address is available.
 
@@ -182,4 +182,4 @@ MFA usage is also available as part of event visibility, allowing event records 
 
 **Lost authenticator device.** Sign in with a recovery code, then reset MFA from the profile and re-enroll with the new device. If the recovery codes are also gone, an operator with server access can reset the user's MFA using the user management CLI (`run_cli.py`), after which the user re-enrolls at next login.
 
-**Lost recovery codes.** Recovery codes are displayed only at enrollment and cannot be retrieved later. Sign in with the authenticator, reset MFA from the profile, and re-enroll — a new set of six codes is generated on the fresh enrollment.
+**Lost recovery codes.** Recovery codes are displayed only at enrollment and cannot be retrieved later. Sign in with the authenticator, reset MFA from the profile, and re-enroll. A new set of six codes is generated on the fresh enrollment.

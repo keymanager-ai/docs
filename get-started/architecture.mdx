@@ -1,9 +1,9 @@
 ---
 title: "Architecture"
-description: "What a KryptoVault instance is, in plain terms — the application, your data, and nothing shared with anyone else."
+description: "What a KryptoVault instance is, in plain terms: the application, your data, and nothing shared with anyone else."
 ---
 
-A KryptoVault deployment is called an **instance**. It is a small set of software pieces that run together and belong entirely to you — whether KryptoVault operates it for you on dedicated infrastructure, or you run it yourself. This page explains the shape in plain terms; the [deep dive](/get-started/architecture-advanced) covers ports, schedules, and scaling for operators.
+A KryptoVault deployment is called an **instance**. It is a small set of software pieces that run together and belong entirely to you, whether KryptoVault operates it for you on dedicated infrastructure, or you run it yourself. This page explains the shape in plain terms; the [deep dive](/get-started/architecture-advanced) covers ports, schedules, and scaling for operators.
 
 ![A KryptoVault instance at a glance](/images/architecture-simple.svg)
 
@@ -11,24 +11,24 @@ A KryptoVault deployment is called an **instance**. It is a small set of softwar
 
 An instance has three parts:
 
-**1. The web interface** — the screens you and your team use in a browser: the certificate inventory, vaults, reports, and settings. It is a static web app, nothing more.
+**1. The web interface**, the screens you and your team use in a browser: the certificate inventory, vaults, reports, and settings. It is a static web app, nothing more.
 
-**2. The application** — the engine. It serves the web interface and the [Agent API](/api-reference/introduction), and it runs automation around the clock: discovery scans, certificate validation, renewal, expiry alerts, and cleanup. Work that takes time runs as background jobs, so nothing you click blocks on a long task.
+**2. The application**: the engine. It serves the web interface and the [Agent API](/api-reference/introduction), and it runs automation around the clock: discovery scans, certificate validation, renewal, expiry alerts, and cleanup. Work that takes time runs as background jobs, so nothing you click blocks on a long task.
 
-**3. Your data** — two databases, on your infrastructure:
+**3. Your data**. Two databases, on your infrastructure:
 
 - **MongoDB** keeps everything permanently: certificates, vaults and encrypted secrets, users and roles, settings, the event history.
-- **Redis** keeps short-lived things: who is logged in, queued background jobs, temporary tokens. If Redis is ever lost, everyone signs in again — no data is lost.
+- **Redis** keeps short-lived things: who is logged in, queued background jobs, temporary tokens. If Redis is ever lost, everyone signs in again; no data is lost.
 
 ## What this means for you
 
-<Check>Your data lives in your databases, in a location you choose — never in a shared multi-tenant system.</Check>
+<Check>Your data lives in your databases, in a location you choose, never in a shared multi-tenant system.</Check>
 
-<Check>Nothing is shared with other customers. Each instance has its own application, databases, network, and credentials — that is what [single-tenant](/platform/single-tenancy) means here.</Check>
+<Check>Nothing is shared with other customers. Each instance has its own application, databases, network, and credentials; that is what [single-tenant](/platform/single-tenancy) means here.</Check>
 
 <Check>The application holds no data itself. Restarting or replacing it never loses anything; everything comes back from your databases.</Check>
 
-<Check>You decide what it connects to. An instance reaches outward only to destinations you configure — your certificate authorities, DNS providers, cloud accounts, email or Slack for notifications — plus a license check with the KryptoVault control plane. See [data residency](/security/data-residency) for the full list.</Check>
+<Check>You decide what it connects to. An instance reaches outward only to destinations you configure (your certificate authorities, DNS providers, cloud accounts, email or Slack for notifications) plus a license check with the KryptoVault control plane. See [data residency](/security/data-residency) for the full list.</Check>
 
 ## Running it
 

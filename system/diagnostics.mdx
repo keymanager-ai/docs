@@ -3,13 +3,13 @@ title: "Diagnostics"
 description: "License and version status, system metrics, database and worker health, periodic tasks, and the endpoints to monitor your instance from outside."
 ---
 
-KryptoVault **Diagnostics** is the instance's operational console: license and version status, inventory counts, effective configuration, database and worker health, and the background task schedule — one place to answer "is my instance healthy, and what is it doing?"
+KryptoVault **Diagnostics** is the instance's operational console: license and version status, inventory counts, effective configuration, database and worker health, and the background task schedule. It is one place to answer "is my instance healthy, and what is it doing?"
 
 For day-to-day investigation of specific failures, start with [troubleshooting](/guides/troubleshooting); use Diagnostics when you need the instance-wide picture.
 
 ## License and version
 
-The license panel shows the current license — ID, type, customer, status, and validity — alongside the running frontend and backend versions compared against the latest released versions, so you can see at a glance whether the installation is behind.
+The license panel shows the current license (ID, type, customer, status, and validity) alongside the running frontend and backend versions compared against the latest released versions, so you can see at a glance whether the installation is behind.
 
 Version data comes from the vendor [control plane](/deployment/managed)'s license check and is cached for 10 minutes; a refresh action forces a fresh check and is recorded in the event trail. The panel also indicates whether error monitoring is enabled.
 
@@ -21,7 +21,7 @@ A set of collection counts for a quick capacity check: certificates (total, vali
 
 ## Effective configuration
 
-A read-only view of the configuration the instance is actually running with: application settings, feature flags, error-monitoring settings, control-plane connectivity, worker settings, and network/proxy settings. This is the reference to compare against when behavior does not match expectations — no setting is changed here. The license key is masked.
+A read-only view of the configuration the instance is actually running with: application settings, feature flags, error-monitoring settings, control-plane connectivity, worker settings, and network/proxy settings. This is the reference to compare against when behavior does not match expectations; no setting is changed here. The license key is masked.
 
 ## Database health
 
@@ -36,7 +36,7 @@ Each store is reported as **healthy** when it responds within 5 seconds and **de
 
 ## Worker health
 
-The background worker is checked by submitting a lightweight test job and waiting up to three seconds for its result — healthy if it responds, degraded otherwise. The check also reports queue depths: jobs waiting to run, jobs scheduled for later, and the number of registered periodic tasks.
+The background worker is checked by submitting a lightweight test job and waiting up to three seconds for its result: healthy if it responds, degraded otherwise. The check also reports queue depths: jobs waiting to run, jobs scheduled for later, and the number of registered periodic tasks.
 
 ### Queue management
 
@@ -49,7 +49,7 @@ Administrators can clear pending worker tasks:
 | All | Both |
 
 <Warning>
-Clearing worker tasks drops pending work — scheduled notifications, in-flight jobs, queued renewals — and it does not run again. Each clear is recorded in the event trail.
+Clearing worker tasks drops pending work (scheduled notifications, in-flight jobs, queued renewals) and it does not run again. Each clear is recorded in the event trail.
 </Warning>
 
 ## Periodic tasks
@@ -58,7 +58,7 @@ Every scheduled background job is listed with its name, what it does, and a live
 
 ## Ping
 
-A lightweight availability check that confirms the service is responding and returns the IP address the request reached the instance from — useful for verifying a network path or a proxy configuration.
+A lightweight availability check that confirms the service is responding and returns the IP address the request reached the instance from, useful for verifying a network path or a proxy configuration.
 
 ## Health endpoints for monitoring
 
@@ -66,10 +66,10 @@ For your own uptime checks, two endpoints answer without a sign-in:
 
 | Endpoint | Use |
 |---|---|
-| `GET /api/ready` | Readiness probe for load balancers and orchestrators — answers whenever the process can serve traffic |
+| `GET /api/ready` | Readiness probe for load balancers and orchestrators (answers whenever the process can serve traffic) |
 | `GET /api/v1/health` | Component health: API, database, cache, and worker status. Returns HTTP 400 when any component is degraded |
 
-The readiness probe is deliberately dependency-free, so an orchestrator does not restart a healthy container because a backing store is slow. The component health endpoint is the one to alert on.
+The readiness probe is dependency-free by design, so an orchestrator does not restart a healthy container because a backing store is slow. The component health endpoint is the one to alert on.
 
 ```bash
 curl https://your-instance/api/v1/health

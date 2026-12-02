@@ -8,7 +8,7 @@ Self-hosting means running the same signed container images KryptoVault ships to
 The full install is a sequence of ten steps. Set aside an hour for a first install, and read [system requirements](/deployment/system-requirements) and [configuration parameters](/deployment/config-parameters) before you start.
 
 <Info>
-  The images carry zero configuration. `.dockerignore` excludes `.env` and every `*.env` file from the build, so no secrets or deployment values are baked in — all configuration is injected at runtime through the container environment. One image runs in any environment.
+  The images carry zero configuration. `.dockerignore` excludes `.env` and every `*.env` file from the build, so no secrets or deployment values are baked in; all configuration is injected at runtime through the container environment. One image runs in any environment.
 </Info>
 
 ## Install runbook
@@ -48,7 +48,7 @@ gpg --verify customer-frontend-<v>.tar.asc customer-frontend-<v>.tar
 sha256sum -c customer-frontend-<v>.tar.sha256
 ```
 
-A failed verification means the artifact is corrupted or was not produced by the vendor — do not load it.
+A failed verification means the artifact is corrupted or was not produced by the vendor. Do not load it.
 
 </Step>
 
@@ -82,7 +82,7 @@ CONTROL_PLANE_LICENSE_KEY=<LICENSE_KEY>
 If you set `TLS_CA_BUNDLE` or any `*_CA_FILE` variable, mount the CA bundle into the container too (see [configuration parameters](/deployment/config-parameters)).
 
 <Warning>
-  `docker run --env-file` does not strip quotes or comments. A line such as `APP_ENV="production"` passes the literal quotes to the application, and a trailing `# comment` becomes part of the value. Use plain `KEY=value` lines — no quotes, no inline comments — or mount a dotenv-style file read-only at `/app/.env` instead. The process environment always wins over the mounted file, so variables passed with `-e` or `--env-file` override `/app/.env`.
+  `docker run --env-file` does not strip quotes or comments. A line such as `APP_ENV="production"` passes the literal quotes to the application, and a trailing `# comment` becomes part of the value. Use plain `KEY=value` lines (no quotes, no inline comments) or mount a dotenv-style file read-only at `/app/.env` instead. The process environment always wins over the mounted file, so variables passed with `-e` or `--env-file` override `/app/.env`.
 </Warning>
 
 </Step>
@@ -96,7 +96,7 @@ docker run -d --name kv-api \
   customer-backend:<v>
 ```
 
-The API listens with gunicorn on port 8443 inside the container. The process validates its configuration and connectivity at boot and exits early with a clear error if anything is wrong — check `docker logs kv-api` if the container exits immediately.
+The API listens with gunicorn on port 8443 inside the container. The process validates its configuration and connectivity at boot and exits early with a clear error if anything is wrong. Check `docker logs kv-api` if the container exits immediately.
 
 </Step>
 
@@ -105,13 +105,13 @@ The API listens with gunicorn on port 8443 inside the container. The process val
 Override the default gunicorn command to run the background worker:
 
 ```bash
-# Primary worker — queued tasks, periodic schedules, stale-lock cleanup
+# Primary worker: queued tasks, periodic schedules, stale-lock cleanup
 docker run -d --name kv-worker-primary \
   --env-file .env \
   customer-backend:<v> \
   python run_worker.py
 
-# Secondary worker — queued tasks only, for extra capacity
+# Secondary worker: queued tasks only, for extra capacity
 docker run -d --name kv-worker-secondary \
   --env-file .env \
   customer-backend:<v> \
@@ -133,7 +133,7 @@ docker run -d --name kv-frontend \
   customer-frontend:<v>
 ```
 
-The frontend container serves the static application with nginx on port 8080. The three `VITE_*` variables are resolved at runtime from `/env/config.json`, which the container generates from its environment — see [configuration parameters](/deployment/config-parameters). Set `VITE_REACT_APP_SENTRY_DSN` only if you run a Sentry project for the frontend; leave it out to disable frontend error reporting.
+The frontend container serves the static application with nginx on port 8080. The three `VITE_*` variables are resolved at runtime from `/env/config.json`, which the container generates from its environment. See [configuration parameters](/deployment/config-parameters). Set `VITE_REACT_APP_SENTRY_DSN` only if you run a Sentry project for the frontend; leave it out to disable frontend error reporting.
 
 </Step>
 
@@ -148,9 +148,9 @@ docker run -it --rm \
   python3 run_cli.py
 ```
 
-Choose **Install MongoDB**, then **Full install** (option 4). This creates all collections, creates indexes, and seeds default data. Each step is idempotent — re-running it on an initialized database changes nothing.
+Choose **Install MongoDB**, then **Full install** (option 4). This creates all collections, creates indexes, and seeds default data. Each step is idempotent: re-running it on an initialized database changes nothing.
 
-The seeding step prints a **one-time generated default admin credential** on the console. Store it securely, sign in with it, and complete the forced password reset at first login. The credential is not stored anywhere and cannot be recovered — if it is lost, re-running seeding on an already-seeded database inserts nothing and prints nothing.
+The seeding step prints a **one-time generated default admin credential** on the console. Store it securely, sign in with it, and complete the forced password reset at first login. The credential is not stored anywhere and cannot be recovered. If it is lost, re-running seeding on an already-seeded database inserts nothing and prints nothing.
 
 </Step>
 
@@ -167,17 +167,17 @@ Place a TLS-terminating load balancer in front of both ports: `:8443` for the AP
 Probe the health endpoints before handing the instance to users:
 
 ```bash
-# Readiness — for load balancers and orchestrators, no auth required
+# Readiness: for load balancers and orchestrators, no auth required
 curl https://kv-api.example.com/api/ready
 
-# Health — checks MongoDB, Redis, and worker liveness
+# Health: checks MongoDB, Redis, and worker liveness
 curl https://kv-api.example.com/api/v1/health
 
 # Frontend container health
 curl https://kv.example.com/health
 ```
 
-`GET /api/v1/health` reports MongoDB and Redis connectivity, worker liveness, and system CPU, memory, and disk; it returns `400` when a dependency is degraded. Deeper checks (license, database details, periodic tasks) are available under `GET /api/v1/system/diagnostics/*` for authenticated administrators — see [Diagnostics](/system/diagnostics).
+`GET /api/v1/health` reports MongoDB and Redis connectivity, worker liveness, and system CPU, memory, and disk; it returns `400` when a dependency is degraded. Deeper checks (license, database details, periodic tasks) are available under `GET /api/v1/system/diagnostics/*` for authenticated administrators. See [Diagnostics](/system/diagnostics).
 
 ## Where to go next
 

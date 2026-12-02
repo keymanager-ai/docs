@@ -1,9 +1,9 @@
 ---
 title: "Agent API"
-description: "The integration API for third-party apps and automation on your KryptoVault instance — certificates and secrets over HTTPS."
+description: "The integration API for third-party apps and automation on your KryptoVault instance: certificates and secrets over HTTPS."
 ---
 
-The Agent API is how external systems talk to a KryptoVault instance. Scripts, CI pipelines, deployment tooling, and monitoring agents authenticate with a **service account**, receive a Bearer token, and work with the same certificate inventory and secret vaults the KryptoVault UI uses — through a dedicated, deliberately narrow API surface.
+The Agent API is how external systems talk to a KryptoVault instance. Scripts, CI pipelines, deployment tooling, and monitoring agents authenticate with a **service account**, receive a Bearer token, and work with the same certificate inventory and secret vaults the KryptoVault UI uses, through a dedicated, narrow API surface.
 
 Because every KryptoVault deployment is single-tenant, the Agent API is served by **your instance**, under your domain, with your data. There is no shared gateway and no shared credentials.
 
@@ -50,5 +50,5 @@ Every response includes an `X-API-Version` header with the backend version of yo
 </CardGroup>
 
 <Note>
-The Agent API is a read-heavy, integration-focused surface. Managing users, roles, discovery jobs, issuers, and other platform configuration is done through the KryptoVault UI by human users — not through the Agent API.
+The Agent API is a read-heavy, integration-focused surface. Managing users, roles, discovery jobs, issuers, and other platform configuration is done through the KryptoVault UI by human users, not through the Agent API.
 </Note>

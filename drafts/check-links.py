@@ -78,7 +78,7 @@ HREF_RE = re.compile(r'href=["\'](/[^"\']+)["\']')
 IMG_RE = re.compile(r'!\[[^\]]*\]\((/[^)\s]+)\)')
 FRONT_RE = re.compile(r'^---\n(.*?)\n---\n', re.DOTALL)
 
-valid_targets = set(nav_pages) | {"index", "changelog"}
+valid_targets = set(nav_pages) | {"index"}
 static_assets = set()
 for dirpath, dirnames, filenames in os.walk(ROOT):
     dirnames[:] = [d for d in dirnames if d not in (".git", ".claude", "drafts", "node_modules")]

@@ -5,7 +5,7 @@ description: "The interactive user model, and how administrators create, edit, d
 
 Every person who signs in to your KryptoVault instance does so with a **user account**. Administrators create and manage these accounts under Settings → Access Management → Users: they set the username, email, roles, and initial password, and they control the account's status for its whole lifecycle.
 
-KryptoVault distinguishes two account types. This page covers **interactive users** — humans who sign in with local credentials or [SSO](/access/sso). Non-human identities that authenticate to the [Agent API](/api-reference/introduction) are [service accounts](/access/service-accounts), managed separately.
+KryptoVault distinguishes two account types. This page covers **interactive users**: humans who sign in with local credentials or [SSO](/access/sso). Non-human identities that authenticate to the [Agent API](/api-reference/introduction) are [service accounts](/access/service-accounts), managed separately.
 
 <CardGroup cols={2}>
   <Card title="Interactive users" icon="user">
@@ -40,7 +40,7 @@ A user record carries identity, authorization, and authentication state in one p
     Provide a unique username, a valid email, a display name, and any tags or description.
   </Step>
   <Step title="Assign roles">
-    Select one or more roles. Roles are optional at creation — a user with no roles can sign in but sees nothing until a role is granted.
+    Select one or more roles. Roles are optional at creation; a user with no roles can sign in but sees nothing until a role is granted.
   </Step>
   <Step title="Set the initial password">
     Provide a password that satisfies the [password policy](/access/password-policy), or use a generated temporary password. `require_reset_on_next_login` defaults to **on**, so the user must set their own password after first login.
@@ -59,7 +59,7 @@ A user record carries identity, authorization, and authentication state in one p
 Administrators can update a user's profile fields, role assignments, password, and account status. Two guards apply:
 
 - You cannot deactivate your own account.
-- You cannot deactivate a **protected user** — accounts flagged as non-deletable, such as the `root` account created at install.
+- You cannot deactivate a **protected user**: accounts flagged as non-deletable, such as the `root` account created at install.
 
 <Warning>
   Deactivating a user takes effect immediately: every live [session](/access/session-management) the user holds is revoked at the moment of deactivation. The user does not get to finish a session already in progress.
@@ -71,7 +71,7 @@ Multiple users can be activated or blocked in a single operation. The same guard
 
 ## Deleting users
 
-Deletion is soft: the account moves to the [recycle bin](/system/recycle-bin) with its deletion time and actor recorded, and its live sessions are revoked. The same guards apply — you cannot delete your own account or a protected user.
+Deletion is soft: the account moves to the [recycle bin](/system/recycle-bin) with its deletion time and actor recorded, and its live sessions are revoked. The same guards apply; you cannot delete your own account or a protected user.
 
 A soft-deleted user can be restored from the recycle bin. When it is **permanently purged**, KryptoVault first strips every dangling reference to it:
 
@@ -98,4 +98,4 @@ Each row shows the user's roles, status, active session count, last active time,
 
 ## Users and SSO
 
-KryptoVault does not provision users from an identity provider. Accounts must exist locally **before** they can sign in with SSO — SSO maps the identifier returned by your IdP to an existing account, typically by email or username. There is no just-in-time provisioning. See [SSO](/access/sso) for provider setup and the sign-in flow.
+KryptoVault does not provision users from an identity provider. Accounts must exist locally **before** they can sign in with SSO. SSO maps the identifier returned by your IdP to an existing account, typically by email or username. There is no just-in-time provisioning. See [SSO](/access/sso) for provider setup and the sign-in flow.

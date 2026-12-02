@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting"
-description: "Symptom-to-fix diagnosis for KryptoVault — sign-in, discovery, renewal and issuance, and system health, plus how to capture a trace id before reporting a problem."
+description: "Symptom-to-fix diagnosis for KryptoVault: sign-in, discovery, renewal and issuance, and system health, plus how to capture a trace id before reporting a problem."
 ---
 
 When something doesn't work, start from the symptom. This page maps symptoms to their likely cause and fix, grouped by area. Work down the table for your area; when a table doesn't resolve it, the last section explains what to capture before you report the problem.
@@ -11,7 +11,7 @@ When something doesn't work, start from the symptom. This page maps symptoms to 
 Three behaviors are regularly reported as bugs and are all intentional:
 
 - A discovery run that finds **zero new certificates** is marked **failed**.
-- ACME challenge TXT records are **left in place** after issuance — they are harmless single-use values.
+- ACME challenge TXT records are **left in place** after issuance; they are harmless single-use values.
 - All of a user's sessions end when their **password changes, role changes, or account is deactivated**.
 
 </Info>
@@ -21,50 +21,50 @@ Three behaviors are regularly reported as bugs and are all intentional:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Account is locked | The lockout policy triggered after failed sign-in attempts | Wait for the lockout to expire, or ask an administrator to unlock the account |
-| Password reset link is rejected | Reset links expire — 2 hours by default | Request a fresh link and complete the reset promptly |
-| SSO sign-in fails: user not found | SSO users must be pre-provisioned — the account has to exist before first sign-in | An administrator creates the [user](/access/users) with SSO access enabled, then the user signs in again — see [SSO](/access/sso) |
-| MFA code is rejected | Clock skew on the device (TOTP is time-based), or the attempt cap | Sync the device's clock and generate a fresh code — a temporary token allows 3 attempts. Lost authenticator: sign in with a [recovery code](/access/mfa), then re-enroll MFA; an administrator can also reset the user's MFA |
-| All sessions ended unexpectedly | Password change, role change, or account deactivation — each revokes sessions by design | Sign in again; see [session management](/access/session-management) |
+| Password reset link is rejected | Reset links expire (2 hours by default) | Request a fresh link and complete the reset promptly |
+| SSO sign-in fails: user not found | SSO users must be pre-provisioned: the account has to exist before first sign-in | An administrator creates the [user](/access/users) with SSO access enabled, then the user signs in again; see [SSO](/access/sso) |
+| MFA code is rejected | Clock skew on the device (TOTP is time-based), or the attempt cap | Sync the device's clock and generate a fresh code (a temporary token allows 3 attempts). Lost authenticator: sign in with a [recovery code](/access/mfa), then re-enroll MFA; an administrator can also reset the user's MFA |
+| All sessions ended unexpectedly | Password change, role change, or account deactivation (each revokes sessions by design) | Sign in again; see [session management](/access/session-management) |
 
 ## Discovery
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| A run found nothing and is marked failed | A run that discovers zero new certificates is marked failed — a clean scope with nothing new looks like a failure | Check that the hosts are reachable, the ports are open, and the target actually serves TLS; use quick discovery against a single host to test one target; check that [blacklist filtering](/certificates/discovery) isn't excluding the targets; targets on isolated networks need a [gateway](/system/gateways) |
-| A job has been in progress for hours | Stale-job recovery | Jobs in progress longer than the configured maximum runtime — 12 hours by default — are force-completed with a failure status by the periodic recovery task; no action is needed |
+| A run found nothing and is marked failed | A run that discovers zero new certificates is marked failed; a clean scope with nothing new looks like a failure | Check that the hosts are reachable, the ports are open, and the target actually serves TLS; use quick discovery against a single host to test one target; check that [blacklist filtering](/certificates/discovery) isn't excluding the targets; targets on isolated networks need a [gateway](/system/gateways) |
+| A job has been in progress for hours | Stale-job recovery | Jobs in progress longer than the configured maximum runtime (12 hours by default) are force-completed with a failure status by the periodic recovery task; no action is needed |
 | Cloudflare or Route 53 returns an empty host list | API token permissions | Check the token's permissions in the provider console; listing failures degrade to empty host lists rather than errors, so a permission problem looks like "no hosts" |
-| Scheduled scans didn't run | Blackout window | Blackout window times are interpreted in **IST (Asia/Kolkata)** — convert your local time before assuming a scan was missed. Quick discovery ignores the blackout window |
+| Scheduled scans didn't run | Blackout window | Blackout window times are interpreted in **IST (Asia/Kolkata)**; convert your local time before assuming a scan was missed. Quick discovery ignores the blackout window |
 
 ## Renewal and issuance
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Auto-renewal skipped a certificate | Missing prerequisites on the certificate | The certificate needs a linked [Remote CA](/certificates/remote-ca). It is also skipped when it was already renewed, when a renewal CSR is still pending, or when there are no stored credentials to reuse — check the certificate's renewal logs, and see [auto-renewal](/certificates/auto-renewal) |
-| ACME DNS-01 challenge fails validation | TXT record propagation | The pushed TXT record uses a 300-second TTL by default — wait, then re-validate from the CSR; confirm the [Remote DNS](/certificates/remote-dns) connection's selected domains cover the challenged domain |
+| Auto-renewal skipped a certificate | Missing prerequisites on the certificate | The certificate needs a linked [Remote CA](/certificates/remote-ca). It is also skipped when it was already renewed, when a renewal CSR is still pending, or when there are no stored credentials to reuse; check the certificate's renewal logs, and see [auto-renewal](/certificates/auto-renewal) |
+| ACME DNS-01 challenge fails validation | TXT record propagation | The pushed TXT record uses a 300-second TTL by default. Wait, then re-validate from the CSR; confirm the [Remote DNS](/certificates/remote-dns) connection's selected domains cover the challenged domain |
 | Challenge TXT records remain after issuance | By design | Records left in place after issuance are harmless; clean them up at your DNS provider if you prefer |
-| A CSR has been stuck in `validating` | Worker cadence | The validation worker runs every 45 minutes — wait for the next pass, or trigger the CSR validation task manually from [Diagnostics](/system/diagnostics) |
-| Let's Encrypt certificates don't appear for import | Certificate sync is not available for Let's Encrypt | Sync is supported for ZeroSSL and HashiCorp Vault PKI connections only — see [Remote CA](/certificates/remote-ca) |
+| A CSR has been stuck in `validating` | Worker cadence | The validation worker runs every 45 minutes; wait for the next pass, or trigger the CSR validation task manually from [Diagnostics](/system/diagnostics) |
+| Let's Encrypt certificates don't appear for import | Certificate sync is not available for Let's Encrypt | Sync is supported for ZeroSSL and HashiCorp Vault PKI connections only; see [Remote CA](/certificates/remote-ca) |
 
 ## System health
 
-Start with the two health endpoints — both work without authentication:
+Start with the two health endpoints. Both work without authentication:
 
 ```bash
-# Readiness — for load balancers and monitoring probes
+# Readiness: for load balancers and monitoring probes
 curl https://<your-api-host>/api/ready
 
-# Health — checks MongoDB, Redis, worker liveness, and system resources
+# Health: checks MongoDB, Redis, worker liveness, and system resources
 curl https://<your-api-host>/api/v1/health
 ```
 
-`GET /api/v1/health` returns **400 when something is degraded, and the payload names the component**. For authenticated depth — database latency and health, worker liveness, queue depths, and the periodic task list — open [Diagnostics](/system/diagnostics).
+`GET /api/v1/health` returns **400 when something is degraded, and the payload names the component**. For authenticated depth (database latency and health, worker liveness, queue depths, and the periodic task list), open [Diagnostics](/system/diagnostics).
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Health endpoint returns 400 | A dependency is degraded | Read the response payload — it names the failing component — then open Diagnostics for database and worker detail |
+| Health endpoint returns 400 | A dependency is degraded | Read the response payload (it names the failing component), then open Diagnostics for database and worker detail |
 | Periodic tasks stopped running | No primary worker | Periodic schedules run only on the **primary** worker; secondary workers process queued tasks only. Start the primary worker |
-| Queues keep growing | Workers down or saturated | Restart the workers, or add secondary workers for capacity. Clearing queues from Diagnostics drops the pending work — use it with care |
-| Database is degraded | Connectivity or TLS settings | Check MongoDB and Redis connectivity; in production, Redis TLS verification should be set to `required` — see [configuration parameters](/deployment/config-parameters) |
+| Queues keep growing | Workers down or saturated | Restart the workers, or add secondary workers for capacity. Clearing queues from Diagnostics drops the pending work; use it with care |
+| Database is degraded | Connectivity or TLS settings | Check MongoDB and Redis connectivity; in production, Redis TLS verification should be set to `required` (see [configuration parameters](/deployment/config-parameters)) |
 
 ## Getting help
 
@@ -72,10 +72,10 @@ When the tables above don't resolve it, capture context before reporting:
 
 <Steps>
   <Step title="Capture the trace id">
-    Every API response carries an `X-Trace-ID` header, and Diagnostics shows the trace id. Quote it — it identifies the exact request in the instance's logs.
+    Every API response carries an `X-Trace-ID` header, and Diagnostics shows the trace id. Quote it; it identifies the exact request in the instance's logs.
   </Step>
   <Step title="Check Events">
-    Open [Events](/system/events-audit) and filter the system category for entries near the time of the problem — a matching system event often names the failing component directly.
+    Open [Events](/system/events-audit) and filter the system category for entries near the time of the problem. A matching system event often names the failing component directly.
   </Step>
   <Step title="Report the problem">
     Use Report a Bug from Diagnostics. See [support](/help/support) for what to include in the report.

@@ -5,12 +5,12 @@ description: "Where every byte of KryptoVault data lives, the complete list of w
 
 Your data lives where your instance runs. There is no KryptoVault-operated central database and no cross-customer copy: the instance's MongoDB is the only durable home your data has, and it sits inside the deployment you chose.
 
-This page states that rule, defines what counts as your data, and lists every kind of traffic that can leave an instance — so a residency or data-protection review can start from the complete picture instead of assumptions.
+This page states that rule, defines what counts as your data, and lists every kind of traffic that can leave an instance, so a residency or data-protection review can start from the complete picture instead of assumptions.
 
 ## The rule
 
 - **Self-hosted:** the instance runs in your datacenter or cloud account against a MongoDB you operate. Your data is wherever you put it.
-- **Managed dedicated instance:** you choose the region or geolocation at deployment, and the infrastructure — including the databases — stays in it.
+- **Managed dedicated instance:** you choose the region or geolocation at deployment, and the infrastructure, including the databases, stays in it.
 
 Either way the deployment is single-tenant. See [deployment models](/deployment/deployment-models) for who operates which parts in each model.
 
@@ -22,10 +22,10 @@ Everything the instance stores, which is everything in your MongoDB:
 - Secrets and their encrypted versions, in [vaults](/secrets/vaults)
 - Users, roles, and service accounts
 - Events and vault access logs
-- Job history — discovery scans, validations, renewals
+- Job history: discovery scans, validations, renewals
 - Instance configuration and settings
 
-Ephemeral state — sessions, lockouts, the task queue, caches — lives in your Redis, inside the same deployment.
+Ephemeral state (sessions, lockouts, the task queue, caches) lives in your Redis, inside the same deployment.
 
 ## What leaves the instance
 
@@ -36,14 +36,14 @@ Two categories of outbound traffic, and only two.
 - Discovery targets
 - [Remote CAs](/certificates/remote-ca) and [Remote DNS](/certificates/remote-dns) providers
 - Cloud connectors
-- Notification channels — email and [Slack](/system/notifications)
+- Notification channels: email and [Slack](/system/notifications)
 - Event-forwarding destinations
 - The AI provider, only if the [AI gateway](/system/ai-gateway) is enabled
 - SSH deployment targets
 
 All of it can be routed through a SOCKS or HTTP [gateway](/system/gateways) when the targets sit on networks the instance cannot reach directly.
 
-**2. The vendor control plane.** The license check sends your license key, the frontend and backend versions, and whether Sentry is enabled. In-product bug reports — which include the license key — are sent only when you explicitly submit one. There is no other telemetry.
+**2. The vendor control plane.** The license check sends your license key, the frontend and backend versions, and whether Sentry is enabled. In-product bug reports, which include the license key, are sent only when you explicitly submit one. There is no other telemetry.
 
 <Info>
 Sentry error reporting is optional and DSN-gated: it is off unless you enable it, and PII is off by default.
@@ -55,7 +55,7 @@ Between the license check and any bug reports you submit, the vendor's view of y
 
 ## Backups
 
-Your MongoDB backups contain the same data as the live database — encrypted secrets, certificates and private keys, and everything else — and carry the same residency obligations. A snapshot or dump stored in another region is data in another region. See [backup & restore](/deployment/backup-restore).
+Your MongoDB backups contain the same data as the live database (encrypted secrets, certificates and private keys, and everything else) and carry the same residency obligations. A snapshot or dump stored in another region is data in another region. See [backup & restore](/deployment/backup-restore).
 
 <Note>
 One instance, one customer: no shared database, network, or credentials means your data never commingles with another customer's. See [single-tenancy & isolation](/platform/single-tenancy).

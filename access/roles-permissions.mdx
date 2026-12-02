@@ -29,11 +29,11 @@ Every instance is installed with three **system roles**, one per target. Each gr
 
 System roles are immutable: they cannot be edited, deactivated, or deleted.
 
-The `root` user created at install holds all three system roles, which makes it the instance's initial administrator. There is no separate "super admin" role — full administrative access is simply the union of the three system roles, and any custom role can be shaped to grant less.
+The `root` user created at install holds all three system roles, which makes it the instance's initial administrator. There is no separate "super admin" role; full administrative access is simply the union of the three system roles, and any custom role can be shaped to grant less.
 
 ## Custom roles
 
-Administrators create custom roles for tighter scoping — for example, a certificate role that can read the inventory and run discovery but never manage private keys, or a system role limited to event read access.
+Administrators create custom roles for tighter scoping, for example a certificate role that can read the inventory and run discovery but never manage private keys, or a system role limited to event read access.
 
 - A custom role can target any of the three targets.
 - New custom roles are created **inactive** and stay unavailable for assignment until activated, so you can build the permission set calmly before anyone holds it.
@@ -45,9 +45,9 @@ Administrators create custom roles for tighter scoping — for example, a certif
 
 ## The permission catalog
 
-Permissions follow the naming pattern `<target>:<resource>:<action>` — for example `certificate:csr:sign` or `system:users:create`. Key vault permissions use the `kv:` prefix for the `key_vault` target, as in `kv:secrets:read_secret`.
+Permissions follow the naming pattern `<target>:<resource>:<action>`, for example `certificate:csr:sign` or `system:users:create`. Key vault permissions use the `kv:` prefix for the `key_vault` target, as in `kv:secrets:read_secret`.
 
-The catalog holds **145 role-assignable permissions**: 77 for the certificate target, 48 for system, and 20 for key vault. Two further groups exist outside the catalog — temporary permissions used internally during [MFA](/access/mfa) verification, and a default permission granted to every authenticated caller — and neither is role-assignable.
+The catalog holds **145 role-assignable permissions**: 77 for the certificate target, 48 for system, and 20 for key vault. Two further groups exist outside the catalog (temporary permissions used internally during [MFA](/access/mfa) verification, and a default permission granted to every authenticated caller), and neither is role-assignable.
 
 Representative permissions per target:
 
@@ -57,7 +57,7 @@ Representative permissions per target:
 | `key_vault` | `kv:vaults:read` / `create` / `delete`, `kv:vaults:secret_unwrap`, `kv:secrets:read_secret`, `kv:protection_keys:create`, `kv:reports:read` |
 | `system` | `system:users:create`, `system:roles:update`, `system:auth_settings:manage_sso`, `system:service_accounts:read`, `system:events:read`, `system:recycle_bin:restore`, `system:diagnostics:read` |
 
-You do not need to memorize the catalog. The role editor presents the full permission tree, grouped by module and resource, with parent modules that select or clear all of their child actions. The tree is also the authoritative source when creating or editing a role — every permission you assign is validated against it.
+You do not need to memorize the catalog. The role editor presents the full permission tree, grouped by module and resource, with parent modules that select or clear all of their child actions. The tree is also the authoritative source when creating or editing a role: every permission you assign is validated against it.
 
 ## Custom role lifecycle
 
@@ -79,12 +79,12 @@ You do not need to memorize the catalog. The role editor presents the full permi
 ## Semantics that matter
 
 <Warning>
-  Editing a role — changing its permissions, or deactivating it — **force-logs-out every user assigned to that role**. Assignees must sign in again to receive the new permission set, so no session keeps operating on permissions that were just removed or changed.
+  Editing a role (changing its permissions, or deactivating it) **force-logs-out every user assigned to that role**. Assignees must sign in again to receive the new permission set, so no session keeps operating on permissions that were just removed or changed.
 </Warning>
 
 Other rules to keep in mind:
 
-- **Role deletion is hard.** A deleted role is removed immediately — it is first stripped from every user who holds it (their sessions end), then the role record itself is destroyed. There is no recycle-bin recovery for roles.
+- **Role deletion is hard.** A deleted role is removed immediately: it is first stripped from every user who holds it (their sessions end), then the role record itself is destroyed. There is no recycle-bin recovery for roles.
 - **System roles cannot be edited or deleted.** Bulk deactivation skips them rather than failing.
 - **Inactive roles grant nothing.** Permissions are only collected from roles that are active at login; a deactivated role stops contributing permissions at the assignee's next sign-in (and ends their current sessions immediately).
 

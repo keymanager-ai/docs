@@ -6,7 +6,7 @@ description: "Review, restore, or permanently purge soft-deleted certificates, C
 KryptoVault **Recycle Bin** is the recovery layer for deleted resources. Instead of removing a resource outright, KryptoVault marks it deleted and moves it to the bin, where authorized users can review it, restore it, or permanently delete it. Deleting by mistake costs a restore, not a rebuild.
 
 <Info>
-Items stay in the bin until they are restored, permanently deleted, or removed by the retention policy. Not every resource passes through the bin — see [what never reaches the bin](#what-never-reaches-the-bin).
+Items stay in the bin until they are restored, permanently deleted, or removed by the retention policy. Not every resource passes through the bin. See [what never reaches the bin](#what-never-reaches-the-bin).
 </Info>
 
 ## Supported categories
@@ -71,10 +71,10 @@ Purging also strips the references other resources hold to the deleted item, so 
 
 Auto-delete removes bin items once they have been retained past a configurable period:
 
-- **Enabled** — off by default. When it is off, nothing is ever removed automatically.
-- **Retention period** — how many days deleted items remain recoverable; 30 days by default.
+- **Enabled**: off by default. When it is off, nothing is ever removed automatically.
+- **Retention period**: how many days deleted items remain recoverable; 30 days by default.
 
-Enabling auto-delete (or shortening retention) immediately purges everything already past the new window — the setting is evaluated on save, not only on the next sweep. After that, a daily sweep at **12:00 UTC** applies the policy. Each sweep records an audit event with the total removed and the count per category; a failed sweep raises a system event.
+Enabling auto-delete (or shortening retention) immediately purges everything already past the new window. The setting is evaluated on save, not only on the next sweep. After that, a daily sweep at **12:00 UTC** applies the policy. Each sweep records an audit event with the total removed and the count per category; a failed sweep raises a system event.
 
 ## What never reaches the bin
 
@@ -85,26 +85,26 @@ These resources are hard-deleted on the spot, with no recovery window:
 | Certificate stores | Store deletion |
 | Dynamic membership rules | Rule deletion (or their owning store's deletion) |
 | Roles | Role deletion |
-| Gateways | Gateway deletion — see [gateways](/system/gateways) |
+| Gateways | Gateway deletion (see [gateways](/system/gateways)) |
 | Remote CA connections | Connection deletion |
 | Remote DNS connections | Connection deletion |
 | Discovery jobs | Job deletion |
 | Secret versions | Version deletion (the active version cannot be deleted) |
 | Vault access logs | Access-log deletion |
-| Events | Retention pruning and manual deletion — see [events & audit](/system/events-audit) |
+| Events | Retention pruning and manual deletion (see [events & audit](/system/events-audit)) |
 
 <Warning>
-One purge reaches **into** the bin: when issuer blacklisting is enabled, the daily blacklist sweep hard-deletes matching issuers — including soft-deleted ones — so a blacklisted issuer cannot be restored. See [issuers](/certificates/issuers).
+One purge reaches **into** the bin: when issuer blacklisting is enabled, the daily blacklist sweep hard-deletes matching issuers (including soft-deleted ones), so a blacklisted issuer cannot be restored. See [issuers](/certificates/issuers).
 </Warning>
 
 ## Soft or hard, per resource
 
 | Resource | Deletion model |
 |---|---|
-| Certificates, CSRs, issuers, vaults, secrets, protection keys, users, service accounts | Soft — recycle bin, restorable |
-| Certificate stores, dynamic membership rules, roles, gateways, Remote CA and Remote DNS connections, discovery jobs | Hard — deleted immediately |
-| Secret versions, vault access logs | Hard — deleted immediately |
-| Events | Hard — pruned by retention, never in the bin |
+| Certificates, CSRs, issuers, vaults, secrets, protection keys, users, service accounts | Soft: recycle bin, restorable |
+| Certificate stores, dynamic membership rules, roles, gateways, Remote CA and Remote DNS connections, discovery jobs | Hard: deleted immediately |
+| Secret versions, vault access logs | Hard: deleted immediately |
+| Events | Hard: pruned by retention, never in the bin |
 
 ## Access control
 

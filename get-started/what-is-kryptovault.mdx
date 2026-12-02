@@ -1,13 +1,13 @@
 ---
 title: "What is KryptoVault"
-description: "A unified platform to discover, issue, and manage the full lifecycle of your certificates and secrets — with the security controls a credential store demands."
+description: "A unified platform to discover, issue, and manage the full lifecycle of your certificates and secrets, with the security controls a credential store demands."
 ---
 
 KryptoVault is a lifecycle and security management platform for the machine credentials that hold your infrastructure together: **TLS/PKI certificates** and **secrets** (API keys, tokens, passwords, SSH and encryption keys). It gives you one place to find every credential, govern who and what can use it, and act before anything expires or leaks.
 
 ## The problem it solves
 
-Certificates and secrets sprawl across servers, load balancers, pipelines, and cloud accounts. They're issued by different teams, stored in different places, and forgotten until something breaks — an expired cert takes down a service, or a leaked key becomes an incident. KryptoVault replaces that sprawl with a single inventory, a consistent set of controls, and automation around the parts that fail silently.
+Certificates and secrets sprawl across servers, load balancers, pipelines, and cloud accounts. They're issued by different teams, stored in different places, and forgotten until something breaks: an expired cert takes down a service, or a leaked key becomes an incident. KryptoVault replaces that sprawl with a single inventory, a consistent set of controls, and automation around the parts that fail silently.
 
 ## The platform
 
@@ -19,19 +19,19 @@ KryptoVault is organized into two modules and a shared platform layer.
   </Card>
 
   <Card title="Secrets Management (Key Vault)" icon="key" href="/secrets/overview">
-    Store secrets in access-controlled vaults, versioned and typed, encrypted under protection keys you choose — local, AWS KMS, or Azure Key Vault.
+    Store secrets in access-controlled vaults, versioned and typed, encrypted under protection keys you choose (local, AWS KMS, or Azure Key Vault).
   </Card>
 </CardGroup>
 
 ### What runs across both modules
 
-- **Access Management** — users, role-based access control, MFA, SSO (LDAP, Microsoft Entra, Google), session policy, and password policy. [Service accounts](/access/service-accounts) authenticate third-party apps and automation to the [Agent API](/api-reference/authentication).
-- **Events & audit** — every meaningful action raises an event with a type and severity, queryable as an audit trail and [forwardable](/system/remote-forwarding) to Azure Queue Storage or AWS S3.
-- **Notifications, Gateways, Recycle Bin, Diagnostics** — email and policy-based alerts, connectivity to on-prem CAs and infrastructure, soft-delete with retention, and system health.
+- **Access Management**: users, role-based access control, MFA, SSO (LDAP, Microsoft Entra, Google), session policy, and password policy. [Service accounts](/access/service-accounts) authenticate third-party apps and automation to the [Agent API](/api-reference/authentication).
+- **Events & audit**: every meaningful action raises an event with a type and severity, queryable as an audit trail and [forwardable](/system/remote-forwarding) to Azure Queue Storage or AWS S3.
+- **Notifications, Gateways, Recycle Bin, Diagnostics**: email and policy-based alerts, connectivity to on-prem CAs and infrastructure, soft-delete with retention, and system health.
 
 ## Certificate lifecycle, end to end
 
-KryptoVault tracks each certificate through a defined lifecycle — **Discovered, Generated, Enrolled, Renewal, Expired, Revocation** — so inventory state always reflects reality, whether a certificate was found by a network scan or issued through the platform.
+KryptoVault tracks each certificate through a defined lifecycle (**Discovered, Generated, Enrolled, Renewal, Expired, Revocation**) so inventory state always reflects reality, whether a certificate was found by a network scan or issued through the platform.
 
 ## Secrets, built for a credential store
 
@@ -39,7 +39,7 @@ Secrets live in [vaults](/secrets/vaults) and are **versioned**, **typed** (toke
 
 ## Deployment
 
-KryptoVault is **single-tenant**: every customer gets a dedicated instance — either a [KryptoVault-managed deployment](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted) in your own environment. The instance is fully containerized and stateless: the API, UI, and workers hold no local state, and all state lives in your MongoDB and Redis. Nothing is shared with other customers — not the application, not the databases, not the network.
+KryptoVault is **single-tenant**: every customer gets a dedicated instance, either a [KryptoVault-managed deployment](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted) in your own environment. The instance is fully containerized and stateless: the API, UI, and workers hold no local state, and all state lives in your MongoDB and Redis. Nothing is shared with other customers: not the application, not the databases, not the network.
 
 ## Next steps
 

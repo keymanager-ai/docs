@@ -13,7 +13,7 @@ The calendar offers three views:
 
 <Tabs>
   <Tab title="Week">
-    A flat, expiry-ordered list of the certificates expiring in the selected week (Monday through Sunday) — each with its certificate ID, common name, and expiry timestamp.
+    A flat, expiry-ordered list of the certificates expiring in the selected week (Monday through Sunday), each with its certificate ID, common name, and expiry timestamp.
   </Tab>
   <Tab title="Month">
     Per-day buckets across the selected month, each with a count of expiring certificates and the certificate IDs behind that count.
@@ -25,7 +25,7 @@ The calendar offers three views:
 
 Navigate to any week, month, or year by its reference date, and filter the calendar by [certificate stores](/certificates/certificate-stores) to scope it to the certificates you operate on.
 
-Clicking a day in the month or year views resolves that day's certificate IDs into summary cards — common name, issuer, tags, certificate stores, and owners — so you can see what is expiring without leaving the calendar. The full records stay in the [certificate inventory](/certificates/inventory-private-keys).
+Clicking a day in the month or year views resolves that day's certificate IDs into summary cards (common name, issuer, tags, certificate stores, and owners), so you can see what is expiring without leaving the calendar. The full records stay in the [certificate inventory](/certificates/inventory-private-keys).
 
 ## Reports
 
@@ -39,12 +39,12 @@ The **Reports** tab lists a catalog of tabular reports. Each report renders as a
 
 | Report | What it covers |
 |---|---|
-| Expiration tracking | Certificates by expiry status — active, expiring soon (expiry within the next 30 days), or expired. Filter by status, issuer, Remote CA, owner, and more. |
+| Expiration tracking | Certificates by expiry status: active, expiring soon (expiry within the next 30 days), or expired. Filter by status, issuer, Remote CA, owner, and more. |
 | Cipher audit | Key type and size, signature algorithm, and a compliance verdict per certificate. Non-compliant certificates carry a violation reason: weak key size, insecure signature, or self-signed. |
 | Post-quantum coverage | Each certificate marked secure or vulnerable against quantum threats to classical cryptographic algorithms. |
-| Full certificate | Every tracked column for every managed certificate — subject, SANs, issuer, key algorithm, signature, chain validity, store, serial number, and more. |
+| Full certificate | Every tracked column for every managed certificate, including subject, SANs, issuer, key algorithm, signature, chain validity, store, serial number, and more. |
 | Self-service requests | Self-service enrollment requests with requester, reviewer, and outcome. |
-| Renewal report | The renewal lifecycle — previous and new expiration dates, renewal type (auto or manual), renewed by — plus one row per failed auto-renewal attempt. |
+| Renewal report | The renewal lifecycle: previous and new expiration dates, renewal type (auto or manual), renewed by, plus one row per failed auto-renewal attempt. |
 | Deployment report | [Remote deployment](/certificates/remote-deployment) runs with their status, target counts, and per-run messages. |
 
 ### Key vault reports

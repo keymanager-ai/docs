@@ -1,9 +1,9 @@
 ---
 title: "Get a certificate"
-description: "Fetch one certificate's full detail — chain roles, lifecycle stages, renewal lineage, and validation — by its id."
+description: "Fetch one certificate's full detail (chain roles, lifecycle stages, renewal lineage, and validation) by its id."
 ---
 
-Fetches the complete detail of a single certificate: parsed leaf details, the full chain with leaf/intermediate/root roles, lifecycle stages with resolved actor names, renewal lineage, and validation verdicts. Use it after [List certificates](/api-reference/certificates/list-certificates) when a summary record is not enough — for example to inspect the chain, check who discovered a certificate, or follow a renewal lineage.
+Fetches the complete detail of a single certificate: parsed leaf details, the full chain with leaf/intermediate/root roles, lifecycle stages with resolved actor names, renewal lineage, and validation verdicts. Use it after [List certificates](/api-reference/certificates/list-certificates) when a summary record is not enough, for example to inspect the chain, check who discovered a certificate, or follow a renewal lineage.
 
 This endpoint follows the Agent API's POST-for-read convention: the id travels in the JSON body, not the URL path. See [Conventions](/api-reference/conventions) for why.
 
@@ -11,17 +11,17 @@ This endpoint follows the Agent API's POST-for-read convention: the id travels i
 POST /api/v1/agent/certificate
 ```
 
-**Auth:** `agent:certificate:read` — see [Authentication](/api-reference/authentication).
+**Auth:** `agent:certificate:read`. See [Authentication](/api-reference/authentication).
 
 ## Request
 
 <ParamField body="certificate_id" type="string">
-The certificate's id — a MongoDB ObjectId string, as returned in `records[]._id` by [List certificates](/api-reference/certificates/list-certificates).
+The certificate's id: a MongoDB ObjectId string, as returned in `records[]._id` by [List certificates](/api-reference/certificates/list-certificates).
 </ParamField>
 
 ## Response
 
-The payload is a single `data.inventory_data` object — the enriched certificate document:
+The payload is a single `data.inventory_data` object (the enriched certificate document):
 
 ```json
 {
@@ -139,7 +139,7 @@ The enriched certificate document. Everything below is a field of this object.
 </ResponseField>
 
 <ResponseField name="data.inventory_data.certificate_details" type="object">
-Full parsed leaf details under `basic_info` — subject and issuer names (common name, organization, RFC 4514 name), `validity` window, `serial_number_hex`, `sha256_fingerprint`, and `version` — plus parsed `extensions`.
+Full parsed leaf details under `basic_info`: subject and issuer names (common name, organization, RFC 4514 name), `validity` window, `serial_number_hex`, `sha256_fingerprint`, and `version`, plus parsed `extensions`.
 </ResponseField>
 
 <ResponseField name="data.inventory_data.certificate_chain" type="array">
@@ -147,11 +147,11 @@ The full chain, ordered leaf → intermediate(s) → root. Each entry carries `l
 </ResponseField>
 
 <ResponseField name="data.inventory_data.lifecycle" type="object">
-One sub-document per lifecycle stage — `discover`, `generate`, `enroll`, `renewal`, `revocation` — with timestamps and actor names resolved to display names. An agent-discovered certificate shows `discover.discovered_by` as the service account name and `job_id` as `agent-enrollment`.
+One sub-document per lifecycle stage (`discover`, `generate`, `enroll`, `renewal`, `revocation`) with timestamps and actor names resolved to display names. An agent-discovered certificate shows `discover.discovered_by` as the service account name and `job_id` as `agent-enrollment`.
 </ResponseField>
 
 <ResponseField name="data.inventory_data.private_key" type="boolean">
-Whether a private key is stored alongside the certificate — a boolean only, never the key material.
+Whether a private key is stored alongside the certificate: a boolean only, never the key material.
 </ResponseField>
 
 <ResponseField name="data.inventory_data.lineage_data" type="array">
@@ -163,7 +163,7 @@ The certificate stores this certificate belongs to, each entry a single-key obje
 </ResponseField>
 
 <Info>
-This endpoint never returns certificate or key material. Each `certificate_chain` entry's `raw_pem` is always an empty string, and `private_key` is a boolean — the raw PEM and private key are served only through the KryptoVault UI's dedicated export paths, never through the Agent API.
+This endpoint never returns certificate or key material. Each `certificate_chain` entry's `raw_pem` is always an empty string, and `private_key` is a boolean. The raw PEM and private key are served only through the KryptoVault UI's dedicated export paths, never through the Agent API.
 </Info>
 
 ## Errors
@@ -173,8 +173,8 @@ This endpoint never returns certificate or key material. Each `certificate_chain
 | 400 | `'certificate_id' is required in the request body and must be a non-empty string` | Missing, non-string, or blank id |
 | 400 | `Invalid inventory ID format` | The id is not a valid ObjectId string |
 | 404 | `Inventory not found` | No non-deleted certificate with that id |
-| 401 | — | Missing, expired, or invalid token |
-| 403 | — | Token lacks `agent:certificate:read` |
+| 401 | various | Missing, expired, or invalid token |
+| 403 | various | Token lacks `agent:certificate:read` |
 
 See [Errors](/api-reference/errors) for the common catalog.
 

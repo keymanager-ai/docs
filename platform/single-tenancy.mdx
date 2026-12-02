@@ -3,43 +3,43 @@ title: "Single-tenancy & isolation"
 description: "How a dedicated KryptoVault instance isolates your data, and how vault namespaces organize secrets inside it."
 ---
 
-KryptoVault is single-tenant by design. A deployment — whether a [KryptoVault-managed dedicated instance](/deployment/managed) or [self-hosted](/deployment/self-hosted) — serves exactly one customer. There is no shared application instance, no shared database, and no shared credentials anywhere in the architecture.
+KryptoVault is single-tenant by design. A deployment, whether a [KryptoVault-managed dedicated instance](/deployment/managed) or [self-hosted](/deployment/self-hosted), serves exactly one customer. There is no shared application instance, no shared database, and no shared credentials anywhere in the architecture.
 
 ## What isolation means in practice
 
 | Layer | Isolated per customer |
 |---|---|
 | Application | Your own API, worker, and frontend containers |
-| Data | Your own MongoDB database — certificates, vaults, encrypted secrets, users, settings, events |
-| Ephemeral state | Your own Redis — sessions, task queue, caches |
+| Data | Your own MongoDB database: certificates, vaults, encrypted secrets, users, settings, events |
+| Ephemeral state | Your own Redis: sessions, task queue, caches |
 | Network | Your own hostname and TLS; the instance egresses only to destinations you configure |
 | Credentials | Your own user accounts, service accounts, and integration credentials |
-| Encryption | Your own [protection keys](/secrets/protection-keys-encryption) — including keys held in your own KMS or HSM-backed vault |
+| Encryption | Your own [protection keys](/secrets/protection-keys-encryption), including keys held in your own KMS or HSM-backed vault |
 
 Two consequences worth stating plainly:
 
-- **Blast radius.** A vulnerability or incident in another customer's deployment has no shared surface to reach yours — and vice versa.
+- **Blast radius.** A vulnerability or incident in another customer's deployment has no shared surface to reach yours, and vice versa.
 - **Data residency.** Your data lives wherever your instance runs. For self-hosted deployments that is your datacenter or cloud account; for managed deployments you choose the region. See [Data residency](/security/data-residency).
 
 ## No multi-tenancy inside an instance
 
 An instance has one user directory, one certificate inventory, and one secrets estate. There are no "workspaces" or "organizations" inside a KryptoVault instance. If you need to separate teams or environments, you do it the way the product does it:
 
-- **Roles and permissions** scope what each user can touch — see [Roles & permissions](/access/roles-permissions).
-- **Vaults** are the isolation boundary for secrets: each vault has its own protection key, network ACL, user ACL, and version policy — see [Vaults](/secrets/vaults).
-- **Certificate stores** organize the certificate estate for ownership and notification routing — see [Certificate stores](/certificates/certificate-stores).
+- **Roles and permissions** scope what each user can touch; see [Roles & permissions](/access/roles-permissions).
+- **Vaults** are the isolation boundary for secrets: each vault has its own protection key, network ACL, user ACL, and version policy; see [Vaults](/secrets/vaults).
+- **Certificate stores** organize the certificate estate for ownership and notification routing; see [Certificate stores](/certificates/certificate-stores).
 - Separate environments (dev/staging/prod) are cleanly handled by running separate instances, each with its own data.
 
 ## Vault namespaces
 
-The one "namespace" concept in KryptoVault is at the vault level. Every vault has an **immutable namespace** — a unique, case-sensitive label that identifies it for automation and the [Agent API](/api-reference/introduction):
+The one "namespace" concept in KryptoVault is at the vault level. Every vault has an **immutable namespace**, a unique, case-sensitive label that identifies it for automation and the [Agent API](/api-reference/introduction):
 
 - The namespace is set when the vault is created and cannot be changed.
-- Each namespace exists exactly once across the instance — creating a second vault with an existing namespace is rejected.
+- Each namespace exists exactly once across the instance; creating a second vault with an existing namespace is rejected.
 - Namespaces commonly mirror an environment or application domain (`payments`, `ci`, `edge-certs`), giving scripts a stable handle even if a vault's display name changes.
 
 <Note>
-Namespaces organize and identify — they do not isolate. Access control on secrets is enforced by each vault's ACLs, not by the namespace.
+Namespaces organize and identify; they do not isolate. Access control on secrets is enforced by each vault's ACLs, not by the namespace.
 </Note>
 
 ## Related

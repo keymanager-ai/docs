@@ -3,7 +3,7 @@ title: "System requirements"
 description: "Software, reference sizing, and network ports required to run a KryptoVault instance."
 ---
 
-A KryptoVault instance ships as two Docker images — a backend (Flask API, workers, and management CLI) and a frontend (static nginx). The only hard dependencies are Docker on the host and two reachable data stores: MongoDB and Redis/Valkey. Everything else is configuration injected at runtime.
+A KryptoVault instance ships as two Docker images: a backend (Flask API, workers, and management CLI) and a frontend (static nginx). The only hard dependencies are Docker on the host and two reachable data stores: MongoDB and Redis/Valkey. Everything else is configuration injected at runtime.
 
 The tables below define the software baseline, a reference sizing for planning, and the ports a default deployment uses.
 
@@ -22,7 +22,7 @@ The tables below define the software baseline, a reference sizing for planning, 
 </Note>
 
 <Note>
-  If your Redis uses ACL users (Redis 6+), the application's user needs `SELECT` permission on databases 0–8 and a keyspace pattern of `~*` — the instance selects and pings all nine databases at boot. For example: `ACL SETUSER kv_app on >PASSWORD ~* &* +@all`.
+  If your Redis uses ACL users (Redis 6+), the application's user needs `SELECT` permission on databases 0–8 and a keyspace pattern of `~*`: the instance selects and pings all nine databases at boot. For example: `ACL SETUSER kv_app on >PASSWORD ~* &* +@all`.
 </Note>
 
 ## Reference sizing
@@ -35,23 +35,23 @@ The full stack is small: the API and workers are stateless processes, MongoDB ho
 | MongoDB | 2 GB RAM, 34 GiB SSD | Matches the vendor's managed production reference; scale with estate size and retention |
 | Redis / Valkey | 1 GB | In-memory; sessions, rate limits, and the task queue |
 
-Sizing beyond the reference is driven by certificate inventory size, discovery job frequency, and concurrent users — not by the application itself. See [reference deployments](/deployment/reference-deployments) for how the components distribute across hosts at each scale.
+Sizing beyond the reference is driven by certificate inventory size, discovery job frequency, and concurrent users, not by the application itself. See [reference deployments](/deployment/reference-deployments) for how the components distribute across hosts at each scale.
 
 ## Ports
 
 | Port | Component | Protocol | Purpose |
 |---|---|---|---|
-| 8443 | API | HTTP (gunicorn) | Backend API — put a TLS-terminating load balancer in front |
-| 8080 | Frontend | HTTP (nginx) | Static application — put the same TLS edge in front |
+| 8443 | API | HTTP (gunicorn) | Backend API: put a TLS-terminating load balancer in front |
+| 8080 | Frontend | HTTP (nginx) | Static application: put the same TLS edge in front |
 | 27017 | MongoDB | TCP / TLS | Database access from the API and workers |
 | 6379 | Redis / Valkey | TCP / TLS | Cache and task queue access from the API and workers |
-| 5001 | API dev server | HTTP (Flask) | Debug-only, binds to `127.0.0.1` — never expose in production |
+| 5001 | API dev server | HTTP (Flask) | Debug-only, binds to `127.0.0.1`; never expose in production |
 
 <Warning>
   Port 5001 is the Flask development server, started only by running `run_api.py` directly for debugging. It binds to localhost, enables debug mode, and must never be used as a production listener. Production traffic always goes through gunicorn on 8443 behind your TLS edge.
 </Warning>
 
-Only 8443 and 8080 need to be published to your users (via the load balancer). MongoDB and Redis/Valkey ports should be reachable only from the API and worker containers — restrict them with firewall rules or private networking.
+Only 8443 and 8080 need to be published to your users (via the load balancer). MongoDB and Redis/Valkey ports should be reachable only from the API and worker containers. Restrict them with firewall rules or private networking.
 
 ## Next steps
 

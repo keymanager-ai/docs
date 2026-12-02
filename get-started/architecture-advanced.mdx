@@ -4,10 +4,10 @@ description: "The full component map of a KryptoVault instance: containers, port
 ---
 
 <Info>
-This is the operator and integrator view. If you are new to KryptoVault, start with [Architecture](/get-started/architecture) — the plain-language version.
+This is the operator and integrator view. If you are new to KryptoVault, start with [Architecture](/get-started/architecture), the plain-language version.
 </Info>
 
-A KryptoVault instance is a small set of containerized services and two databases. Everything is single-tenant: your instance has its own API, its own workers, its own MongoDB database, and its own Redis — nothing is shared with any other customer.
+A KryptoVault instance is a small set of containerized services and two databases. Everything is single-tenant: your instance has its own API, its own workers, its own MongoDB database, and its own Redis; nothing is shared with any other customer.
 
 ![KryptoVault instance architecture](/images/architecture.svg)
 
@@ -18,10 +18,10 @@ A KryptoVault instance is a small set of containerized services and two database
 | **Frontend** | nginx | Serves the React single-page app as static files on port `8080`. No server-side logic. |
 | **API** | gunicorn + Flask | The REST API on port `8443` under `/api/v1`. Serves the web UI, the CLI, and the [Agent API](/api-reference/introduction). Stateless. |
 | **Workers** | Huey consumers | Run background tasks: discovery scans, CSR validation, renewals, notifications, cleanup. One *primary* worker also runs the schedules; extra *secondary* workers add throughput. |
-| **MongoDB** | — | All persistent state: certificates, vaults and encrypted secrets, users, roles, settings, events, jobs. One logical database, 22 collections. |
-| **Redis / Valkey** | — | Ephemeral state: sessions, lockouts, the task queue, config cache, wrapped-token state. Losing it forces re-login and loses queued tasks — it does not lose data. |
+| **MongoDB** | n/a | All persistent state: certificates, vaults and encrypted secrets, users, roles, settings, events, jobs. One logical database, 22 collections. |
+| **Redis / Valkey** | n/a | Ephemeral state: sessions, lockouts, the task queue, config cache, wrapped-token state. Losing it forces re-login and loses queued tasks; it does not lose data. |
 
-TLS terminates at your load balancer or reverse proxy in front of the frontend and API — the product containers themselves speak plain HTTP.
+TLS terminates at your load balancer or reverse proxy in front of the frontend and API; the product containers themselves speak plain HTTP.
 
 ## Data layer
 
@@ -43,9 +43,9 @@ The split matters for operations: [backups](/deployment/backup-restore) need Mon
 
 ## Request flow
 
-1. A user's browser loads the SPA from the frontend container, which reads its API base URL from a runtime `/env/config.json` — the same image can point at any environment.
+1. A user's browser loads the SPA from the frontend container, which reads its API base URL from a runtime `/env/config.json`; the same image can point at any environment.
 2. The SPA calls the API (`/api/v1/...`) with a session token; the token maps to a Redis session, and permissions come from the user's roles.
-3. Long-running work — a discovery scan, a certificate validation pass, an email notification — is enqueued in Redis DB 3 and picked up by a worker, which writes results back to MongoDB and emits events.
+3. Long-running work (a discovery scan, a certificate validation pass, an email notification) is enqueued in Redis DB 3 and picked up by a worker, which writes results back to MongoDB and emits events.
 4. The Agent API follows the same path with service-account tokens and `agent:*` scopes, sharing the exact business logic, vault ACLs, and audit trail as the UI.
 
 ## Background jobs
@@ -56,19 +56,19 @@ The primary worker runs a fixed set of scheduled jobs (all times UTC), including
 
 An instance talks outbound to exactly three kinds of systems:
 
-- **Your infrastructure** — discovery targets, Remote CAs, Remote DNS providers, cloud connectors, deployment targets, notification channels (email/Slack), and event-forwarding destinations. Optional [gateways](/system/gateways) route this traffic through a SOCKS or HTTP proxy when the targets live on networks the instance cannot reach directly.
-- **The vendor control plane** — a license check (version and entitlement data) and in-product bug reports. No other telemetry. See [data residency](/security/data-residency).
-- **Your AI provider** — only if you enable the [AI gateway](/system/ai-gateway), using your own API key.
+- **Your infrastructure**: discovery targets, Remote CAs, Remote DNS providers, cloud connectors, deployment targets, notification channels (email/Slack), and event-forwarding destinations. Optional [gateways](/system/gateways) route this traffic through a SOCKS or HTTP proxy when the targets live on networks the instance cannot reach directly.
+- **The vendor control plane**: a license check (version and entitlement data) and in-product bug reports. No other telemetry. See [data residency](/security/data-residency).
+- **Your AI provider**: only if you enable the [AI gateway](/system/ai-gateway), using your own API key.
 
 ## Statelessness and scaling
 
-The API and workers hold no local state — all state lives in MongoDB and Redis, and configuration is injected via environment variables. That makes any container safe to restart, replace, or scale horizontally: run extra API replicas behind your load balancer, or extra secondary workers on other hosts, and they share the same queue and data.
+The API and workers hold no local state; all state lives in MongoDB and Redis, and configuration is injected via environment variables. That makes any container safe to restart, replace, or scale horizontally: run extra API replicas behind your load balancer, or extra secondary workers on other hosts, and they share the same queue and data.
 
 ## Where to go next
 
 <CardGroup cols={3}>
   <Card title="Deployment models" icon="server" href="/deployment/deployment-models">
-    Managed dedicated instance or self-hosted — the same architecture either way.
+    Managed dedicated instance or self-hosted: the same architecture either way.
   </Card>
   <Card title="Configuration" icon="sliders" href="/deployment/config-parameters">
     Every environment variable, its default, and what it controls.

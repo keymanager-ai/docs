@@ -3,7 +3,7 @@ title: "Discover certificates"
 description: "Enroll certificate chains your external agent found on its hosts into the shared inventory as the discover lifecycle stage."
 ---
 
-Enrolls certificates that an external agent — your own script, scanner, or deployment tool — has already found on its hosts or network into the shared certificate inventory. Each submitted chain is parsed, validated, and stored with its `discover` lifecycle stage stamped to the calling service account, so certificates reported by agents are indistinguishable from certificates found by KryptoVault's own network discovery.
+Enrolls certificates that an external agent (your own script, scanner, or deployment tool) has already found on its hosts or network into the shared certificate inventory. Each submitted chain is parsed, validated, and stored with its `discover` lifecycle stage stamped to the calling service account, so certificates reported by agents are indistinguishable from certificates found by KryptoVault's own network discovery.
 
 Submission is an **upsert keyed on the certificate's unique identifier**: a brand-new chain is inserted; a chain the instance already knows is updated and its validation refreshed. Re-running the same sweep is safe and is the intended way to keep discovered certificates current.
 
@@ -11,12 +11,12 @@ Submission is an **upsert keyed on the certificate's unique identifier**: a bran
 POST /api/v1/agent/certificate/discover
 ```
 
-**Auth:** `agent:certificate:create` — see [Authentication](/api-reference/authentication).
+**Auth:** `agent:certificate:create`. See [Authentication](/api-reference/authentication).
 
 ## Request
 
 <ParamField body="certificates" type="array">
-Required, non-empty — at least one certificate entry. An empty array returns `400 At least one certificate entry is required`.
+Required, non-empty: at least one certificate entry. An empty array returns `400 At least one certificate entry is required`.
 </ParamField>
 
 <ParamField body="cert" type="string">
@@ -29,7 +29,7 @@ Optional per entry. A PEM-encoded, unencrypted private key matching the leaf cer
 
 ## Response
 
-One result object per submitted entry, plus totals. The endpoint returns **200 even when some entries fail** — check each entry's `status`:
+One result object per submitted entry, plus totals. The endpoint returns **200 even when some entries fail**; check each entry's `status`:
 
 ```json
 {
@@ -76,11 +76,11 @@ One entry per submitted certificate, in submission order.
 </ResponseField>
 
 <ResponseField name="data.results[].status" type="string">
-`success`, `failed`, or `skipped`. `skipped` means the same certificate appeared twice in this request — only the first copy is processed.
+`success`, `failed`, or `skipped`. `skipped` means the same certificate appeared twice in this request; only the first copy is processed.
 </ResponseField>
 
 <ResponseField name="data.results[].certificate_id" type="string">
-Present on success. The certificate's id — pass it to [Get a certificate](/api-reference/certificates/get-certificate) for the full record.
+Present on success. The certificate's id: pass it to [Get a certificate](/api-reference/certificates/get-certificate) for the full record.
 </ResponseField>
 
 <ResponseField name="data.results[].message" type="string">
@@ -96,14 +96,14 @@ Present on `failed` and `skipped` entries: the per-entry failure reason, e.g. `I
 </ResponseField>
 
 <ResponseField name="data.succeeded" type="integer">
-Entries that did not fail — statuses `success` and `skipped` (`total` minus `failed`). `total` is the number of entries processed.
+Entries that did not fail: statuses `success` and `skipped` (`total` minus `failed`). `total` is the number of entries processed.
 </ResponseField>
 
 ### What a successful submission does
 
-- Stamps the `lifecycle.discover` stage with the **service account's name** as the discovering actor and the job id `agent-enrollment` — visible in [Get a certificate](/api-reference/certificates/get-certificate) as `discover.discovered_by` / `discover.job_id`.
+- Stamps the `lifecycle.discover` stage with the **service account's name** as the discovering actor and the job id `agent-enrollment`, visible in [Get a certificate](/api-reference/certificates/get-certificate) as `discover.discovered_by` / `discover.job_id`.
 - Stores an attached `private_key` (validated to match the leaf) attributed to the service account.
-- Refreshes validation for a certificate the instance already knows — the same upsert path KryptoVault's own network discovery uses.
+- Refreshes validation for a certificate the instance already knows (the same upsert path KryptoVault's own network discovery uses).
 
 <Warning>
 Partial failure is normal: the call still returns 200 with per-entry results. Only when **every** entry fails does the endpoint return 400 `Certificate discovery failed for all submitted entries`, with the per-entry results in `data`.
@@ -115,9 +115,9 @@ Partial failure is normal: the call still returns 200 with per-entry results. On
 |---|---|---|
 | 400 | `At least one certificate entry is required` | `certificates` is missing or empty |
 | 400 | `Certificate discovery failed for all submitted entries` | Every entry failed; results are in `data` |
-| 401 | — | Missing, expired, or invalid token |
-| 403 | — | Token lacks `agent:certificate:create` |
-| 500 | — | Unexpected error; retry with backoff |
+| 401 | various | Missing, expired, or invalid token |
+| 403 | various | Token lacks `agent:certificate:create` |
+| 500 | various | Unexpected error; retry with backoff |
 
 Per-entry failures (returned inside `results`, not as HTTP errors):
 
@@ -134,7 +134,7 @@ See [Errors](/api-reference/errors) for the common catalog.
 
 ## Example
 
-Submit one certificate with its private key. PEM is multi-line, so the newlines are escaped inside the JSON string — this is exactly how a real submission looks:
+Submit one certificate with its private key. PEM is multi-line, so the newlines are escaped inside the JSON string. This is exactly how a real submission looks:
 
 ```bash
 curl -X POST "https://<your-api-host>/api/v1/agent/certificate/discover" \

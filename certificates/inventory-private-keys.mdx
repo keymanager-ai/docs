@@ -1,9 +1,9 @@
 ---
 title: "Inventory & private keys"
-description: "The single certificate inventory — list views and filters, chain validation, renewal lineage, private key handling, and download formats."
+description: "The single certificate inventory: list views and filters, chain validation, renewal lineage, private key handling, and download formats."
 ---
 
-The inventory is the single source of truth for certificates: every certificate your instance knows about, regardless of source — discovered, imported, enrolled, generated, or renewed — lives in the same inventory with the same fields. A certificate is **managed** when it belongs to at least one [certificate store](/certificates/certificate-stores).
+The inventory is the single source of truth for certificates: every certificate your instance knows about, regardless of source (discovered, imported, enrolled, generated, or renewed) lives in the same inventory with the same fields. A certificate is **managed** when it belongs to at least one [certificate store](/certificates/certificate-stores).
 
 ## Two list views
 
@@ -11,7 +11,7 @@ The Certificates module has two list pages over the same collection:
 
 | View | Shows |
 |---|---|
-| **All certificates** | Every non-deleted certificate — discovered, issued, imported |
+| **All certificates** | Every non-deleted certificate (discovered, issued, imported) |
 | **Inventory view** | Discovered certificates only, with its own filters |
 
 The Inventory view is where discovery results are triaged: new finds, certificates seen again on a given date, and the discovered-only cleanup. The all-certificates view is the working list for the whole estate. Both use the same certificate detail page when you open a record.
@@ -32,28 +32,28 @@ The Inventory view is where discovery results are triaged: new finds, certificat
 | Stores, tags, owners | Store membership, tags, and ownership |
 
 <Note>
-List counters at the top of each page are computed over the whole inventory, not the filtered set — the numbers stay stable while you narrow the list. Dashboard tiles drill into these same filters, so a tile's count always equals its drill-down list.
+List counters at the top of each page are computed over the whole inventory, not the filtered set. The numbers stay stable while you narrow the list. Dashboard tiles drill into these same filters, so a tile's count always equals its drill-down list.
 </Note>
 
 ## Certificate detail
 
 Opening a certificate shows everything the instance knows about it:
 
-- **Chain** — the full chain with leaf, intermediate, and root labels, and a PEM viewer for each certificate in it.
-- **Validation verdicts** — chain validity, expiration (checked in both directions), revocation status, validation level, and post-quantum readiness. Validation is time-independent: chains are verified at the midpoint of the overlapping validity windows of the leaf and intermediates, so a structurally valid chain is not marked broken just because the certificate expired — expiry is its own verdict.
-- **Renewal lineage** — the certificate this one replaced (*previous*) and the one it was renewed into (*renewed*), ordered oldest to newest.
-- **Cryptographic detail** — public key algorithm and size, signature algorithm, and extensions including key usage and SANs.
-- **Locations** — where the certificate was found or deployed, by source.
-- **Tags, owners, stores** — the operational context.
+- **Chain**: the full chain with leaf, intermediate, and root labels, and a PEM viewer for each certificate in it.
+- **Validation verdicts**: chain validity, expiration (checked in both directions), revocation status, validation level, and post-quantum readiness. Validation is time-independent: chains are verified at the midpoint of the overlapping validity windows of the leaf and intermediates, so a structurally valid chain is not marked broken just because the certificate expired. Expiry is its own verdict.
+- **Renewal lineage**: the certificate this one replaced (*previous*) and the one it was renewed into (*renewed*), ordered oldest to newest.
+- **Cryptographic detail**: public key algorithm and size, signature algorithm, and extensions including key usage and SANs.
+- **Locations**: where the certificate was found or deployed, by source.
+- **Tags, owners, stores**: the operational context.
 
 ## Private keys
 
 A certificate can carry its private key. Attach a PEM (optionally encrypted with a password) from the certificate's detail page; the key must match the leaf's public key or the attach is rejected.
 
-Storage is normalized: whatever format you supply is re-encoded as **unencrypted PKCS#8** PEM. Retrieving or deleting a key requires the manage-private-key permission, and to users without it the inventory simply reports `private_key` as a boolean — the key material never leaves storage for them.
+Storage is normalized: whatever format you supply is re-encoded as **unencrypted PKCS#8** PEM. Retrieving or deleting a key requires the manage-private-key permission, and to users without it the inventory simply reports `private_key` as a boolean. The key material never leaves storage for them.
 
 <Warning>
-Exporting a private key (standalone or in a PKCS#12 bundle) requires the manage-private-key permission, and the download passphrase is not stored — if it is lost, the exported file cannot be recovered.
+Exporting a private key (standalone or in a PKCS#12 bundle) requires the manage-private-key permission, and the download passphrase is not stored; if it is lost, the exported file cannot be recovered.
 </Warning>
 
 ## Download formats
@@ -76,18 +76,18 @@ Every certificate can be downloaded in the format your tooling expects:
 Passphrases apply at download time only and are never stored; the stored copy stays unencrypted PKCS#8. Private key and certificate + key downloads are gated on the manage-private-key permission and on the key actually being present.
 
 <Note>
-Import is PEM-only — paste or upload PEM certificate material. There is no JKS import or export.
+Import is PEM-only: paste or upload PEM certificate material. There is no JKS import or export.
 </Note>
 
 ## Tags, owners, and locations
 
-- **Tags** — free-form labels, used by filters and by discovery auto-import.
-- **Owners** — up to 3 users responsible for the certificate, distinct from store owners.
-- **Locations** — where the certificate was seen, one of 8 types: domain, network, Cloudflare, Route 53, Azure cloud connector, AWS cloud connector, CT logs, and Remote CA.
+- **Tags** are free-form labels, used by filters and by discovery auto-import.
+- **Owners** are up to 3 users responsible for the certificate, distinct from store owners.
+- **Locations** record where the certificate was seen. Each is one of 8 types: domain, network, Cloudflare, Route 53, Azure cloud connector, AWS cloud connector, CT logs, and Remote CA.
 
 ## Deletion and the recycle bin
 
-Deleting from the Inventory view is a **soft delete**: the certificate moves to the [recycle bin](/system/recycle-bin) and can be restored or purged from there. Only discovered-only certificates — never generated or enrolled — can be deleted directly from the Inventory view; certificates with lifecycle stages beyond discovery must be handled through their workflows. Purging from the recycle bin is permanent and first unlinks any CSRs, renewal requests, and renewal lineage that reference the certificate.
+Deleting from the Inventory view is a **soft delete**: the certificate moves to the [recycle bin](/system/recycle-bin) and can be restored or purged from there. Only discovered-only certificates (never generated or enrolled) can be deleted directly from the Inventory view; certificates with lifecycle stages beyond discovery must be handled through their workflows. Purging from the recycle bin is permanent and first unlinks any CSRs, renewal requests, and renewal lineage that reference the certificate.
 
 The daily cleanup task soft-deletes discovered-only certificates that have no store, no usable private key, and an age over 90 days (see [discovery](/certificates/discovery)).
 

@@ -3,7 +3,7 @@ title: "Remote DNS"
 description: "Connect GoDaddy, Cloudflare, DigitalOcean, or AWS Route 53 to your instance so ACME DNS-01 challenges are pushed and validated from KryptoVault."
 ---
 
-KryptoVault **Remote DNS** connects an external DNS provider to your instance and uses it to solve ACME DNS-01 challenges. When a CSR or an auto-renewal needs a TXT record for `_acme-challenge.<domain>`, KryptoVault pushes the record to the matching connection and validates it — no switching to the DNS provider's console mid-issuance.
+KryptoVault **Remote DNS** connects an external DNS provider to your instance and uses it to solve ACME DNS-01 challenges. When a CSR or an auto-renewal needs a TXT record for `_acme-challenge.<domain>`, KryptoVault pushes the record to the matching connection and validates it, with no switching to the DNS provider's console mid-issuance.
 
 <Info>
 Remote DNS is not a certificate source. It supports the [CSR signing](/certificates/csr-issuance) and [Remote CA](/certificates/remote-ca) flows by handling the DNS side of DNS-01 validation.
@@ -21,7 +21,7 @@ KryptoVault supports four DNS providers:
 | AWS Route 53 | Access key ID, secret access key, and region |
 
 <Warning>
-Cloudflare connections require an account-scoped API token — not the legacy global API key. The token and the account ID it is scoped to are both required.
+Cloudflare connections require an account-scoped API token, not the legacy global API key. The token and the account ID it is scoped to are both required.
 </Warning>
 
 ## Connection lifecycle
@@ -51,15 +51,15 @@ Each connection tracks a health status of `healthy`, `unhealthy`, or `not_checke
 
 When a DNS-01 challenge needs a record for a domain, KryptoVault ranks the connections whose selected domains cover that domain:
 
-1. **Exact match** — the domain is one of the connection's selected domains.
-2. **Subdomain match** — the domain sits beneath a selected domain.
-3. **Wildcard match** — a selected `*.domain` covers the domain.
+1. **Exact match**: the domain is one of the connection's selected domains.
+2. **Subdomain match**: the domain sits beneath a selected domain.
+3. **Wildcard match**: a selected `*.domain` covers the domain.
 
-When several connections match, the longest matching suffix wins — the most specific zone. That connection is recommended for the push; every active connection remains selectable, so you can override the recommendation.
+When several connections match, the longest matching suffix wins: the most specific zone. That connection is recommended for the push; every active connection remains selectable, so you can override the recommendation.
 
 ## Pushing the challenge record
 
-A push upserts the `_acme-challenge` TXT record at the provider with the challenge value, using a 300-second TTL by default. Every push is recorded in the CSR's DNS history — connection, provider, domain, record name, and the value that was pushed — so each record can be traced back to the order that needed it.
+A push upserts the `_acme-challenge` TXT record at the provider with the challenge value, using a 300-second TTL by default. Every push is recorded in the CSR's DNS history (connection, provider, domain, record name, and the value that was pushed), so each record can be traced back to the order that needed it.
 
 After the push, challenge validation queries the record through the instance's configured DNS resolver to confirm it is visible before the ACME order is finalized.
 
@@ -71,7 +71,7 @@ Pushed challenge records are intentionally left in place after issuance. They ar
 
 <Tabs>
   <Tab title="Manual CSR flow">
-    When a [CSR order](/certificates/csr-issuance) reaches its DNS-01 challenge, KryptoVault presents the recommended connection for the domain alongside every other active connection. Push the record, validate it, and finalize the order — all from the CSR.
+    When a [CSR order](/certificates/csr-issuance) reaches its DNS-01 challenge, KryptoVault presents the recommended connection for the domain alongside every other active connection. Push the record, validate it, and finalize the order, all from the CSR.
   </Tab>
   <Tab title="Auto-renewal">
     [Auto-renewal](/certificates/auto-renewal) resolves DNS-01 challenges without operator input. For each challenged domain it picks the matching connection, pushes the record, and finalizes the order. Pushes are all-or-nothing per order: if any domain has no matching connection, nothing is pushed and the order is left for manual completion.
@@ -80,4 +80,4 @@ Pushed challenge records are intentionally left in place after issuance. They ar
 
 ## Credential handling
 
-Provider credentials — API keys and secrets, tokens, access keys — are masked wherever the connection is displayed in the UI.
+Provider credentials (API keys and secrets, tokens, access keys) are masked wherever the connection is displayed in the UI.

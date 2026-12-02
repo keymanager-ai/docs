@@ -1,6 +1,6 @@
 ---
 title: "Overview"
-description: "What Certificate Management does end-to-end — discovery, inventory, issuance, renewal, and monitoring of every certificate in your environment."
+description: "What Certificate Management does end-to-end: discovery, inventory, issuance, renewal, and monitoring of every certificate in your environment."
 ---
 
 Certificates accumulate faster than teams track them: one issued by a public CA, another bought by a different team, a self-signed pair on an internal load balancer, a forgotten one that expires on a Saturday. When a certificate expires unnoticed, the outage arrives with no warning. KryptoVault Certificate Management gives your instance one place to find every certificate, work out which ones matter, and keep them renewed before they break something.
@@ -21,7 +21,7 @@ Each capability has its own page under Certificate Management.
   </Card>
 
   <Card title="Certificate stores" icon="folder-tree" href="/certificates/certificate-stores">
-    Logical groupings — by application, environment, or owner — that turn certificates into managed assets and drive notifications and automation.
+    Logical groupings (by application, environment, or owner) that turn certificates into managed assets and drive notifications and automation.
   </Card>
 
   <Card title="CSR & issuance" icon="file-signature" href="/certificates/csr-issuance">
@@ -37,7 +37,7 @@ Each capability has its own page under Certificate Management.
   </Card>
 
   <Card title="Remote CA" icon="plug" href="/certificates/remote-ca">
-    Connect to an external CA — ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI — and issue and revoke certificates there.
+    Connect to an external CA (ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI) and issue and revoke certificates there.
   </Card>
 
   <Card title="Remote DNS" icon="globe" href="/certificates/remote-dns">
@@ -63,9 +63,9 @@ Certificates enter your instance through three paths:
 
 | Path | What it covers |
 |---|---|
-| **Discovery** | Certificates found by scans — network, domain, Cloudflare, Route 53, cloud connectors, Certificate Transparency logs |
+| **Discovery** | Certificates found by scans: network, domain, Cloudflare, Route 53, cloud connectors, Certificate Transparency logs |
 | **Import** | PEM certificate files you upload directly |
-| **Issuance** | Certificates generated in KryptoVault — CSR workflows, self-service requests, and Remote CA issuance |
+| **Issuance** | Certificates generated in KryptoVault (CSR workflows, self-service requests, and Remote CA issuance) |
 
 Issuance also creates renewal certificates: when a certificate is renewed, the replacement enters the inventory and the lineage between the two is kept.
 
@@ -73,14 +73,14 @@ Issuance also creates renewal certificates: when a certificate is renewed, the r
 
 A certificate's state is not a single status field. It is composed from two independent layers:
 
-- **Lifecycle stages** — *discovered*, *generated*, *enrolled*, *renewed*, *revoked* (plus *expired*). These record how the certificate entered the inventory and what has happened to it since. One certificate can carry several stages: a certificate that was discovered and then renewed is both.
-- **Validation verdicts** — chain validity, expiration, revocation, validation level, and cryptographic posture. Chain verification is time-independent by design: the chain is checked at the midpoint of the overlapping validity windows of the leaf and intermediates, and expiry is a separate verdict. A chain can therefore be structurally valid while the certificate itself is expired.
+- **Lifecycle stages**: *discovered*, *generated*, *enrolled*, *renewed*, *revoked* (plus *expired*). These record how the certificate entered the inventory and what has happened to it since. One certificate can carry several stages: a certificate that was discovered and then renewed is both.
+- **Validation verdicts** cover chain validity, expiration, revocation, validation level, and cryptographic posture. Chain verification is time-independent by design: the chain is checked at the midpoint of the overlapping validity windows of the leaf and intermediates, and expiry is a separate verdict. A chain can therefore be structurally valid while the certificate itself is expired.
 
-Reading a certificate means reading both layers — the inventory and the certificate detail page present them side by side.
+Reading a certificate means reading both layers. The inventory and the certificate detail page present them side by side.
 
 ## What "managed" means
 
-A certificate in the inventory is **managed** when it belongs to at least one [certificate store](/certificates/certificate-stores). Store membership is what attaches operational context: owners, criticality, expiry notifications, and eligibility for auto-renewal rules and discovery auto-import. A discovered-only certificate — no store, no usable private key, never generated or enrolled — is unmanaged, and after 90 days it is cleaned up automatically.
+A certificate in the inventory is **managed** when it belongs to at least one [certificate store](/certificates/certificate-stores). Store membership is what attaches operational context: owners, criticality, expiry notifications, and eligibility for auto-renewal rules and discovery auto-import. A discovered-only certificate (no store, no usable private key, never generated or enrolled) is unmanaged, and after 90 days it is cleaned up automatically.
 
 ## Dashboards
 
@@ -101,7 +101,7 @@ The certificate dashboard summarizes the whole estate. Every tile is computed ov
 The Google and Apple policy scores read as scores out of 10: the fraction of the estate compliant with each provider's maximum certificate lifetime, bucketed by span (1–30 days, 31–90 days, and up).
 
 <Note>
-Dashboard tiles are counters, not judgments. A wildcard certificate or a 395-day certificate is not an error — the tiles exist so you can see the distribution and drill into the part of the estate you want to change.
+Dashboard tiles are counters, not judgments. A wildcard certificate or a 395-day certificate is not an error. The tiles exist so you can see the distribution and drill into the part of the estate you want to change.
 </Note>
 
 ## Where to go next

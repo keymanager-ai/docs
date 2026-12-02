@@ -7,7 +7,7 @@ Every Agent API endpoint follows the same response shape, pagination model, and 
 
 ## Response envelope
 
-All responses — success and error — are JSON with this structure:
+All responses (success and error) are JSON with this structure:
 
 ```json
 {
@@ -23,7 +23,7 @@ All responses — success and error — are JSON with this structure:
 
 - `data` holds the payload. When an endpoint returns nothing (for example a delete), `data` is an empty array `[]`.
 - `meta.trace_id` identifies the request end-to-end; quote it when contacting support.
-- Successful create, update, and delete operations all return **HTTP 200** — there are no 201/204 responses.
+- Successful create, update, and delete operations all return **HTTP 200**; there are no 201/204 responses.
 
 Every response also carries three headers:
 
@@ -37,7 +37,7 @@ Every response also carries three headers:
 
 - The token endpoint takes `application/x-www-form-urlencoded`.
 - Everything else takes `application/json` request bodies.
-- Filter parameters for list endpoints travel in the query string — as a single JSON object (next section).
+- Filter parameters for list endpoints travel in the query string, as a single JSON object (next section).
 
 ## The `request_body` query parameter
 
@@ -51,14 +51,14 @@ curl -G "https://<your-api-host>/api/v1/agent/certificate" \
 
 Rules enforced by every endpoint that uses this pattern:
 
-- `request_body` must be valid JSON — otherwise `400 Query parameter 'request_body' must be valid JSON`.
+- `request_body` must be valid JSON; otherwise `400 Query parameter 'request_body' must be valid JSON`.
 - It must decode to a JSON object, not an array or scalar.
 - Unknown fields are ignored. Wrong-typed fields return `400`.
 - `curl -G --data-urlencode` (as above) handles the encoding for you.
 
 ## Resource IDs go in the request body
 
-Endpoints that operate on one resource take its identifier **in the JSON body, not the URL path** — including reads, which use `POST`:
+Endpoints that operate on one resource take its identifier **in the JSON body, not the URL path**, including reads, which use `POST`:
 
 ```bash
 curl -X POST "https://<your-api-host>/api/v1/agent/certificate" \
@@ -93,7 +93,7 @@ Non-integer or out-of-range values return `400`. Paginated responses return a st
 }
 ```
 
-List responses also include counters computed over the whole, unfiltered collection — useful for dashboards that need both a page and totals.
+List responses also include counters computed over the whole, unfiltered collection, useful for dashboards that need both a page and totals.
 
 ## Dates and booleans
 
@@ -106,4 +106,4 @@ The Agent API applies no rate limiting today. Integrate responsibly: cache token
 
 ## Client IP resolution
 
-KryptoVault resolves your client IP for audit events and vault network-ACL checks. If your instance sits behind a proxy or CDN, its administrator configures which header carries the real client IP — make sure your egress IP is what the vault NACL expects.
+KryptoVault resolves your client IP for audit events and vault network-ACL checks. If your instance sits behind a proxy or CDN, its administrator configures which header carries the real client IP. Make sure your egress IP is what the vault NACL expects.
