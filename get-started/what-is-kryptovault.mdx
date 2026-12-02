@@ -19,7 +19,7 @@ KryptoVault is organized into two live modules and a shared platform layer, with
   </Card>
 
   <Card title="Secrets Management (Key Vault)" icon="key" href="/secrets/overview">
-    Store secrets in access-controlled vaults, versioned and typed, encrypted under protection keys you choose — local, AWS KMS, Azure Key Vault, or HashiCorp Vault Transit.
+    Store secrets in access-controlled vaults, versioned and typed, encrypted under protection keys you choose — local, AWS KMS, or Azure Key Vault.
   </Card>
 </CardGroup>
 
@@ -39,7 +39,7 @@ KryptoVault tracks each certificate through a defined lifecycle — **Discovered
 
 ## Secrets, built for a credential store
 
-Secrets live in [vaults](/secrets/vaults) and are **versioned**, **typed** (token, API key, password, encryption key, SSH key, generic, OAuth), and **environment-scoped** (dev through production). Each vault binds to a [protection key](/secrets/protection-keys-encryption) at creation and enforces its own [network and user access controls](/secrets/vault-access-control).
+Secrets live in [vaults](/secrets/vaults) and are **versioned**, **typed** (token, API key, password, `.env`, encryption key, SSH key, OAuth, license key, generic), and **environment-scoped** (dev through production). Each vault binds to a [protection key](/secrets/protection-keys-encryption) at creation and enforces its own [network and user access controls](/secrets/vault-access-control).
 
 ## Deployment
 

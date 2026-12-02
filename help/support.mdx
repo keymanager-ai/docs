@@ -1,0 +1,73 @@
+---
+title: "Support"
+description: "How to get help with your KryptoVault instance — the in-product Report a Bug flow, what to include in a report, and what to check before you file one."
+---
+
+When your instance misbehaves, the fastest route to the KryptoVault team is built into the product itself: Report a Bug, from the Diagnostics page. It attaches the context that makes a report actionable, so you don't spend a round-trip answering "which version are you on?"
+
+## Report a Bug from the product
+
+Report a Bug is available to signed-in users from [Diagnostics](/system/diagnostics).
+
+<Steps>
+  <Step title="Open Diagnostics and start the report">
+    From Diagnostics, choose Report a Bug.
+  </Step>
+  <Step title="Choose a type and priority">
+    Bug, Suggestion, Feature Request, or Generic — with a priority that reflects the operational impact.
+  </Step>
+  <Step title="Describe the issue">
+    What you did, what you expected, and what actually happened — see the checklist below.
+  </Step>
+  <Step title="Attach files (optional)">
+    Screenshots and log excerpts help; keep attachments free of secrets.
+  </Step>
+  <Step title="Submit">
+    The report is sent to the KryptoVault team through the control plane. If the control plane cannot be reached, you are told the report could not be submitted.
+  </Step>
+</Steps>
+
+Your license key is attached to the report automatically, so it is associated with the correct customer record — and the instance version, which your instance already reports with its license check, tells the team which release you run. That is what makes this the fastest path: the report arrives identified, and you only add the description. The license panel in Diagnostics shows the customer name, license type, and validity behind that key.
+
+## What to include
+
+| Include | Why |
+|---|---|
+| What you did, step by step | Reproduction is the first thing anyone tries |
+| What you expected to happen | Separates a defect from a surprising-but-correct behavior |
+| What actually happened — the exact error message | The message text is searchable against known issues |
+| The trace id | From the `X-Trace-ID` response header of the API call, or the trace id shown in [Diagnostics](/system/diagnostics) — it identifies the exact request in the instance's logs |
+| Screenshots | For anything visual — layout, a wrong list, a stuck state |
+| Browser and operating system | For UI issues |
+| Instance version | Shown in Diagnostics, next to the latest released version |
+
+## Before you file
+
+<Steps>
+  <Step title="Check the troubleshooting guide">
+    The symptom-to-fix tables in [troubleshooting](/guides/troubleshooting) cover the most common sign-in, discovery, renewal, and system-health problems.
+  </Step>
+  <Step title="Check Events">
+    Open [Events](/system/events-audit) and filter the system category for a matching error near the time of the problem.
+  </Step>
+  <Step title="Check instance health">
+    `GET /api/v1/health` returns 400 when a dependency is degraded, and the payload names the component — an infrastructure problem may need your operations team, not a bug report.
+  </Step>
+</Steps>
+
+## Managed-instance customers
+
+On a [managed dedicated instance](/deployment/managed), upgrades and infrastructure issues go through KryptoVault operations: releases are scheduled and coordinated with you, and the underlying containers, MongoDB, and Redis are operated for you. Application-level problems still start with Report a Bug — the report carries your license and version either way.
+
+## Self-hosted
+
+If you operate the instance yourself, two pages resolve most operational incidents without a report:
+
+- [Upgrades](/deployment/upgrades) — what an upgrade involves and how to run it.
+- [Backup and restore](/deployment/backup-restore) — what to back up, and how to recover.
+
+Configuration and startup problems usually trace back to an environment variable — see [configuration parameters](/deployment/config-parameters), and the install runbook in [self-hosted deployment](/deployment/self-hosted) for a container that exits immediately at boot.
+
+<Note>
+The email and Slack channels configured under [notifications](/system/notifications) deliver product events — expiry digests, login alerts. They are one-way event delivery, not a support channel.
+</Note>

@@ -1,74 +1,83 @@
 ---
 title: "Remote Forwarding"
-description: "Forward events to webhook, syslog, or Azure Queue."
+description: "Forward auth, audit, activity, and system events to Azure Queue Storage or Amazon S3 as they happen."
 ---
 
-KryptoVault **Remote Forwarding** sends selected platform events to an external **Azure Queue Storage** destination for archival, monitoring, or downstream processing.
+KryptoVault **Remote Forwarding** delivers events out of your instance to an external destination, as they are recorded. Use it to land your [event trail](/system/events-audit) in long-term storage, a SIEM, or downstream automation — the events stay queryable inside the instance and are copied out at the same time.
 
-Each configured destination operates as an independent event-forwarding pipeline.
+Two destination types are supported: **Azure Queue Storage** and **Amazon S3**. An instance can have up to **5 active destinations**.
 
-<Info>
-  Remote Forwarding works with the same Auth, Activity, Audit, and System event types maintained by Events & Audit Trail.
-</Info>
-
-## Forwarding destinations
-
-Remote Forwarding supports destination management for Azure Queue connections.
+## Setting up a destination
 
 <Steps>
-  <Step title="Create destination">
-    A destination is created with a unique name and Azure Queue configuration.
+  <Step title="Create the destination">
+    Give it a unique name and choose the type. Azure destinations need a storage-account connection string and a queue name; S3 destinations need a bucket name, region, access key ID, and secret access key.
   </Step>
-  <Step title="Select event scope">
-    One or more event types are selected for forwarding.
+  <Step title="Choose event categories">
+    Select which of the four categories — auth, audit, activity, system — this destination receives. At least one is required.
   </Step>
-  <Step title="Enable forwarding">
-    The destination is enabled when event delivery should be active.
-  </Step>
-  <Step title="Forward matching events">
-    Only events belonging to the selected scopes are sent through that destination.
+  <Step title="Enable and verify">
+    Enable the destination and confirm delivery on the next matching event: the destination's detail view lists the most recently forwarded events (the last 5).
   </Step>
 </Steps>
 
-## Event scope
+## Destination types
 
-Each destination defines which event categories should be forwarded.
+| Type | Configuration | Delivery |
+|---|---|---|
+| Azure Queue Storage | Connection string, queue name | The queue is created automatically if it does not exist. Each event is sent as one queue message. |
+| Amazon S3 | Bucket name, region, access key ID, secret access key | The bucket is created automatically if it is missing. Each event is written as one JSON object at the key `events/<timestamp>_<event id>.json`. |
 
-<CardGroup cols={2}>
-  <Card title="Auth & Activity" icon="activity">
-    Forward authentication and platform activity events when selected.
-  </Card>
+<Note>
+S3 object keys are fixed per event: a retried delivery rewrites the same key instead of creating a second object, so a retry never duplicates an event in the bucket.
+</Note>
 
-  <Card title="Audit & System" icon="server">
-    Forward auditable resource changes and system events when selected.
-  </Card>
-</CardGroup>
+## Scope and limits
 
-At least one event scope must be selected. Changes to the selected scope take effect after the destination is saved.
+- Each destination is scoped to the selected event categories; events outside the scope are never sent to it.
+- Up to 5 destinations may be enabled at once. Additional destinations can exist but must stay disabled.
+- A retry setting in the remote-forwarding settings: when enabled, a failed delivery is retried up to **2 attempts** with a **5-second backoff** that grows between attempts.
+- A global instance flag can switch remote forwarding off entirely. While it is off, events are still recorded locally — nothing is forwarded to any destination, regardless of individual destination settings.
 
-## Destination state
+## What a forwarded event looks like
 
-A destination can be enabled or disabled independently.
+Both destination types receive the same JSON document — the event as stored by the instance:
 
-<Tabs>
-  <Tab title="Enabled">
-    Matching events are eligible for forwarding to the configured Azure Queue destination.
-  </Tab>
-  <Tab title="Disabled">
-    Forwarding through that destination is inactive.
-  </Tab>
-</Tabs>
+```json
+{
+  "_id": "65f1a2b3c4d5e6f7a8b9c0d1",
+  "event_type": "audit",
+  "event_code": "AUDIT_GATEWAY_UPDATED",
+  "severity": "medium",
+  "timestamp": "2026-12-02T14:25:30.123456+00:00",
+  "actor": {
+    "user_name": "j.alvarez",
+    "user_type": "interactive",
+    "source_ip": "10.20.30.40",
+    "user_agent": "Mozilla/5.0"
+  },
+  "event_message": "Gateway updated",
+  "event_details": {
+    "resource_id": "65f1a2b3c4d5e6f7a8b9c0d2",
+    "resource_type": "gateway",
+    "change_type": "update"
+  },
+  "additional_data": {
+    "changes": ["name: proxy-dc1 -> proxy-dc2"]
+  }
+}
+```
 
-## Delivery handling
+The envelope identifies the event (`_id`), its category (`event_type`), code, severity, actor, UTC timestamp, message, and the resource and change details.
 
-Remote Forwarding includes retry handling for failed forwarding attempts.
+<Warning>
+Connection strings and access keys stored in a destination are sensitive — they grant write access to your storage. Rotate them following your provider's guidance, and restrict the credentials to the single queue or bucket the destination writes to.
+</Warning>
 
-This keeps transient delivery failures within the forwarding process instead of treating the first unsuccessful attempt as the final delivery outcome.
+## How forwarding relates to other event features
 
-## Relationship with Events
+Remote forwarding is one of three things the event pipeline does with a recorded event:
 
-Remote Forwarding extends the Events capability without replacing local event storage and investigation.
+**Event recorded → stored locally → optional [notifications](/system/notifications) → optional remote forwarding**
 
-**Event Generated → Stored in KryptoVault → Scope Evaluated → Azure Queue Forwarding**
-
-This allows events to remain available inside KryptoVault while selected event categories are also delivered to the configured external destination.
+Local storage and investigation always happen; notifications and forwarding are independent opt-in layers on top.

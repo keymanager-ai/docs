@@ -1,94 +1,56 @@
 ---
-title: "Monitoring "
+title: "Monitoring"
+description: "Track certificate expirations on a week, month, or year calendar and export operational certificate reports as CSV."
 ---
 
-KryptoVault **Monitoring** provides calendar-based visibility into upcoming certificate expirations.
+KryptoVault **Monitoring** gives you a time-oriented view of certificate expiry instead of inventory listings alone, plus a catalog of operational reports. In the UI, **Certificate Monitoring** holds the expiry calendar, and the **Reports** tab sits next to it.
 
-It helps certificate-management teams understand which certificates are approaching expiry and when action may be required, using a time-oriented view instead of relying only on inventory listings.
-
-<Info>
-  Monitoring focuses on certificate expiry visibility. Certificates are organized by their expiration date so teams can review upcoming expirations in a calendar context.
-</Info>
+Every managed, non-deleted certificate appears on the date its validity ends, so expiry risk can be read off the calendar rather than assembled from the inventory.
 
 ## Expiry calendar
 
-The Monitoring section presents certificate expiration information through a calendar-style view.
-
-Users can select a specific date and review the certificates scheduled to expire on that day.
-
-<CardGroup cols={2}>
-  <Card title="Calendar Visibility" icon="calendar-days">
-    View certificate expirations according to their scheduled expiry dates.
-  </Card>
-
-  <Card title="Daily Certificate View" icon="calendar-check">
-    Select a day to see the certificates expiring on that date.
-  </Card>
-</CardGroup>
-
-This gives operations and PKI teams a time-based view of certificate lifecycle risk.
-
-## Certificate expiry monitoring
-
-Each certificate has a defined validity period, including its **Not Before** and **Not After** dates.
-
-KryptoVault uses certificate expiration information to place certificates within the Monitoring calendar and make upcoming expirations easier to identify.
-
-<Steps>
-  <Step title="Certificate is managed">
-    The certificate becomes part of KryptoVault Certificate Management.
-  </Step>
-  <Step title="Expiration date is available">
-    KryptoVault uses the certificate's validity end date as the basis for monitoring.
-  </Step>
-  <Step title="Certificate appears in the calendar">
-    The certificate is represented on the date corresponding to its expiry.
-  </Step>
-  <Step title="Review expiring certificates">
-    Selecting a date displays the certificates expiring on that day.
-  </Step>
-</Steps>
-
-## Time-based views
-
-The Monitoring calendar supports different time perspectives so teams can review certificate expirations over broader or narrower periods.
+The calendar offers three views:
 
 <Tabs>
-  <Tab title="Day">
-    Review certificates expiring on a selected date.
-  </Tab>
   <Tab title="Week">
-    Review certificate expirations across a weekly period.
+    A flat, expiry-ordered list of the certificates expiring in the selected week (Monday through Sunday) — each with its certificate ID, common name, and expiry timestamp.
+  </Tab>
+  <Tab title="Month">
+    Per-day buckets across the selected month, each with a count of expiring certificates and the certificate IDs behind that count.
   </Tab>
   <Tab title="Year">
-    Review certificate expiry distribution across a wider annual view.
+    Per-day buckets across the selected year, in the same shape as the month view.
   </Tab>
 </Tabs>
 
-This allows teams to move between immediate expiry review and longer-term certificate planning.
+Navigate to any week, month, or year by its reference date, and filter the calendar by [certificate stores](/certificates/certificate-stores) to scope it to the certificates you operate on.
 
-## Certificate details from monitoring
+Clicking a day in the month or year views resolves that day's certificate IDs into summary cards — common name, issuer, tags, certificate stores, and owners — so you can see what is expiring without leaving the calendar. The full records stay in the [certificate inventory](/certificates/inventory-private-keys).
 
-Selecting a date provides basic information about the certificates expiring during that period.
+## Reports
 
-The Monitoring view therefore acts as an operational entry point into certificate expiry information while the full certificate record continues to be maintained in Certificate Inventory.
+The **Reports** tab lists a catalog of tabular reports. Each report renders as a table with its own filters, and every report exports to CSV:
 
-<CardGroup cols={2}>
-  <Card title="Monitoring" icon="calendar">
-    Shows when certificates are approaching their expiry date.
-  </Card>
+- Exports honor the report's active filters and search, so the file matches what the on-screen report shows.
+- Each export selects a subset of the report's columns when you don't need all of them.
+- An export carries up to 10,000 rows.
 
-  <Card title="Certificate Inventory" icon="certificate">
-    Maintains the full managed certificate record and certificate lifecycle information.
-  </Card>
-</CardGroup>
+### Certificate reports
 
-## Operational value
+| Report | What it covers |
+|---|---|
+| Expiration tracking | Certificates by expiry status — active, expiring soon (expiry within the next 30 days), or expired. Filter by status, issuer, Remote CA, owner, and more. |
+| Cipher audit | Key type and size, signature algorithm, and a compliance verdict per certificate. Non-compliant certificates carry a violation reason: weak key size, insecure signature, or self-signed. |
+| Post-quantum coverage | Each certificate marked secure or vulnerable against quantum threats to classical cryptographic algorithms. |
+| Full certificate | Every tracked column for every managed certificate — subject, SANs, issuer, key algorithm, signature, chain validity, store, serial number, and more. |
+| Self-service requests | Self-service enrollment requests with requester, reviewer, and outcome. |
+| Renewal report | The renewal lifecycle — previous and new expiration dates, renewal type (auto or manual), renewed by — plus one row per failed auto-renewal attempt. |
+| Deployment report | [Remote deployment](/certificates/remote-deployment) runs with their status, target counts, and per-run messages. |
 
-Certificate expiration can create application, service, and infrastructure disruption when it is not identified in advance.
+### Key vault reports
 
-Monitoring gives teams a consolidated time-based view of certificate expirations so upcoming certificate lifecycle activity can be identified earlier.
+The same reports interface serves key vault data: vault inventory, secret inventory, protection-key utilization, and vault access and ACL review. See [Secrets overview](/secrets/overview) for those reports.
 
-<Card title="Expiry Awareness" icon="triangle-exclamation">
-  Calendar-based monitoring helps teams identify periods with upcoming certificate expirations and prioritize certificate lifecycle activity.
-</Card>
+## Notifications
+
+The calendar and the reports tell you what is expiring; [notifications](/system/notifications) deliver it. Email and webhook delivery for expiry digests is configured there, and each [certificate store](/certificates/certificate-stores) defines its own notification windows for the certificates it holds.

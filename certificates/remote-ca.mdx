@@ -1,188 +1,137 @@
 ---
 title: "Remote CA"
+description: "Connect ZeroSSL, Let's Encrypt, or HashiCorp Vault PKI to your instance for certificate signing, renewal, revocation, and import."
 ---
 
-KryptoVault **Remote CA** provides centralized management of external Certificate Authority connections used for certificate signing, synchronization, renewal, and certificate visibility.
-
-Remote CA allows organizations to connect supported external CA platforms to KryptoVault and use those connections as part of the managed certificate lifecycle.
+KryptoVault **Remote CA** connects an external Certificate Authority to your instance and puts it to work across the certificate lifecycle. A Remote CA signs CSRs, renews and revokes the certificates it issued, and can import certificates that already exist at the CA.
 
 <Info>
-  Remote CA represents an external Certificate Authority connection. It is different from an Issuer, which represents a private Root or Intermediate CA registered directly in KryptoVault.
+A Remote CA is a live connection to an external CA. It is different from an [Issuer](/certificates/issuers), which is a private Root or Intermediate CA registered directly in KryptoVault for chain validation and signing.
 </Info>
 
-## Supported Remote CA types
+## Supported providers
 
-KryptoVault currently supports the following Remote CA options:
+KryptoVault supports three Remote CA providers:
 
 <CardGroup cols={3}>
   <Card title="ZeroSSL ACME" icon="certificate">
-    Supports ZeroSSL through the ACME protocol for automated SSL/TLS certificate operations.
+    Public CA. Automated certificate operations through the ACME protocol, with EAB credentials fetched from your ZeroSSL API key.
   </Card>
 
   <Card title="Let's Encrypt ACME" icon="lock">
-    Supports Let's Encrypt through the ACME protocol for public SSL/TLS certificate operations.
+    Public CA. Automated certificate operations through the ACME protocol, using a staging or production directory.
   </Card>
 
   <Card title="HashiCorp Vault PKI" icon="vault">
-    Supports HashiCorp Vault PKI for private certificate authority environments.
+    Private CA. Issues certificates from a Vault PKI secrets engine, authenticated with AppRole.
   </Card>
 </CardGroup>
 
-## Remote CA configuration
+Each provider requires its own connection settings:
 
-A Remote CA is created by first selecting the CA technology to connect with KryptoVault.
+| Provider | Connection settings |
+|---|---|
+| ZeroSSL ACME | ACME directory URL and ZeroSSL API key — the EAB credentials are fetched with the key during validation |
+| Let's Encrypt ACME | ACME directory URL (staging or production environment) and the account email |
+| HashiCorp Vault PKI | Vault URL, PKI mount path, PKI role name, and AppRole role ID and secret ID |
+
+For HashiCorp, KryptoVault can enumerate the PKI mounts and roles your AppRole credentials can reach, so you choose the mount path and role from the Vault instead of typing them.
+
+## Connection lifecycle
 
 <Steps>
-  <Step title="Select Remote CA type">
-    Choose the Remote CA technology to be configured, such as ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI.
+  <Step title="Select the provider">
+    Choose ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI. Provider capabilities — supported key algorithms and sizes, validity ranges, wildcard and IP SAN support — are seeded from the provider defaults.
   </Step>
-  <Step title="Configure connection">
-    Provide the connection information required by the selected Remote CA type.
+  <Step title="Validate before saving">
+    KryptoVault exercises the real connection before the Remote CA is stored: ZeroSSL EAB onboarding, Let's Encrypt ACME account registration, or Vault connect, authenticate, and PKI role validation. A configuration that fails validation is not saved.
   </Step>
-  <Step title="Validate connectivity">
-    The connection can be tested and monitored so KryptoVault can confirm whether the Remote CA is available.
+  <Step title="Use in certificate operations">
+    The Remote CA becomes available for CSR orders, renewal, revocation, and — for HashiCorp and ZeroSSL — certificate import.
   </Step>
-  <Step title="Use Remote CA in certificate operations">
-    Once configured, the Remote CA becomes available for supported certificate signing, synchronization, renewal, and related workflows.
+  <Step title="Delete when no longer needed">
+    Deleting a Remote CA is a hard delete with no recycle bin entry. KryptoVault first unlinks the CA from the CSRs, certificates, and dynamic membership rules that reference it; in-flight CSRs are cancelled and their active orders move to past orders.
   </Step>
 </Steps>
 
-## Certificate signing
+<Warning>
+A Remote CA cannot be deactivated while it is in use — while a CSR is still submitted or validating against it, or a certificate is still linked to it for renewal or revocation. Finish or unlink those references first.
+</Warning>
 
-Remote CA participates directly in the CSR signing workflow.
+## Connection health
 
-A CSR can be submitted through a configured Remote CA, creating an order that is tracked by KryptoVault until the signing process reaches its final outcome.
+Each Remote CA tracks its connection state:
 
-For ACME-based flows, the CSR can move through challenge validation before the order is finalized.
+| Field | Meaning |
+|---|---|
+| Health status | `healthy`, `unhealthy`, or `not_checked` |
+| Last checked | Timestamp of the most recent health check |
+| Last successful / last failed | Timestamps of the most recent successful and failed connections |
+| Connection error | The error message recorded by the most recent failed check |
 
-<Card title="CSR to Remote CA" icon="file-signature">
-  A CSR can be associated with a Remote CA order so certificate signing remains connected to the managed CSR lifecycle.
-</Card>
+Health checks run in two modes. Trigger a check on demand — it runs as a background task and the result lands in the connection status — or enable automatic checks, which run every 8 hours for every active connection with health checks enabled. Disabling health checks resets the stored state to not checked.
 
-## ACME challenge flow
+## Signing certificates through a CSR
 
-For ACME-based Remote CAs, KryptoVault supports challenge-based validation as part of order processing.
+A Remote CA signs certificates through the [CSR workflow](/certificates/csr-issuance): you place an order from a CSR, and KryptoVault tracks it until it reaches a final outcome.
 
-<Steps>
-  <Step title="Create order">
-    A Remote CA order is created from the CSR.
-  </Step>
-  <Step title="Select challenge">
-    DNS Challenge is presented as the primary challenge option, while HTTP Challenge remains available in the workflow.
-  </Step>
-  <Step title="Validate DNS challenge">
-    DNS validation can be performed before finalizing the Remote CA order.
-  </Step>
-  <Step title="Finalise order">
-    KryptoVault finalizes the order and polls the CA for completion status.
-  </Step>
-  <Step title="Enroll certificate">
-    When signing succeeds, the resulting certificate can continue into the certificate enrollment and inventory flow.
-  </Step>
-</Steps>
+<Tabs>
+  <Tab title="ZeroSSL and Let's Encrypt">
+    ACME orders move through challenge validation before they finalize. **DNS-01** is the primary challenge type; **HTTP-01** is available when a domain cannot be validated over DNS. DNS-01 challenges are typically solved with a [Remote DNS](/certificates/remote-dns) connection, which pushes the `_acme-challenge` TXT record for you.
+  </Tab>
+  <Tab title="HashiCorp Vault PKI">
+    Vault signs synchronously — there is no challenge step. The order completes and the certificate is enrolled into the inventory.
+  </Tab>
+</Tabs>
 
-<Note>
-  Remote DNS can be used during the DNS challenge flow to push the required validation record directly to a matching DNS connection.
-</Note>
+Order information stays with the CSR as an active order and, once complete, in its past orders. The CSR moves through the statuses Created, Submitted, Validating, Signed, Rejected, and Cancelled. If finalization takes longer than the configured poll timeout, KryptoVault reports that processing is taking longer than usual; you can return to the CSR later.
 
-## Certificate synchronization
+## Importing certificates from the CA
 
-KryptoVault supports certificate synchronization with configured Remote CA connections.
+Certificate sync brings certificates that already exist at the CA into KryptoVault. It is available for **HashiCorp Vault PKI** and **ZeroSSL** connections; Let's Encrypt has no sync.
 
-The confirmed product flow includes synchronization for **HashiCorp Vault PKI** and **ZeroSSL**, allowing certificates associated with those CA environments to be brought into KryptoVault.
+The sync view tracks, per connection, how many certificates exist at the CA, how many are already imported, and how many remain unsynced. Importing then downloads and parses each untracked certificate.
 
-This helps maintain consistency between the external CA environment and the certificates managed within KryptoVault.
-
-## Remote CA certificate visibility
-
-Each Remote CA provides visibility into the certificates associated with that specific CA connection.
-
-Users can open a Remote CA and view the certificates signed through that Remote CA, providing CA-specific certificate context without relying only on the global Certificate Inventory.
-
-<CardGroup cols={2}>
-  <Card title="Remote CA View" icon="building-columns">
-    Provides visibility into certificates associated with a specific Remote CA connection.
-  </Card>
-
-  <Card title="Certificate Inventory" icon="certificate">
-    Signed or synchronized certificates also become part of the broader managed certificate estate.
-  </Card>
-</CardGroup>
+- **Deduplication** is by serial number for HashiCorp and by the provider's certificate reference for ZeroSSL, so repeated imports never create duplicates.
+- **Imported certificates** are linked to the Remote CA and carry a Remote CA location entry alongside their other locations.
+- **Errors are isolated per certificate** — one certificate that fails to fetch or parse does not stop the rest, and each failure is reported against its own reference.
+- **Imports run as a background task** and report an imported and failed summary when complete.
 
 ## Certificate renewal
 
-KryptoVault supports certificate renewal through Remote CA.
+Renewal builds a fresh CSR from the certificate — copying its subject and extensions — and places a new order with the CA. You choose which credentials the renewal uses:
 
-Renewal is not restricted only to expired certificates. A managed certificate can be renewed when required, including before its current validity period ends.
+| Renewal option | Behavior |
+|---|---|
+| Reuse stored credentials | The renewal CSR is signed with the key KryptoVault already holds: the linked CSR's private key when one exists, otherwise the private key stored on the certificate. |
+| Generate a new key | A new private key is generated and the renewal CSR is signed with it. Defaults are pre-populated from the existing certificate's key settings. |
 
-<Steps>
-  <Step title="Initiate renewal">
-    Renewal is initiated from the existing managed certificate.
-  </Step>
-  <Step title="Generate CSR">
-    KryptoVault automatically generates a CSR for the renewal operation.
-  </Step>
-  <Step title="Reuse Remote CA context">
-    The Remote CA is selected from the active certificate's existing context rather than requiring the user to select it again manually.
-  </Step>
-  <Step title="Sign replacement certificate">
-    The renewal proceeds through the applicable Remote CA signing workflow.
-  </Step>
-  <Step title="Update managed certificate estate">
-    The renewed certificate becomes available within Certificate Management.
-  </Step>
-</Steps>
+When generating a new key:
 
-This reduces manual intermediate steps and keeps renewal connected to the certificate's existing CA context.
+| Setting | Values |
+|---|---|
+| Key algorithm and size | RSA 2048, 3072, or 4096; EC P-256, P-384, or P-521 |
+| Signature hash | SHA-256, SHA-384, or SHA-512 — defaults to the hash the existing certificate or CSR already uses |
 
-## Direct signing of existing CSRs
+Renewal is not limited to expiring certificates — any managed certificate can be renewed before its validity ends. Manual renewal from the certificate context reuses the certificate's linked Remote CA automatically, so the replacement is issued by the same CA as the current certificate. [Auto-renewal](/certificates/auto-renewal) drives the same flow on a schedule.
 
-An existing CSR can also be signed directly from the applicable Remote CA context.
+## Certificate revocation
 
-This allows users to avoid navigating through a separate multi-step flow to select the Remote CA and CSR again.
+Revocation requests carry an RFC 5280 reason:
 
-<Card title="Direct CSR Signing" icon="bolt">
-  Existing CSRs can be taken directly into the Remote CA signing flow, reducing repeated selection and navigation steps.
-</Card>
+| Reason | Code |
+|---|---|
+| Unspecified | `unspecified` |
+| Key compromise | `key_compromise` |
+| Affiliation changed | `affiliation_changed` |
+| Superseded | `superseded` |
+| Cessation of operation | `cessation_of_operation` |
+| Certificate hold | `certificate_hold` |
 
-## Order and signing status
+For ZeroSSL and Let's Encrypt, KryptoVault signs the revocation request with the certificate's own private key when it holds one — the preferred ACME path, because account-key revocation requires a still-valid authorization for the certificate's identifiers. When the instance never stored the key (for example, a certificate imported through sync), you can supply it with the request. HashiCorp revokes by serial number, and a repeat request for an already-revoked certificate is skipped.
 
-Remote CA operations remain connected to CSR status and order history.
+A successful revocation request is recorded in the certificate's revocation log. The certificate's revoked state is confirmed passively: the daily OCSP/CRL check at 02:30 UTC reads the CA's revocation sources and marks the certificate revoked. The revoked flag is never set by the revocation call itself — a certificate shows as revoked once the CA's own OCSP or CRL data confirms it.
 
-The confirmed CSR workflow includes states such as **Created**, **Submitted**, **Validating**, **Signed**, **Rejected**, and **Cancelled**. Remote CA order information can also be retained with the CSR, including active and past orders.
+## Credential handling
 
-During order finalization, KryptoVault polls the CA for status. If the finalization takes longer than the configured timeout, the user is informed that processing is taking longer than usual and can return later.
-
-## Connection health monitoring
-
-Remote CA connections include health-check information so KryptoVault can track whether a configured CA connection is currently operational.
-
-<CardGroup cols={2}>
-  <Card title="Health Status" icon="heart-pulse">
-    Tracks whether the Remote CA connection is healthy, unhealthy, or has not yet been checked.
-  </Card>
-
-  <Card title="Connection History" icon="clock-rotate-left">
-    Maintains information about the latest health check, successful connection, failed connection, and associated connection error.
-  </Card>
-</CardGroup>
-
-Automatic health checks can be enabled for the Remote CA connection.
-
-## Sensitive connection data
-
-Remote CA tokens and connection parameters are treated as sensitive information.
-
-<Warning>
-  Sensitive Remote CA credentials and connection parameters are masked in the user interface and should remain protected throughout storage and processing.
-</Warning>
-
-## Relationship with Remote DNS
-
-Remote CA and Remote DNS work together in certificate flows that require DNS validation.
-
-The relationship can be represented as:
-
-**CSR → Remote CA Order → DNS Challenge → Remote DNS → Push Record → Validate → Finalise Order → Signed Certificate**
-
-Remote CA manages the external CA interaction, while Remote DNS handles the DNS-side validation required by the applicable challenge.
+Remote CA credentials — API keys, EAB material, AppRole IDs and secrets — are masked wherever the connection is displayed in the UI.

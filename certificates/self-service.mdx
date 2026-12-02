@@ -1,84 +1,93 @@
 ---
-title: "Self Service"
+title: "Self-service requests"
+description: "Let users and anonymous visitors request certificates through a policy-governed portal, and approve or reject each request into the CSR workflow."
 ---
 
-KryptoVault **Self Service** provides an additional entry point for authorized users to initiate certificate requests without working directly through the main CSR administration flow.
+The **self-service portal** is a request front door for certificates. Authenticated users submit an order form; when public access is enabled, the form is also reachable by anonymous visitors through a shareable URL (`/auth/public-self-service-order-form` on your instance). Requests are not certificates — each one must be approved, by an administrator or automatically by policy, before a CSR is created and flows into the normal [CSR issuance workflow](/certificates/csr-issuance).
 
-Requests initiated through Self Service are connected with the same CSR management model used within Certificate Management.
+Every request gets a sequential id (`REQ-1000` style, starting at 1000), a status log, and a record of the requester. Anonymously submitted requests capture the visitor's IP address and user agent instead of a user profile.
+
+## Request options
+
+A request either selects a **product** or supplies free-form details:
+
+| Option | Behavior |
+|---|---|
+| **Product** | An administrator-defined request profile. Products can cap validity days, cap the SAN count, and allow or block domain SANs, IP SANs, wildcard SANs, and wildcard CNs. A disabled product cannot be selected. |
+| **Free-form** | Subject and SANs entered directly, within the policy rules below. |
+
+Either way, the certificate key material comes from one of two paths:
+
+- **Bring your own CSR** — paste an externally generated CSR PEM, optionally with its private key (the key can be required by policy). The CSR is parsed and validated as-is, and an attached key must match the CSR's public key.
+- **KryptoVault generates the CSR** — the requester supplies the subject and SANs, and KryptoVault creates the key pair. Policy is validated **before** the key is generated, so a request that violates policy never burns a keypair.
+
+## Policy enforcement
+
+Administrators configure the portal's policy under self-service settings. The rules are enforced at submission, for both authenticated and public requests:
+
+| Rule | Enforcement |
+|---|---|
+| Daily request limit | Per user, per UTC day. Defaults to 25; not applied to anonymous visitors. |
+| Domain rules | Wildcards, subdomains, IP addresses, and `localhost` can each be allowed or blocked. An allowed-domain suffix list restricts requests to matching domains; when subdomains are disallowed, only exact matches of the listed domains pass. |
+| Subject rules | Per-field rules (common name, organization, organization unit, email, locality, state, country): mandatory, with an optional allowed-values list. |
+| Key and signature rules | Allowed RSA key sizes and EC curves, and allowed CSR signature algorithms. |
+| Extension allow-lists | Allowed key usages, extended key usages, and custom OIDs. |
+| Product rules | Mandatory product selection and mandatory comments can both be toggled; bringing your own CSR can be disabled or forced to include the private key. |
 
 <Info>
-  Self Service does not create a separate certificate-request lifecycle. Requests initiated here become part of the centralized CSR lifecycle in KryptoVault.
+Validations are off by default. When the validations block is disabled, only the policy toggles (product selection, comments, bring-your-own-CSR, daily limit) are enforced.
 </Info>
 
-## Self-service certificate requests
-
-Self Service allows certificate-request activity to begin from a simplified request entry point while keeping the resulting request centrally managed.
-
-<CardGroup cols={2}>
-  <Card title="Self-Service Request" icon="user-check">
-    Allows an authorized user to initiate a certificate request through the Self Service capability.
-  </Card>
-
-  <Card title="Central CSR Management" icon="file-signature">
-    The resulting request becomes part of the same CSR management capability used across Certificate Management.
-  </Card>
-</CardGroup>
-
-## Request flow
-
-Self Service connects directly with the CSR lifecycle.
+## Request lifecycle
 
 <Steps>
-  <Step title="Request initiated">
-    An authorized user starts a certificate request through Self Service.
+  <Step title="Submit">
+    The requester completes the order form. The request is stored with status `requested`, and the CSR (with its private key, when present) is held on the request.
   </Step>
-  <Step title="CSR created">
-    The request becomes part of KryptoVault CSR management.
+  <Step title="Approve or reject">
+    An administrator approves the request, creating a CSR that enters the normal [CSR workflow](/certificates/csr-issuance), or rejects it with remarks. Approval creates the CSR — it does **not** sign or issue the certificate; signing follows the usual CSR flow.
   </Step>
-  <Step title="CSR lifecycle tracked">
-    The request is tracked through the same CSR states used for directly created certificate requests.
-  </Step>
-  <Step title="Certificate produced">
-    When the request results in a signed certificate, that certificate can continue into Certificate Inventory.
+  <Step title="Process">
+    The linked CSR moves through submitted, validating, and signed as usual. The request stays linked to its CSR for traceability.
   </Step>
 </Steps>
 
-## Common CSR lifecycle
+Rules for the decision step:
 
-Self-service requests and directly created CSRs follow the same request lifecycle.
+- **Approval** reuses the request's CSR (matching an existing CSR by PEM when one already exists) or creates one named `self-service-<request_id>`, applying the policy's auto-tagging and requester-becomes-owner settings, and marks the request `approved` with the approver recorded.
+- **Rejection requires remarks** — the reason is mandatory and stored on the status log.
+- **A rejected request can never be re-approved.** Approved requests cannot be rejected.
+- **Auto-approve** — when enabled in settings, the approval path executes at submission, with no administrator in the loop.
 
-The confirmed CSR states include:
+Private keys stored on a request (generated by KryptoVault, or supplied with a bring-your-own-CSR) are never returned by the list or detail endpoints. They are served only through a dedicated private-key endpoint, gated by the self-service manage-private-key permission, and every download is recorded as an audit event.
 
-- Created
-- Validating
-- Submitted
-- Signed
-- Imported
-- Rejected
-- Cancelled
+## Overview dashboard
 
-This keeps certificate-request tracking consistent regardless of where the request originates.
+The self-service overview summarizes portal activity:
 
-## Relationship with Certificate Management
+- Total, requested, approved, and rejected request counts, plus the timestamp of the most recent request.
+- Average approval time in hours, computed from approved requests.
+- Request trends over a trailing 7, 30, or 90-day window, with per-day counts by status.
+- Distributions by product (top five), CSR signature algorithm, and order origin (public vs. signed-in).
 
-Self Service acts as an entry point into the broader certificate-management lifecycle.
+## Admin settings
 
-**Self Service → CSR → Signing → Certificate → Certificate Inventory**
+Self-service is configured in three blocks:
 
-This allows request initiation to be delegated while keeping CSR tracking and certificate management centralized within KryptoVault.
-
-## Request and certificate lifecycle separation
-
-The Self Service request becomes part of the CSR lifecycle first.
-
-Once a certificate is successfully produced, the certificate itself is managed separately through Certificate Inventory and its own lifecycle.
-
-<CardGroup cols={2}>
-  <Card title="CSR Lifecycle" icon="file-lines">
-    Represents the certificate request and its processing state.
+<CardGroup cols={3}>
+  <Card title="Products" icon="box">
+    The product list: name, unique name, enabled flag, and the limitations (validity, SAN, wildcard rules) applied when the product is selected.
   </Card>
-
-  <Card title="Certificate Lifecycle" icon="certificate">
-    Represents the resulting certificate after signing and import.
+  <Card title="Policy" icon="shield">
+    Public access toggle, daily request limit, bring-your-own-CSR rules, auto-approve, mandatory product selection and comments, requester-becomes-owner, and auto-tagging.
+  </Card>
+  <Card title="Validations" icon="sliders">
+    The domain, subject, key/signature, and extension rule blocks, with a master enable switch.
   </Card>
 </CardGroup>
+
+<Warning>
+Public access is disabled by default. Enabling it exposes the order form to anyone with the URL, subject only to the validation rules — keep the domain restrictions tight before turning it on.
+</Warning>
+
+Permissions for viewing, approving, rejecting, and retrieving private keys are assigned through [roles and permissions](/access/roles-permissions), and portal activity appears in [events and audit](/system/events-audit).

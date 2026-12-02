@@ -1,189 +1,123 @@
 ---
-title: "Certificate Inventory"
+title: "Inventory & private keys"
+description: "The single certificate inventory — list views and filters, chain validation, renewal lineage, private key handling, and download formats."
 ---
 
-KryptoVault Certificate Inventory provides a centralized source of truth for certificates managed across the platform. It consolidates certificates discovered, imported, enrolled, generated, or renewed and keeps their trust, lifecycle, issuer, store, and cryptographic context connected in one place.
+The inventory is the single source of truth for certificates: every certificate your instance knows about, regardless of source — discovered, imported, enrolled, generated, or renewed — lives in the same inventory with the same fields. A certificate is **managed** when it belongs to at least one [certificate store](/certificates/certificate-stores).
 
-<Info>
-  Certificate Inventory represents the managed certificate estate in KryptoVault. It is where certificate assets move from being individually identified to being continuously managed.
-</Info>
+## Two list views
 
-## Certificate sources
+The Certificates module has two list pages over the same collection:
 
-Certificates can enter the inventory through different lifecycle paths.
+| View | Shows |
+|---|---|
+| **All certificates** | Every non-deleted certificate — discovered, issued, imported |
+| **Inventory view** | Discovered certificates only, with its own filters |
 
-<CardGroup cols={2}>
-  <Card title="Discovered" icon="radar">
-    Certificates identified through Network, Domain, Cloudflare, or other supported discovery methods.
-  </Card>
+The Inventory view is where discovery results are triaged: new finds, certificates seen again on a given date, and the discovered-only cleanup. The all-certificates view is the working list for the whole estate. Both use the same certificate detail page when you open a record.
 
-  <Card title="Imported" icon="file-import">
-    Certificates brought into KryptoVault from an external source or existing certificate environment.
-  </Card>
+## Filters
 
-  <Card title="Enrolled or Issued" icon="file-signature">
-    Certificates created through KryptoVault CSR, issuance, or enrollment workflows.
-  </Card>
+| Filter | Matches |
+|---|---|
+| Search | Issuer, subject, SANs, serial number, fingerprint, tags, and store names |
+| Expiry | Expired, expiring within 30 days, or a custom date range |
+| Issuer type | Public CA, private CA, or self-signed |
+| Validation level | DV, OV, or EV |
+| Chain validity | Valid or invalid chain |
+| Key / signature algorithm | Key algorithm and size, signature algorithm |
+| Lifecycle | Discovered, generated, enrolled, expired, renewal, or revocation stage |
+| Managed | Whether the certificate is in at least one store |
+| Private key | Whether a usable private key is stored |
+| Stores, tags, owners | Store membership, tags, and ownership |
 
-  <Card title="Renewed" icon="rotate">
-    Replacement certificates created as part of the managed renewal lifecycle.
-  </Card>
-</CardGroup>
+<Note>
+List counters at the top of each page are computed over the whole inventory, not the filtered set — the numbers stay stable while you narrow the list. Dashboard tiles drill into these same filters, so a tile's count always equals its drill-down list.
+</Note>
 
-Regardless of source, certificates are brought into the same inventory model so that monitoring and lifecycle management remain consistent.
+## Certificate detail
 
-## Certificate relationships
+Opening a certificate shows everything the instance knows about it:
 
-KryptoVault maintains the relationships required to understand a certificate's operational and trust context.
+- **Chain** — the full chain with leaf, intermediate, and root labels, and a PEM viewer for each certificate in it.
+- **Validation verdicts** — chain validity, expiration (checked in both directions), revocation status, validation level, and post-quantum readiness. Validation is time-independent: chains are verified at the midpoint of the overlapping validity windows of the leaf and intermediates, so a structurally valid chain is not marked broken just because the certificate expired — expiry is its own verdict.
+- **Renewal lineage** — the certificate this one replaced (*previous*) and the one it was renewed into (*renewed*), ordered oldest to newest.
+- **Cryptographic detail** — public key algorithm and size, signature algorithm, and extensions including key usage and SANs.
+- **Locations** — where the certificate was found or deployed, by source.
+- **Tags, owners, stores** — the operational context.
 
-<CardGroup cols={3}>
-  <Card title="Issuer" icon="building-columns">
-    Connects the certificate to the CA or issuer responsible for signing it.
-  </Card>
+## Private keys
 
-  <Card title="Certificate Store" icon="folder-tree">
-    Connects the certificate to the logical or operational environment where it is managed.
-  </Card>
+A certificate can carry its private key. Attach a PEM (optionally encrypted with a password) from the certificate's detail page; the key must match the leaf's public key or the attach is rejected.
 
-  <Card title="Lifecycle" icon="clock-rotate-left">
-    Maintains the certificate's progression through discovery, enrollment, renewal, revocation, and retirement.
-  </Card>
-</CardGroup>
-
-These relationships provide context for renewal, migration, risk assessment, and operational ownership.
-
-## Trust and chain validation
-
-KryptoVault evaluates certificate trust to help determine whether a certificate can be reliably used within its intended trust model.
-
-<AccordionGroup>
-  <Accordion title="Chain validation">
-    Evaluates whether the certificate can be linked through its issuer chain to an expected trusted authority.
-  </Accordion>
-
-  <Accordion title="Issuer classification">
-    Provides visibility into whether a certificate is associated with a public or private certificate authority environment.
-  </Accordion>
-
-  <Accordion title="Revocation readiness">
-    Certificate validation can consider available revocation mechanisms such as CRL and OCSP information.
-  </Accordion>
-</AccordionGroup>
-
-Trust assessment helps identify incomplete chains, untrusted issuers, or certificates that require remediation.
-
-## Certificate lifecycle
-
-KryptoVault manages certificates as lifecycle assets rather than static records.
-
-<Steps>
-  <Step title="Discovered or created">
-    The certificate first enters KryptoVault through discovery, import, enrollment, or issuance.
-  </Step>
-  <Step title="Managed">
-    The certificate becomes part of the centralized inventory and is associated with its issuer, store, trust, and cryptographic context.
-  </Step>
-  <Step title="Monitored">
-    KryptoVault monitors certificate validity, cryptographic posture, and operational risk throughout its active lifetime.
-  </Step>
-  <Step title="Renewed or revoked">
-    Lifecycle operations can replace or revoke the certificate according to operational and security requirements.
-  </Step>
-  <Step title="Retired">
-    Certificates that are no longer required can leave the active lifecycle while retaining the required operational traceability.
-  </Step>
-</Steps>
-
-## Expiration management
-
-KryptoVault continuously evaluates certificate validity to help identify certificates that have expired or are approaching expiration so that renewal or replacement can be planned before service availability is affected.
+Storage is normalized: whatever format you supply is re-encoded as **unencrypted PKCS#8** PEM. Retrieving or deleting a key requires the manage-private-key permission, and to users without it the inventory simply reports `private_key` as a boolean — the key material never leaves storage for them.
 
 <Warning>
-  Expiration risk can extend beyond a single asset when the same certificate is used across multiple applications, stores, or environments.
+Exporting a private key (standalone or in a PKCS#12 bundle) requires the manage-private-key permission, and the download passphrase is not stored — if it is lost, the exported file cannot be recovered.
 </Warning>
 
-## Cryptographic posture
+## Download formats
 
-KryptoVault evaluates the cryptographic characteristics of managed certificates to provide a view of the organization's certificate-security posture.
+Every certificate can be downloaded in the format your tooling expects:
 
-<CardGroup cols={2}>
-  <Card title="Public Key Security" icon="key">
-    Assesses the public-key technology used by managed certificates as part of cryptographic risk analysis.
-  </Card>
+| What | Format | File | Notes |
+|---|---|---|---|
+| Leaf certificate | PEM | `.cer` | ASCII |
+| Leaf certificate | DER | `.der` | Binary |
+| Leaf certificate | PKCS#7 | `.p7b` | ASCII |
+| Chain | PEM | `.crt` | Leaf plus intermediates |
+| Full bundle | PEM | `.crt` | Leaf, intermediates, and root |
+| Full bundle | PKCS#7 | `.p7b` | ASCII |
+| Private key | PKCS#8 PEM | `.key` | Optional passphrase encryption |
+| Private key | PKCS#12 | `.p12` | Passphrase required |
+| Certificate + key | PEM | `.pem` | Key and chain in one file |
+| Certificate + key | PKCS#12 | `.p12` | Passphrase required |
 
-  <Card title="Signature Security" icon="signature">
-    Provides visibility into certificate signature algorithms and helps identify legacy or weak signing technologies.
-  </Card>
-</CardGroup>
+Passphrases apply at download time only and are never stored; the stored copy stays unencrypted PKCS#8. Private key and certificate + key downloads are gated on the manage-private-key permission and on the key actually being present.
 
-## Post-quantum readiness
+<Note>
+Import is PEM-only — paste or upload PEM certificate material. There is no JKS import or export.
+</Note>
 
-KryptoVault can assess certificate cryptography from a post-quantum readiness perspective.
+## Tags, owners, and locations
 
-This helps organizations understand which parts of the current certificate estate rely on classical cryptography and where future migration to quantum-resistant technologies may be required.
+- **Tags** — free-form labels, used by filters and by discovery auto-import.
+- **Owners** — up to 3 users responsible for the certificate, distinct from store owners.
+- **Locations** — where the certificate was seen, one of 8 types: domain, network, Cloudflare, Route 53, Azure cloud connector, AWS cloud connector, CT logs, and Remote CA.
 
-<Info>
-  Post-quantum assessment supports cryptographic inventory and migration planning by identifying dependencies before a broader PQC transition.
-</Info>
+## Deletion and the recycle bin
 
-## Certificate risk intelligence
+Deleting from the Inventory view is a **soft delete**: the certificate moves to the [recycle bin](/system/recycle-bin) and can be restored or purged from there. Only discovered-only certificates — never generated or enrolled — can be deleted directly from the Inventory view; certificates with lifecycle stages beyond discovery must be handled through their workflows. Purging from the recycle bin is permanent and first unlinks any CSRs, renewal requests, and renewal lineage that reference the certificate.
 
-Certificate Inventory contributes to KryptoVault's broader certificate-risk model by correlating trust, validity, cryptography, and lifecycle information.
+The daily cleanup task soft-deletes discovered-only certificates that have no store, no usable private key, and an age over 90 days (see [discovery](/certificates/discovery)).
 
-<AccordionGroup>
-  <Accordion title="Trust risk">
-    Identifies certificates with invalid or incomplete trust relationships.
-  </Accordion>
+## Background checks
 
-  <Accordion title="Expiration risk">
-    Highlights expired certificates and certificates approaching the end of their validity period.
-  </Accordion>
+Two scheduled jobs keep the inventory current:
 
-  <Accordion title="Cryptographic risk">
-    Identifies weak public-key or signature technologies and certificates that may not meet defined cryptographic expectations.
-  </Accordion>
+| Check | Schedule | What it does |
+|---|---|---|
+| Revocation check | Daily at 02:30 UTC | OCSP first, falling back to CRL, for every non-revoked, non-expired certificate; confirmed revocations are recorded |
+| Owner expiry emails | Daily at 03:30 UTC | Emails each owner a CSV of their certificates expiring that day (renewed, revoked, and deleted certificates excluded) |
 
-  <Accordion title="Revocation risk">
-    Provides visibility into certificates that do not expose expected revocation-checking mechanisms.
-  </Accordion>
+Owner expiry emails are per-certificate-owner; store digests are a separate mechanism described in [certificate stores](/certificates/certificate-stores).
 
-  <Accordion title="Usage risk">
-    Helps identify conditions such as self-signed certificates, certificate reuse, or certificate lifespans outside expected policy.
-  </Accordion>
-</AccordionGroup>
-
-## Certificate detail intelligence
-
-A certificate can be evaluated across several dimensions within KryptoVault.
+## Where the inventory connects
 
 <CardGroup cols={2}>
-  <Card title="Validation" icon="shield-check">
-    Provides a consolidated assessment of certificate trust, validity, and security checks.
+  <Card title="Discovery" icon="radar" href="/certificates/discovery">
+    Every scan upserts into this inventory with a location record.
   </Card>
 
-  <Card title="Cryptography" icon="key">
-    Presents the certificate's public-key and signature characteristics and supports post-quantum assessment.
+  <Card title="Certificate stores" icon="folder-tree" href="/certificates/certificate-stores">
+    Store membership makes certificates managed and drives notifications and renewal.
   </Card>
 
-  <Card title="Chain" icon="link">
-    Shows how the certificate relates to intermediate and root authorities within its trust hierarchy.
+  <Card title="Auto-renewal" icon="rotate" href="/certificates/auto-renewal">
+    Renewal replacements enter the inventory linked to the certificate they replace.
   </Card>
 
-  <Card title="Lifecycle Context" icon="timeline">
-    Provides visibility into how the certificate entered KryptoVault and the lifecycle activity performed against it.
-  </Card>
-</CardGroup>
-
-## Discovery and issuance integration
-
-Certificate Inventory sits at the center of both discovery and issuance workflows.
-
-<CardGroup cols={2}>
-  <Card title="Discovery to Inventory" icon="radar">
-    Certificates found across infrastructure can be onboarded into inventory and brought under lifecycle monitoring and risk assessment.
-  </Card>
-
-  <Card title="Issuance to Inventory" icon="file-signature">
-    Certificates created through CSR and issuer workflows enter the same inventory model as discovered and imported certificates.
+  <Card title="Monitoring" icon="calendar-clock" href="/certificates/monitoring">
+    The expiry calendar is a time-oriented view of the same certificates.
   </Card>
 </CardGroup>

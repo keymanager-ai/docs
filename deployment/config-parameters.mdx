@@ -1,8 +1,189 @@
 ---
-title: "Configuration & run parameters"
-description: "Environment variables, control-plane licensing, and run flags."
+title: "Configuration parameters"
+description: "Every environment variable the instance reads, with loading semantics, defaults, and boot validation rules."
 ---
 
-<Note>
-This page is a scaffold stub. Content coming soon.
-</Note>
+All KryptoVault configuration is environment-driven — there is no config file shipped with the product. The backend reads every variable once, at process start, and misconfiguration fails loudly at boot rather than silently at runtime. The frontend resolves a small set of variables at runtime from a generated config file, so one image serves any environment.
+
+This page is the operator reference: how values are loaded, every key with its default and purpose, the `TLS_CA_BUNDLE` trust model, and what boot validation enforces.
+
+## Loading semantics
+
+Configuration is read **once, at process start**. Changing any variable requires restarting the process (API container, worker, or CLI) — there is no reload.
+
+- **Source and precedence**: a `.env` file in the working directory (for the backend, `/app/.env` in the container) is loaded before the application imports; variables already present in the real process environment always win. Inject secrets either way — container env or mounted file — but container env overrides the file.
+- **Booleans** accept `1`/`true`/`yes`/`y`/`on` and `0`/`false`/`no`/`n`/`off`, in any case. Any other value, including an empty string, **crashes the process at import**.
+- **Empty string counts as unset** for string variables — the default applies. For numeric variables, an empty or non-numeric value also crashes at import.
+- **Invalid values fail fast**: an invalid `REDIS_SSL_CERT_REQS` value falls back to `optional` with a loud boot warning; everything else that cannot be parsed stops the process.
+
+<Info>
+  Boot also logs loud warnings for dangerous combinations: `SSLKEYLOGFILE` set, Redis TLS with certificate verification disabled, `MONGO_TLS_ALLOW_INVALID_CERTIFICATES` enabled, `HTTP_TLS_VERIFY` disabled, `OAUTHLIB_INSECURE_TRANSPORT` set, and production combined with Swagger, `WORKER_IMMEDIATE`, or debug logging. Treat any of these in your boot logs as a finding.
+</Info>
+
+## Application
+
+| Key | Default | Purpose |
+|---|---|---|
+| `APP_ENV` | `default-env` | Deployment name. `production`, `prod`, or `staging` suppress internal error detail in API responses; `local` additionally disables system-event emission |
+| `APP_FRONTEND_URL` | required | Frontend base URL used in links and emails; must be a valid `http(s)://` URL |
+| `APP_CORS_ALLOWED_ORIGINS` | required | CORS allowed origins, comma-separated list or `*` |
+| `APP_REMOTE_IP_HEADER` | `remote_addr` | Ordered comma-separated request headers checked for client IP, e.g. `CF-Connecting-IP,X-Forwarded-For,remote_addr` |
+| `APP_LOG_LEVEL` | `INFO` | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
+| `APP_TEMP_TOKEN_TTL` | `15` | Temporary/auth token TTL in minutes |
+| `APP_AUTH_TOKEN_SIZE` | `32` | Auth token size in bytes |
+| `APP_DNS_RESOLVER_NAMESERVER` | `8.8.8.8` | DNS nameserver used for ACME TXT lookups |
+| `APP_PUBLIC_CA_BUNDLE_DIR` | `/app/public_ca_bundles` | Directory of file-based public CA bundles (one `.pem` per issuer bundle) |
+
+## Feature flags
+
+Flags tune operational behavior. The defaults are production-safe; the ones below are the flags operators most commonly adjust.
+
+| Key | Default | Purpose |
+|---|---|---|
+| `FLAG_SWAGGER_ENABLE` | `false` | Expose the Swagger UI. Keep off in production — a boot warning fires if production and Swagger are combined |
+| `FLAG_SERVICE_ACCOUNT_TOKEN_TTL` | `7200` | Service account token TTL in seconds |
+| `FLAG_LOGIN_XSRF_TOKEN_ENABLED` | `false` | Enable XSRF token generation and validation for login |
+| `FLAG_LOGIN_XSRF_TOKEN_TTL` | `600` | Login XSRF token TTL in seconds |
+| `FLAG_SSO_STATE_TTL` | `600` | TTL of the single-use OAuth `state` value issued at SSO login start |
+| `FLAG_MFA_MAX_VERIFY_ATTEMPTS` | `3` | Max MFA code attempts per login; on exhaustion the temp token is deleted and the user logs in again |
+| `FLAG_UNSAFE_SAN_COUNTER` | `20` | SAN count threshold before an operation is treated as unsafe |
+| `FLAG_SLOW_RESPONSE_THRESHOLD_MS` | `3000` | Slow-response log threshold in milliseconds |
+| `FLAG_DISCOVERY_MAX_RETRY_ATTEMPTS` | `3` | Max retries for discovery jobs |
+| `FLAG_DISCOVERY_MAX_TIMEOUT_SECONDS` | `60` | Max timeout for discovery operations |
+| `FLAG_DISCOVERY_MAX_RUNTIME_HOURS` | `12` | Max runtime for discovery operations |
+| `FLAG_REMOTE_FORWARDING_ENABLED` | `true` | Global kill switch for [remote event forwarding](/system/remote-forwarding) |
+| `FLAG_REMOTE_FORWARDING_ACTIVE_CONNECTIONS` | `5` | Active forwarding connections per destination |
+| `FLAG_REMOTE_FORWARDING_RETRY_MAX_ATTEMPTS` | `2` | Delivery attempts per destination when retry is enabled |
+| `FLAG_REMOTE_FORWARDING_RETRY_BACKOFF_SECONDS` | `5` | Base delay between forwarding attempts, multiplied by attempt number |
+| `VAULT_ACCESS_LOGS_RETENTION_DAYS` | `30` | Vault access-log retention in days, enforced by the periodic cleanup task |
+| `FLAG_EMAIL_SERVICE_ENABLED` | `true` | Enable the email service for [notifications](/system/notifications) |
+| `FLAG_EMAIL_RETRY_DELAY_SECONDS` | `30` | Delay before the single retry of a failed SMTP/SES send |
+| `FLAG_AWS_KMS_MASTER_KEY_CACHE_TTL` | `3600` | Cache TTL for an unwrapped AWS KMS protection key, in seconds |
+| `FLAG_AZURE_KEY_VAULT_MASTER_KEY_CACHE_TTL` | `3600` | Cache TTL for an unwrapped Azure Key Vault protection key, in seconds |
+
+AI Gateway flags (`FLAG_AI_GATEWAY_STRUCTURED_RESPONSE_TIMEOUT_SECONDS` `90`, `..._MAX_RETRIES` `2`, `FLAG_AI_CERTIFICATE_SUMMARY_CACHE_TTL_SECONDS` `1200`, `FLAG_AI_CERTIFICATE_SUMMARY_LOCK_TTL_SECONDS` `300`, `AI_GATEWAY_REQUEST_TIMEOUT_SECONDS` `30`) control timeouts, retries, and caching for [AI Gateway](/system/ai-gateway) calls.
+
+## Redis / Valkey
+
+| Key | Default | Purpose |
+|---|---|---|
+| `REDIS_HOST` | required | Redis host address |
+| `REDIS_PORT` | `6379` (required) | Redis port |
+| `REDIS_USERNAME` | empty | ACL username (leave empty for no-ACL or requirepass-only setups) |
+| `REDIS_PASSWORD` | empty | Redis password |
+| `REDIS_USE_SSL` | `false` | Enable TLS for the Redis connection |
+| `REDIS_SSL_CERT_REQS` | `none` | TLS verification mode: `required`, `optional`, or `none`. **Default is encrypted-but-unverified** — set `required` in production; invalid values fall back to `optional` with a boot warning |
+| `REDIS_SSL_CA_FILE` | empty | CA bundle for verifying the Redis server certificate (empty = certifi Mozilla bundle) |
+| `REDIS_MAX_CONNECTIONS` | `50` | Max connection pool size |
+| `REDIS_SOCKET_CONNECT_TIMEOUT` | `3` | Socket connect timeout in seconds |
+| `REDIS_SOCKET_TIMEOUT` | `5` | Socket timeout in seconds |
+| `REDIS_HEALTH_CHECK_INTERVAL` | `30` | Health check interval in seconds |
+| `REDIS_SOCKET_KEEPALIVE` | `true` | Enable TCP keepalive |
+
+## MongoDB
+
+| Key | Default | Purpose |
+|---|---|---|
+| `MONGO_URI` | required | Connection string, passed verbatim to the driver. Credentials, `authSource`, `replicaSet`, and `tls=true` belong in the URI; never put pool or timeout options here (they are set via the keys below, and the driver rejects duplicates) |
+| `MONGO_DB_NAME` | required | Database name; the `/db` path in `MONGO_URI` is ignored |
+| `MONGO_MIN_POOL_SIZE` | `1` | Min connections per client pool |
+| `MONGO_MAX_POOL_SIZE` | `30` | Max connections per client pool |
+| `MONGO_SOCKET_TIMEOUT_MS` | `20000` | Socket timeout in milliseconds |
+| `MONGO_CONNECT_TIMEOUT_MS` | `2000` | Connect timeout in milliseconds |
+| `MONGO_SERVER_SELECTION_TIMEOUT_MS` | `3000` | Server selection timeout in milliseconds |
+| `MONGO_RETRY_WRITES` | `true` | Retryable writes. **Must be `false` for standalone `mongod` deployments** |
+| `MONGO_TLS_ALLOW_INVALID_CERTIFICATES` | `false` | Skip MongoDB TLS certificate verification — lab use only |
+| `MONGO_TLS_CA_FILE` | empty | CA bundle for MongoDB TLS (empty = certifi Mozilla bundle) |
+
+## Sentry
+
+Error monitoring is optional — an empty DSN disables it entirely.
+
+| Key | Default | Purpose |
+|---|---|---|
+| `SENTRY_DSN` | empty | Sentry DSN; empty disables Sentry |
+| `SENTRY_TRACES_SAMPLE_RATE` | `0.1` | Traces sample rate, 0.0–1.0 |
+| `SENTRY_PROFILES_SAMPLE_RATE` | `0.1` | Profiles sample rate, 0.0–1.0 |
+| `SENTRY_ENABLE_LOGS` | `false` | Enable Sentry log capture |
+| `SENTRY_SEND_DEFAULT_PII` | `false` | Send personally identifiable information to Sentry. Keep `false` |
+
+Release tags are `api@<version>` and `worker@<version>`, and the Sentry environment is taken from `APP_ENV`.
+
+## Workers
+
+| Key | Default | Purpose |
+|---|---|---|
+| `WORKER_NAME` | `app_worker` | Huey queue name |
+| `WORKER_TYPE` | `process` | Worker type: `process`, `thread`, or `greenlet` (anything else fails boot) |
+| `WORKER_COUNT` | `4` | Number of workers per consumer (must be greater than 0) |
+| `WORKER_HEALTH_CHECK_INTERVAL` | `60` | Consumer health check interval in seconds |
+| `WORKER_IMMEDIATE` | `false` | Debug only: tasks run synchronously in the API process and the worker refuses to start |
+| `WORKER_BACKOFF` | `2` | Consumer backoff multiplier for retries |
+
+## Control plane
+
+| Key | Default | Purpose |
+|---|---|---|
+| `CONTROL_PLANE_URL` | empty (vendor-provided) | Control plane base URL for license checks and diagnostics |
+| `CONTROL_PLANE_LICENSE_KEY` | required | License key. Checked for presence at boot only — an unreachable control plane never blocks startup |
+| `CONTROL_PLANE_LICENSE_DATA_TTL` | `600` | License info cache TTL in seconds (cached in Redis DB 7) |
+
+## HTTP and egress
+
+| Key | Default | Purpose |
+|---|---|---|
+| `HTTP_PROXY` | empty | HTTP proxy URL for outbound calls, e.g. `http://user:pass@host:port` |
+| `HTTPS_PROXY` | empty | HTTPS proxy URL for outbound calls (proxies are usually `http://` even for https traffic) |
+| `NO_PROXY` | empty | Comma-separated hosts/domains excluded from proxying |
+| `HTTP_MAX_RETRIES` | `3` | Default retry attempts for outbound sessions (and AWS KMS calls) |
+| `HTTP_TIMEOUT` | `30` | Default read timeout in seconds |
+| `HTTP_CONNECT_TIMEOUT` | `5` | Connect timeout in seconds |
+| `HTTP_TLS_VERIFY` | `true` | Verify server certificates on outbound sessions. `false` skips verification on outbound request sessions only — lab use |
+| `HTTP_USER_AGENT` | `KryptoVault/<version>` | User-Agent on every outbound request — use a fixed value to allowlist the instance in proxy logs |
+| `HTTP_MAX_RETRY_AFTER` | `60` | Cap in seconds on server-controlled `Retry-After` waits |
+| `HTTP_POOL_CONNECTIONS` | `10` | Connection pools per session (effectively one per unique host) |
+| `HTTP_POOL_MAXSIZE` | `10` | Max connections per pool |
+
+Proxy variables are mirrored between upper- and lowercase spellings at boot, so every library sees the same value.
+
+## TLS_CA_BUNDLE
+
+`TLS_CA_BUNDLE` is the one documented CA variable. Set it to a single concatenated PEM file — public roots, your intercepting-proxy root, internal CAs — and the instance applies it to all outbound TLS.
+
+- **Boot-validated**: the file must exist, be readable, and contain PEM certificates. If it does not, the process exits at startup with an error naming the file — instead of failing later with an opaque TLS error on the first integration call.
+- **Fanned out automatically** to the library-specific variables: `REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, `AWS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `MONGO_TLS_CA_FILE`, and `REDIS_SSL_CA_FILE`.
+- **Explicit targets are never overwritten**: any of the fan-out variables you set yourself is treated as a deliberate decision and left alone.
+
+This is the pattern for **split trust** — for example, an intercepting proxy for outbound internet traffic plus an internal CA for your databases. Concatenate both trust anchors into one PEM file and point `TLS_CA_BUNDLE` at it. If you need a *different* trust anchor for one specific target, set that target's variable explicitly (for example `MONGO_TLS_CA_FILE`) and it will not be touched by the fan-out.
+
+When `TLS_CA_BUNDLE` is set in the container environment or `/app/.env`, it takes effect before any library import; unset, the instance uses the default certifi Mozilla bundle. Mount the bundle into the container read-only and point the variable at the in-container path:
+
+```bash
+docker run -d --name kv-api -p 8443:8443 \
+  --env-file .env \
+  -v "$(pwd)/ca-bundle.pem:/etc/kryptovault/ca/bundle.pem:ro" \
+  -e TLS_CA_BUNDLE=/etc/kryptovault/ca/bundle.pem \
+  customer-backend:<v>
+```
+
+## Frontend variables
+
+The frontend container accepts three variables. They are resolved **at runtime**, not at build time: the container's entrypoint writes them to `/env/config.json`, which the application reads on load. One image therefore works for any environment.
+
+| Key | Default | Purpose |
+|---|---|---|
+| `VITE_REACT_APP_BASE_URL` | empty | API base URL the browser calls, e.g. `https://kv-api.example.com` |
+| `VITE_REACT_SENTRY_DSN` | empty | Sentry DSN for frontend error reporting; empty disables it |
+| `VITE_BASE_ENVIRONMENT` | `production` | Environment label reported to Sentry |
+
+## Boot validation
+
+Every entrypoint (API, worker, CLI) runs the same boot validation and exits early with a clear error when a check fails:
+
+- **Required keys non-empty**: `APP_FRONTEND_URL`, `APP_CORS_ALLOWED_ORIGINS`, `MONGO_URI`, `MONGO_DB_NAME`, `REDIS_HOST`, `REDIS_PORT`, `CONTROL_PLANE_LICENSE_KEY`
+- **`APP_FRONTEND_URL` is a valid `http(s)` URL**
+- **MongoDB**: cluster reachable (ping) and the configured database is accessible with the configured credentials (collection listing) — a permissions mistake surfaces at boot, not at first request
+- **Redis/Valkey**: `PING` on all databases 0–8
+- **Worker config sanity**: `WORKER_COUNT` greater than 0 and `WORKER_TYPE` is `process`, `thread`, or `greenlet`
+
+If a container exits immediately after start, the boot validation error in its logs names the failing component and value.

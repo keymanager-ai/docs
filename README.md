@@ -13,6 +13,9 @@ when building the site.
 ```bash
 # Preview locally (from this repo root, requires Node):
 npx -y mint@latest dev
+
+# Validate navigation, links, frontmatter, and component balance:
+python3 drafts/check-links.py
 ```
 
 Mintlify automatically ignores: `.git`, `.claude`, `node_modules`, `README.md`,

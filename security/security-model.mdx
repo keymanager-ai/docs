@@ -1,8 +1,86 @@
 ---
 title: "Security & threat model"
-description: "How KryptoVault protects credentials and certificates."
+description: "The trust model on one page: the single-tenant isolation boundary, identity, authorization layers, encryption, audit, and the complete egress surface."
 ---
 
-<Note>
-This page is a scaffold stub. Content coming soon.
-</Note>
+KryptoVault exists to protect one class of asset: **machine credentials** — TLS certificates and their private keys, API keys, tokens, and the application secrets that depend on them. Concentrating them in one place makes that place a high-value target, so the security model starts with a hard isolation boundary and stacks identity, authorization, encryption, and auditability inside it.
+
+This page is the trust model on one page. Each section states the guarantee and links to the page that covers the control in operational detail.
+
+## The asset
+
+What an instance holds, and therefore what every control in this model defends:
+
+- TLS certificates and their private keys, held in the [certificate inventory](/certificates/inventory-private-keys)
+- Secrets and their version history, stored in [vaults](/secrets/vaults)
+- Integration credentials you configure — Remote CAs, Remote DNS providers, cloud connectors, notification providers
+- The identities and permissions that govern all of the above
+
+## The isolation boundary
+
+Every KryptoVault deployment is single-tenant: one customer, one instance — whether [managed on dedicated infrastructure](/deployment/managed) or [self-hosted](/deployment/self-hosted). Nothing in the architecture is shared with another customer. Ever.
+
+| Layer | Yours alone |
+|---|---|
+| Application | Your API, worker, and frontend containers |
+| Persistent data | Your MongoDB — certificates, vaults, encrypted secrets, users, roles, settings, events |
+| Ephemeral state | Your Redis — sessions, lockouts, task queue, caches |
+| Network | Your hostname, your TLS at the edge, your firewall rules |
+| Credentials | Your user accounts, service accounts, and integration credentials |
+| Encryption | Your [protection keys](/secrets/protection-keys-encryption) — including keys held in your own AWS KMS or Azure Key Vault |
+
+The practical consequence: an incident in another customer's deployment has no shared surface to reach yours, and vice versa. How to separate teams and environments *inside* one instance — with roles, vaults, and separate instances — is covered in [single-tenancy & isolation](/platform/single-tenancy).
+
+## Identity
+
+Two kinds of principal act inside an instance, and both are named identities rather than shared accounts:
+
+- **Interactive users** sign in with a local password or through [SSO](/access/sso) (Google, Microsoft Entra, LDAP). [MFA](/access/mfa) adds TOTP verification with one-time recovery codes, enforced at one of three levels — up to mandatory enrollment for every user, with carve-outs only for the break-glass users you designate.
+- **Service accounts** are machine identities for the [Agent API](/api-reference/introduction), authenticated with client credentials and scoped to a seven-permission set. See [service accounts](/access/service-accounts) and [Agent API authentication](/api-reference/authentication).
+
+Passwords are verified with bcrypt, and sessions are opaque tokens validated server-side. There is no anonymous path into the API.
+
+## Authorization layers
+
+A request is checked at three layers before it touches data:
+
+| Layer | Scope | What it enforces |
+|---|---|---|
+| 1. RBAC | Instance-wide | 145 permissions across the Key Vault, Certificate, and Admin role targets; three seeded admin roles plus custom roles — [roles & permissions](/access/roles-permissions) |
+| 2. Vault ACLs | Per vault | Network ACLs (IP/CIDR allowlists) and user ACLs (user or service-account allowlists) — [vault access control](/secrets/vault-access-control) |
+| 3. Login-scope IP restrictions | Per authentication path | Local, SSO, service-account, and break-glass logins succeed only from the networks you approve |
+
+Two further controls limit the blast radius of a stolen credential: login lockout stops brute-force attempts against accounts, and [response wrapping](/secrets/vault-access-control) returns secret values as single-use tokens rather than plaintext.
+
+## Data protection
+
+Every version of every secret is encrypted at rest with Fernet — AES-128-CBC plus HMAC-SHA256 — under a master key anchored to the vault's protection key. With a cloud protection key, that master key is itself envelope-wrapped by AWS KMS or Azure Key Vault, and only the wrapped ciphertext is stored. In transit, TLS terminates at your load balancer in front of both the UI and the API. The full story, including the key hierarchy and rotation behavior, is on [encryption](/security/encryption).
+
+## Auditability
+
+Every meaningful action raises a structured event — four categories, 186 codes, severity-tagged, with before/after values on changes and sensitive fields redacted in the diffs. Vault operations additionally write dedicated access logs: vault, secret, version, operation, actor, timestamp. Every secret read — by a human in the UI or by an Agent API service account — is logged and attributable. See [audit & compliance](/security/audit-compliance).
+
+## The egress surface
+
+An instance talks outbound to exactly two kinds of systems:
+
+1. **Destinations you configure** — discovery targets, Remote CAs, Remote DNS providers, cloud connectors, notification email and Slack, event-forwarding destinations, the AI provider (only if the [AI gateway](/system/ai-gateway) is enabled), and SSH deployment targets. None of these exist until you configure them, and [gateways](/system/gateways) can route the traffic through a SOCKS or HTTP proxy when targets sit on networks the instance cannot reach directly.
+2. **The vendor control plane** — a license check that carries your license key, the frontend and backend versions, and whether Sentry is enabled; plus in-product bug reports, but only when you explicitly submit one from the product.
+
+That is the complete list. There is no other telemetry. What this means for where your data lives is on [data residency](/security/data-residency); the request-path view of the same architecture is in [architecture](/get-started/architecture).
+
+## Hardening pointers
+
+The default configuration is safe to run, but the edges — TLS, firewalling, MFA enforcement, transport to the databases — are operator-owned. Work through the checklist on [hardening](/security/hardening); the variables behind every item are documented in [configuration parameters](/deployment/config-parameters).
+
+<CardGroup cols={3}>
+  <Card title="Encryption" icon="shield-halved" href="/security/encryption">
+    Fernet per secret version, envelope-wrapped master keys, bcrypt, TLS.
+  </Card>
+  <Card title="Audit & compliance" icon="clipboard-list" href="/security/audit-compliance">
+    Events, vault access logs, attribution, exports, and the compliance mapping.
+  </Card>
+  <Card title="Hardening checklist" icon="screwdriver-wrench" href="/security/hardening">
+    The operator checklist for network, authentication, and operations.
+  </Card>
+</CardGroup>

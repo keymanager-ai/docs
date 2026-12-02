@@ -1,0 +1,176 @@
+---
+title: "Discover certificates"
+description: "Enroll certificate chains your external agent found on its hosts into the shared inventory as the discover lifecycle stage."
+---
+
+Enrolls certificates that an external agent — your own script, scanner, or deployment tool — has already found on its hosts or network into the shared certificate inventory. Each submitted chain is parsed, validated, and stored with its `discover` lifecycle stage stamped to the calling service account, so certificates reported by agents are indistinguishable from certificates found by KryptoVault's own network discovery.
+
+Submission is an **upsert keyed on the certificate's unique identifier**: a brand-new chain is inserted; a chain the instance already knows is updated and its validation refreshed. Re-running the same sweep is safe and is the intended way to keep discovered certificates current.
+
+```http
+POST /api/v1/agent/certificate/discover
+```
+
+**Auth:** `agent:certificate:create` — see [Authentication](/api-reference/authentication).
+
+## Request
+
+<ParamField body="certificates" type="array">
+Required, non-empty — at least one certificate entry. An empty array returns `400 At least one certificate entry is required`.
+</ParamField>
+
+<ParamField body="cert" type="string">
+Required per entry. The PEM-encoded certificate chain, **leaf certificate first**; concatenated intermediate certificates may follow in the same string. An unparseable entry fails individually with `Invalid PEM certificate data`.
+</ParamField>
+
+<ParamField body="private_key" type="string">
+Optional per entry. A PEM-encoded, unencrypted private key matching the leaf certificate's public key. It is validated against the leaf and stored normalized as unencrypted PKCS#8 PEM, attributed to the service account.
+</ParamField>
+
+## Response
+
+One result object per submitted entry, plus totals. The endpoint returns **200 even when some entries fail** — check each entry's `status`:
+
+```json
+{
+  "success": true,
+  "message": "Certificate discovery completed",
+  "data": {
+    "results": [
+      {
+        "status": "success",
+        "certificate_id": "6a689aad31ce947e13c24925",
+        "discovered": true,
+        "has_private_key": true,
+        "message": "Certificate inserted"
+      },
+      {
+        "status": "success",
+        "certificate_id": "6a689b4210ec97a95c81a663",
+        "discovered": true,
+        "has_private_key": false,
+        "message": "Certificate updated"
+      },
+      {
+        "status": "failed",
+        "error": "Invalid PEM certificate data"
+      },
+      {
+        "status": "skipped",
+        "error": "Duplicate certificate in request"
+      }
+    ],
+    "total": 4,
+    "succeeded": 3,
+    "failed": 1
+  },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```
+
+<ResponseField name="data.results" type="array">
+One entry per submitted certificate, in submission order.
+</ResponseField>
+
+<ResponseField name="data.results[].status" type="string">
+`success`, `failed`, or `skipped`. `skipped` means the same certificate appeared twice in this request — only the first copy is processed.
+</ResponseField>
+
+<ResponseField name="data.results[].certificate_id" type="string">
+Present on success. The certificate's id — pass it to [Get a certificate](/api-reference/certificates/get-certificate) for the full record.
+</ResponseField>
+
+<ResponseField name="data.results[].message" type="string">
+Present on success: `Certificate inserted` (new chain) or `Certificate updated` (existing chain refreshed).
+</ResponseField>
+
+<ResponseField name="data.results[].has_private_key" type="boolean">
+Present on success: whether a validated private key was stored with the certificate.
+</ResponseField>
+
+<ResponseField name="data.results[].error" type="string">
+Present on `failed` and `skipped` entries: the per-entry failure reason, e.g. `Invalid PEM certificate data`, or the private-key validation messages listed under Errors.
+</ResponseField>
+
+<ResponseField name="data.succeeded" type="integer">
+Entries that did not fail — statuses `success` and `skipped` (`total` minus `failed`). `total` is the number of entries processed.
+</ResponseField>
+
+### What a successful submission does
+
+- Stamps the `lifecycle.discover` stage with the **service account's name** as the discovering actor and the job id `agent-enrollment` — visible in [Get a certificate](/api-reference/certificates/get-certificate) as `discover.discovered_by` / `discover.job_id`.
+- Stores an attached `private_key` (validated to match the leaf) attributed to the service account.
+- Refreshes validation for a certificate the instance already knows — the same upsert path KryptoVault's own network discovery uses.
+
+<Warning>
+Partial failure is normal: the call still returns 200 with per-entry results. Only when **every** entry fails does the endpoint return 400 `Certificate discovery failed for all submitted entries`, with the per-entry results in `data`.
+</Warning>
+
+## Errors
+
+| Code | Message | Cause |
+|---|---|---|
+| 400 | `At least one certificate entry is required` | `certificates` is missing or empty |
+| 400 | `Certificate discovery failed for all submitted entries` | Every entry failed; results are in `data` |
+| 401 | — | Missing, expired, or invalid token |
+| 403 | — | Token lacks `agent:certificate:create` |
+| 500 | — | Unexpected error; retry with backoff |
+
+Per-entry failures (returned inside `results`, not as HTTP errors):
+
+| `error` | Cause |
+|---|---|
+| `cert is required` | The entry has no `cert` string at all |
+| `Invalid PEM certificate data` | The `cert` string contains no parseable PEM certificate |
+| `The private key you provided is not valid. Please upload a correct private key` | The `private_key` string is not a parseable, unencrypted PEM key |
+| `The private key does not match the certificate's public key` | The key parses but belongs to a different certificate |
+| `Unable to validate certificate chain` | The chain could not be validated into a unique identifier |
+| `Duplicate certificate in request` | The same chain was submitted earlier in the same request |
+
+See [Errors](/api-reference/errors) for the common catalog.
+
+## Example
+
+Submit one certificate with its private key. PEM is multi-line, so the newlines are escaped inside the JSON string — this is exactly how a real submission looks:
+
+```bash
+curl -X POST "https://<your-api-host>/api/v1/agent/certificate/discover" \
+  -H "Authorization: Bearer st.<TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "certificates": [
+      {
+        "cert": "-----BEGIN CERTIFICATE-----\nMIIFazCCA1OgAwIBAgIRAIIQ1zPtSGXh0P5w0F2aVwAwDQYJKoZIhvcNAQELBQAw\nTzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEV4YW1wbGUgQ0EgTHRkMRYwFAYDVQQD\nEw1FeGFtcGxlIFB1YmxpYyBDQTE…\n-----END CERTIFICATE-----",
+        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj\nMzEfYyjiWA4R4/M2bS1GB4t7NXp98C3SC6dVMvDuqGePasqY/fvYAHB3eEqzPhoZ\n…\n-----END PRIVATE KEY-----"
+      }
+    ]
+  }'
+```
+
+```json
+{
+  "success": true,
+  "message": "Certificate discovery completed",
+  "data": {
+    "results": [
+      {
+        "status": "success",
+        "certificate_id": "6a689aad31ce947e13c24925",
+        "discovered": true,
+        "has_private_key": true,
+        "message": "Certificate inserted"
+      }
+    ],
+    "total": 1,
+    "succeeded": 1,
+    "failed": 0
+  },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```

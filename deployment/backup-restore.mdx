@@ -1,0 +1,123 @@
+---
+title: "Backup and restore"
+description: "What to back up — MongoDB, environment files, and Redis semantics — and how to restore an instance."
+---
+
+A KryptoVault instance keeps exactly two things worth backing up: the MongoDB database, which is the authoritative state of the instance, and the environment configuration, which holds the credentials and keys that make that state usable. Redis/Valkey is ephemeral by design — it holds sessions and queues that rebuild themselves — and the containers hold nothing at all.
+
+This page defines what to protect, how to back it up, and how to restore an instance to a working state.
+
+## What holds state
+
+| Store | Role | Backup strategy |
+|---|---|---|
+| MongoDB | Authoritative state: all 22 collections | `mongodump`/`mongorestore`, or managed database snapshots |
+| Environment files / container env | Database credentials, license key, Sentry DSN | Store in your secrets manager — never inside the image |
+| Redis / Valkey | Ephemeral: sessions, locks, task queue, caches | No backup needed — it rebuilds |
+| Containers | Stateless application code | Replaceable from the signed release artifacts at any time |
+
+## MongoDB is the authoritative state
+
+Everything your instance knows lives in MongoDB — certificates, CSRs, stores, issuers, Remote CA and Remote DNS connections, vaults and their encrypted secrets, users, roles, settings, events, discovery jobs, and auto-renewal rules:
+
+| Domain | Collections |
+|---|---|
+| Certificates | `certificates`, `csr`, `certificate_stores`, `issuers` |
+| External connections | `remote_ca`, `remote_dns`, `remote_deployments`, `cloud_connectors`, `gateways` |
+| Secrets | `key_vaults`, `key_vaults_settings`, `vault_access_logs` |
+| Access | `users`, `roles`, `service_accounts`, `dynamic_membership_rules` |
+| Operations | `discovery_jobs`, `auto_renewal`, `auto_renewal_logs`, `self_service`, `events`, `settings` |
+
+Back it up with standard tooling:
+
+```bash
+# Backup
+mongodump --uri="<MONGO_URI>" --db=kryptovault --out=/backup/$(date +%F)
+
+# Restore
+mongorestore --uri="<MONGO_URI>" --db=kryptovault /backup/2026-12-02/kryptovault
+```
+
+If you run a managed MongoDB (Atlas or a provider cluster), scheduled snapshots are an equivalent — take them at a frequency matched to how much data loss your instance can tolerate, since a snapshot defines your recovery point.
+
+## Environment files are the crown jewels
+
+The env file and the container environment hold `MONGO_URI` (with its embedded credentials), `CONTROL_PLANE_LICENSE_KEY`, the Redis credentials, and the Sentry DSN. Treat them as secrets:
+
+- Store them in your secrets manager, not in the image, not in plain files on a shared host, and not in version control.
+- Back up the *variable names and values* deliberately — a database restore without the matching environment (or with a rotated database password) is not a working instance.
+
+See [configuration parameters](/deployment/config-parameters) for the full list of keys.
+
+## Redis is ephemeral by design
+
+The nine Redis databases have fixed roles; none of them hold durable state:
+
+| DB | Role |
+|---|---|
+| 0 | Service account sessions |
+| 1 | User sessions and API rate limits |
+| 2 | Login lockouts |
+| 3 | Huey task queue |
+| 4 | Config cache |
+| 5 | Temporary data |
+| 6 | Reset-password tokens |
+| 7 | License cache |
+| 8 | Recent forwarded events |
+
+Losing Redis forces every user and service account to sign in again and discards queued and scheduled tasks (in-flight discovery jobs and scheduled renewals need to be re-triggered) — but the cache databases repopulate automatically and the instance keeps its data. This is why Redis needs no backup: it is acceptable to lose, and it rebuilds.
+
+## Restore procedure
+
+<Steps>
+
+<Step title="Restore MongoDB">
+
+Restore the database from your dump or snapshot with `mongorestore` (or your provider's restore flow) into the same database name the instance is configured with (`MONGO_DB_NAME`).
+
+</Step>
+
+<Step title="Re-run the CLI index steps">
+
+Run the management CLI and choose **Install MongoDB → Create MongoDB indexes** (and **Create MongoDB collections** if the restored database predates a release that added collections):
+
+```bash
+docker run -it --rm --env-file .env customer-backend:<v> python3 run_cli.py
+```
+
+Both steps are idempotent — they create anything missing and change nothing that exists. Do not run the **Seed default data** step against a restored database: seeding is for empty databases only, and re-running it on seeded data inserts nothing.
+
+</Step>
+
+<Step title="Recreate the containers">
+
+Start the API, workers, and frontend containers with the same environment file as before, following [self-hosted deployment](/deployment/self-hosted). Boot validation re-checks database and Redis connectivity before the instance serves traffic.
+
+</Step>
+
+<Step title="Verify">
+
+```bash
+curl https://kv-api.example.com/api/ready
+curl https://kv-api.example.com/api/v1/health
+```
+
+Sign in, confirm inventory and vaults are present in the UI, and check **Diagnostics** for database health.
+
+</Step>
+
+</Steps>
+
+<Note>
+  If your restore target is a **standalone** `mongod` while the backup was taken from a replica set (or vice versa), set `MONGO_RETRY_WRITES` accordingly — `true` for replica sets and sharded clusters, `false` for standalone. Retryable writes fail immediately against a standalone.
+</Note>
+
+<Info>
+  Vault secrets always restore as **ciphertext** — whether that protects you depends on your [protection key](/secrets/protection-keys-encryption) type. With **AWS KMS** or **Azure Key Vault** keys, the master key is wrapped by your cloud KMS: a stolen database backup alone cannot decrypt your secrets. With **local** keys, the master key is stored in the database itself — protect backups of instances using local keys with the same care as plaintext secrets. Back up cloud key material and access credentials separately under your key-management policy. See [protection keys and encryption](/secrets/protection-keys-encryption) and [encryption](/security/encryption).
+</Info>
+
+## Related pages
+
+- [Upgrades](/deployment/upgrades) — the pre-upgrade backup and the upgrade runbook
+- [Configuration parameters](/deployment/config-parameters) — the keys your environment file must carry
+- [Data residency](/security/data-residency) — where backups and snapshots must live

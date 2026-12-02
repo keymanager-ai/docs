@@ -1,0 +1,248 @@
+---
+title: "List certificates"
+description: "List and filter the shared certificate inventory with search, expiry, lifecycle, store, and key-algorithm filters."
+---
+
+Returns a page of the certificate inventory — the same shared inventory the KryptoVault UI reads — with search, filtering, sorting, and summary counters. Use it to drive expiry dashboards, find a certificate by serial number or fingerprint, or locate the `certificate_id` you pass to [Get a certificate](/api-reference/certificates/get-certificate).
+
+This endpoint is read-only: it never writes audit events or modifies certificate data.
+
+```http
+GET /api/v1/agent/certificate
+```
+
+**Auth:** `agent:certificate:read` — see [Authentication](/api-reference/authentication) for obtaining a token and the full scope list.
+
+## Request
+
+All filters travel inside the single URL-encoded JSON [`request_body`](/api-reference/conventions) query parameter, and pagination follows the shared `page`/`limit` model.
+
+Filters (inside the [`request_body`](/api-reference/conventions) query object):
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `page` | integer | `1` | Page number, ≥ 1 |
+| `limit` | integer | `10` | Page size; values above 100 are clamped to 100 |
+| `search` | string | — | Case-insensitive search across issuer and subject names, SAN values, serial number (hex), SHA-256 fingerprint, tags, certificate store names, and the certificate's unique identifier |
+| `expiry_date` | string | — | `YYYY-MM-DD` — only certificates that expired on or before this date (inclusive) |
+| `expiry_date_start` | string | — | `YYYY-MM-DD` — inclusive lower bound of a Not After window |
+| `expiry_date_end` | string | — | `YYYY-MM-DD` — inclusive upper bound of a Not After window |
+| `issuer_types` | string or array | — | `public_ca`, `private_ca`, `self_signed` |
+| `certificate_levels` | string or array | — | `DV`, `OV`, `EV` |
+| `chain_validity` | string | — | `"true"` or `"false"` — the chain validation verdict |
+| `expiry` | string | — | `"true"` (already expired) or `"false"` (not expired) |
+| `private_key` | string | — | `"true"` or `"false"` — whether a private key is stored for the certificate |
+| `store` | string or array | — | Certificate store ids, comma-separated or as a JSON array |
+| `lifecycle` | string or array | — | Lifecycle stage: `discover`, `generate`, `enroll`, `renewal`, `revocation` |
+| `key_algorithm` | string or array | — | Public key algorithm, e.g. `RSA`, `EC` |
+| `key_size` | string or array | — | Key size in bits, e.g. `2048`, `3072` |
+| `signature_algorithm` | string or array | — | Signature algorithm, e.g. `SHA256` |
+| `sort_by` | string | `modified_at` | One of `issuer_common_name`, `issuer_organization`, `subject_common_name`, `subject_organization`, `created_at`, `modified_at` |
+| `sort_order` | string | `desc` | `asc` or `desc` |
+
+Multi-value filters accept a single value, a comma-separated string, or a JSON array — for example `{"issuer_types": ["public_ca", "private_ca"]}`. Boolean-valued filters take the strings `"true"` / `"false"` (see [Conventions](/api-reference/conventions)).
+
+## Response
+
+`data.records` holds one object per certificate; `data.counters` summarizes the whole inventory.
+
+```json
+{
+  "success": true,
+  "message": "Certificates listed successfully",
+  "data": {
+    "records": [
+      {
+        "_id": "6a689aad31ce947e13c24925",
+        "certificate_chain": [
+          {
+            "label": "leaf",
+            "subject": "CN=api.example.com,O=Example Corp",
+            "issuer": "CN=Example Public CA G2,O=Example CA Ltd",
+            "validity": {
+              "not_before": "2026-11-17T00:00:00+00:00",
+              "not_after": "2027-02-15T00:00:00+00:00"
+            },
+            "serial_number": "350854061829173085545051693569942981994253",
+            "serial_number_hex": "04:16:1e:aa:5f:2c:83:71:a4:bd:3d:9f:c2:37:0d:88",
+            "raw_pem": "…"
+          }
+        ],
+        "certificate_details": {
+          "basic_info": {
+            "version": "v3",
+            "serial_number_hex": "04:16:1e:aa:5f:2c:83:71:a4:bd:3d:9f:c2:37:0d:88",
+            "sha256_fingerprint": "8c1df09a4b7e…25e6f4c2",
+            "subject": {
+              "common_name": "api.example.com",
+              "organization": "Example Corp",
+              "rfc_name": "CN=api.example.com,O=Example Corp"
+            },
+            "issuer": {
+              "common_name": "Example Public CA G2",
+              "organization": "Example CA Ltd",
+              "rfc_name": "CN=Example Public CA G2,O=Example CA Ltd"
+            },
+            "validity": {
+              "not_before": "2026-11-17T00:00:00+00:00",
+              "not_after": "2027-02-15T00:00:00+00:00"
+            }
+          },
+          "extensions": {
+            "…": "…"
+          }
+        },
+        "certificate_stores": [
+          { "665f0f4db8a9f22d4d5b2a99": "nginx-primary" }
+        ],
+        "tags": ["prod", "api"],
+        "owners": ["655e1a9b2c3d4e5f6a7b8c9d"],
+        "owner_names": ["Jordan Lee"],
+        "validation": {
+          "chain": { "is_valid": true, "issuer_type": "public_ca" },
+          "certificate_level": { "level_type": "OV" }
+        },
+        "public_key": {
+          "key_algorithm": "RSA",
+          "key_size": 2048,
+          "curve_name": "",
+          "is_insecure": false
+        },
+        "private_key": true,
+        "csr_exist": false,
+        "is_renewed": false,
+        "is_revoked": false,
+        "signature_algorithm": "SHA256",
+        "metadata": {
+          "created_at": "2026-11-18T09:12:44.301522+00:00",
+          "created_by": "my-external-agent",
+          "modified_at": "2026-11-24T14:02:10.884000+00:00",
+          "modified_by": "Jordan Lee"
+        }
+      },
+      "…"
+    ],
+    "counters": {
+      "total_certificates": 148,
+      "valid_certificates": 131,
+      "expiring_in_30d_certificates": 9,
+      "expired_certificates": 6
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "total_records": 148,
+      "total_pages": 15
+    }
+  },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```
+
+<ResponseField name="data.records" type="array">
+One entry per certificate on the current page. Each entry is the certificate document, serialized — see the record fields below.
+</ResponseField>
+
+<ResponseField name="data.records[]._id" type="string">
+The certificate's id. Pass it as `certificate_id` to [Get a certificate](/api-reference/certificates/get-certificate).
+</ResponseField>
+
+<ResponseField name="data.records[].certificate_details" type="object">
+Parsed leaf certificate details under `basic_info`: subject and issuer names (common name, organization, RFC 4514 name), `validity.not_before` / `validity.not_after`, `serial_number_hex`, `sha256_fingerprint`, and `version`. Parsed extensions live under `extensions`.
+</ResponseField>
+
+<ResponseField name="data.records[].certificate_stores" type="array">
+The certificate stores this certificate belongs to, each entry a single-key object mapping the store id to the store name.
+</ResponseField>
+
+<ResponseField name="data.records[].private_key" type="boolean">
+Whether a private key is stored alongside the certificate. The key material itself is never returned by this endpoint.
+</ResponseField>
+
+<ResponseField name="data.records[].validation.certificate_level.level_type" type="string">
+The validation level: `DV`, `OV`, or `EV`. `validation.chain.is_valid` carries the chain verdict and `validation.chain.issuer_type` the issuer classification (`public_ca`, `private_ca`, `self_signed`).
+</ResponseField>
+
+<ResponseField name="data.records[].is_renewed" type="boolean">
+True once this certificate has been superseded by a renewal. `is_revoked` marks revocation, and `csr_exist` reports whether a signed CSR is linked.
+</ResponseField>
+
+<ResponseField name="data.records[].metadata" type="object">
+`created_at` / `modified_at` timestamps with `created_by` / `modified_by` resolved to display names — the service account name for agent-discovered certificates.
+</ResponseField>
+
+<ResponseField name="data.counters" type="object">
+Inventory totals: `total_certificates`, `valid_certificates`, `expiring_in_30d_certificates`, `expired_certificates`.
+</ResponseField>
+
+<ResponseField name="data.pagination" type="object">
+The standard pagination block — `page`, `limit`, `total_records`, `total_pages`.
+</ResponseField>
+
+<Note>
+`counters` are computed over **all** non-deleted certificates in the instance, ignoring `search` and every filter. A filtered query that matches 3 certificates can still report `total_certificates: 148` — that is by design, so dashboards can show totals and a filtered page in one call.
+</Note>
+
+## Errors
+
+| Code | Cause |
+|---|---|
+| 400 | `request_body` is not valid JSON or not an object, `page`/`limit` is not an integer, or a date filter is malformed |
+| 401 | Missing, expired, or invalid token |
+| 403 | Token lacks `agent:certificate:read` |
+| 500 | `Error listing certificates: …` — retry with backoff and quote `meta.trace_id` if it persists |
+
+See [Errors](/api-reference/errors) for the common catalog.
+
+## Example
+
+```bash
+curl -G "https://<your-api-host>/api/v1/agent/certificate" \
+  -H "Authorization: Bearer st.<TOKEN>" \
+  --data-urlencode 'request_body={"page":1,"limit":10,"search":"api.example.com","issuer_types":["public_ca"],"expiry_date_start":"2027-01-01","expiry_date_end":"2027-03-31","sort_by":"modified_at","sort_order":"desc"}'
+```
+
+```json
+{
+  "success": true,
+  "message": "Certificates listed successfully",
+  "data": {
+    "records": [
+      {
+        "_id": "6a689aad31ce947e13c24925",
+        "certificate_details": {
+          "basic_info": {
+            "subject": { "common_name": "api.example.com", "organization": "Example Corp" },
+            "issuer": { "common_name": "Example Public CA G2", "organization": "Example CA Ltd" },
+            "validity": {
+              "not_before": "2026-11-17T00:00:00+00:00",
+              "not_after": "2027-02-15T00:00:00+00:00"
+            },
+            "serial_number_hex": "04:16:1e:aa:5f:2c:83:71:a4:bd:3d:9f:c2:37:0d:88"
+          }
+        },
+        "private_key": true,
+        "is_revoked": false,
+        "validation": { "certificate_level": { "level_type": "OV" } },
+        "…": "…"
+      }
+    ],
+    "counters": {
+      "total_certificates": 148,
+      "valid_certificates": 131,
+      "expiring_in_30d_certificates": 9,
+      "expired_certificates": 6
+    },
+    "pagination": { "page": 1, "limit": 10, "total_records": 4, "total_pages": 1 }
+  },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```
+
+To filter to certificates your agent discovered, add `"lifecycle": "discover"` — those are the chains submitted through [Discover certificates](/api-reference/certificates/discover-certificates). For an expiry sweep, query with an `expiry_date_end` window 30 days out and track `counters.expiring_in_30d_certificates` between runs.

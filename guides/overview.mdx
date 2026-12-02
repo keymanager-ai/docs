@@ -1,8 +1,43 @@
 ---
 title: "How-To Guides"
-description: "Task-oriented guides across all modules."
+description: "Task-oriented guides for KryptoVault — each one picks a single job and walks it end-to-end, from choosing the right path to verifying the result."
 ---
 
+The How-To Guides are the working side of the documentation. Concept pages explain what a feature is; each guide takes one job from decision to verification — which path to choose, the steps in order, and how to confirm you got there.
+
+Every guide assumes a running KryptoVault instance and a signed-in account with the permissions the task needs. If you are starting from zero, the [quickstart](/get-started/quickstart) covers a first discovery scan and your first vault and secret.
+
+## The guides
+
+Each guide leads with a decision — which path fits your situation — before the step-by-step.
+
+<CardGroup cols={2}>
+  <Card title="Import existing certificates" icon="file-import" href="/guides/import-certificates">
+    Get certificates you already have into the inventory: a decision table between manual enrollment, discovery, cloud connectors, CT log search, and the Agent API, plus worked examples for two of them.
+  </Card>
+
+  <Card title="Troubleshooting" icon="screwdriver-wrench" href="/guides/troubleshooting">
+    Symptom-to-fix tables for sign-in, discovery, renewal and issuance, and system health — including behaviors that look like bugs but are by design, and how to capture a trace id before reporting.
+  </Card>
+</CardGroup>
+
+## Pages operators open most
+
+Guides link out to the reference page for each step. Four of those pages do most of the day-to-day work:
+
+| Page | What it's for |
+|---|---|
+| [Quickstart](/get-started/quickstart) | From a fresh instance to your first discovered certificates, vault, and secret |
+| [Discovery](/certificates/discovery) | Scanning networks, domains, Cloudflare, and Route 53 for certificates already deployed |
+| [Auto-renewal](/certificates/auto-renewal) | Renewal rules that fire 1, 7, or 30 days before expiry, with DNS-01 answered automatically |
+| [Agent API](/api-reference/introduction) | Integrating scripts, CI, and third-party apps with certificates and secrets over HTTPS |
+
+## Help pages
+
+The Help section sits next to the guides: the [FAQ](/help/faq) for short answers, the [glossary](/help/glossary) for PKI and product terms, and [support](/help/support) for reaching the KryptoVault team from inside the product.
+
+## Coming guides
+
 <Note>
-This page is a scaffold stub. Content coming soon.
+More guides are planned for this section. They'll be linked from this page as they are published.
 </Note>

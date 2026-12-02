@@ -1,0 +1,114 @@
+---
+title: "Upgrades"
+description: "Check for a newer release, load new images, and recreate containers without losing state."
+---
+
+Upgrading a KryptoVault instance means replacing its containers with a newer version of the same signed images. There is no in-product auto-upgrade, no database migration framework, and no state inside the containers to preserve — MongoDB holds everything that matters, so an upgrade is a controlled restart against the same data stores.
+
+Two facts make upgrades predictable. First, schema changes between releases are additive and handled by the idempotent install steps in the management CLI — re-running them on an up-to-date database is a no-op. Second, configuration is read at process start, so recreating containers applies any environment changes at the same time.
+
+<Note>
+  Major version boundaries can carry a different cutover plan — for example, a planned full-data-flush release requires backup, new deployment, and restore/import rather than an in-place upgrade. Always check the release notes for the version you are moving to before starting, and follow [backup and restore](/deployment/backup-restore) for the pre-upgrade backup.
+</Note>
+
+## Check your current version
+
+Open **Diagnostics** in the UI and check **License & Version** (see [Diagnostics](/system/diagnostics)). It shows the running backend and frontend versions next to the latest released versions, so you can see at a glance whether an upgrade is available.
+
+The comparison data comes from the control plane license check: the instance reports its running versions when it validates the license, and the control plane responds with the latest released versions. The result is cached in Redis for a short TTL, and the Diagnostics page can refresh it on demand.
+
+## Upgrade runbook
+
+<Steps>
+
+<Step title="Back up first">
+
+Take a fresh backup of MongoDB (and confirm your environment file is stored in your secrets manager) as described in [backup and restore](/deployment/backup-restore). An upgrade recreates containers only — but you want a restore point before touching the database with a new version.
+
+</Step>
+
+<Step title="Obtain and verify the new artifacts">
+
+Download the new version's tarballs from the `keymanager-ai/releases` repository and verify both artifacts exactly as during install:
+
+```bash
+gpg --verify customer-backend-<v>.tar.asc customer-backend-<v>.tar
+sha256sum -c customer-backend-<v>.tar.sha256
+
+gpg --verify customer-frontend-<v>.tar.asc customer-frontend-<v>.tar
+sha256sum -c customer-frontend-<v>.tar.sha256
+```
+
+</Step>
+
+<Step title="Load the new images">
+
+```bash
+docker load -i customer-backend-<v>.tar
+docker load -i customer-frontend-<v>.tar
+```
+
+The running containers are unaffected until you recreate them, so loading images is safe to do ahead of the maintenance window.
+
+</Step>
+
+<Step title="Recreate the containers">
+
+Stop and remove the old containers, then start the new ones with the same environment, the same MongoDB, and the same Redis/Valkey — following the same commands as [self-hosted deployment](/deployment/self-hosted):
+
+```bash
+docker rm -f kv-api kv-worker-primary kv-worker-secondary kv-frontend
+
+# API
+docker run -d --name kv-api -p 8443:8443 --env-file .env customer-backend:<v>
+
+# Primary worker (plus any secondary workers)
+docker run -d --name kv-worker-primary --env-file .env \
+  customer-backend:<v> python run_worker.py
+
+# Frontend
+docker run -d --name kv-frontend -p 8080:8080 \
+  -e VITE_REACT_APP_BASE_URL=https://kv-api.example.com \
+  customer-frontend:<v>
+```
+
+State lives in MongoDB, not in containers, so nothing needs to be migrated between them. If you changed any environment variables, this restart is also what applies them.
+
+</Step>
+
+<Step title="Re-run the CLI install steps">
+
+Run the management CLI and choose **Install MongoDB**:
+
+```bash
+docker run -it --rm --env-file .env customer-backend:<v> python3 run_cli.py
+```
+
+Run **Create MongoDB collections** and **Create MongoDB indexes** after a major upgrade. Both are idempotent — if the release added collections or indexes, they are created; if not, the steps are safe no-ops. On a large database, run this in a low-traffic window, since index creation can take time and load the database.
+
+</Step>
+
+<Step title="Verify">
+
+Confirm the new version is running and healthy:
+
+```bash
+curl https://kv-api.example.com/api/ready
+curl https://kv-api.example.com/api/v1/health
+```
+
+Then open **Diagnostics** and confirm the running versions now match the latest released versions. User sessions live in Redis, which the upgrade does not touch — users stay signed in. (If you also flush Redis as part of the window, everyone signs in again — see [backup and restore](/deployment/backup-restore) for what Redis holds.)
+
+</Step>
+
+</Steps>
+
+## How upgrades are designed
+
+Three properties of the product shape this runbook:
+
+- **No auto-upgrade.** The instance never downloads or applies code by itself. Self-hosted, you decide when to upgrade; managed, KryptoVault schedules and coordinates the same steps with you (see [deployment models](/deployment/deployment-models)).
+- **No database migration framework.** Schema changes ship as additive collection and index definitions that the CLI applies idempotently — there is no migration version table and no rollback script, which is why the pre-upgrade backup matters.
+- **Config applies at restart.** All variables are read once at process start (see [configuration parameters](/deployment/config-parameters)), so an upgrade window doubles as the moment env changes take effect.
+
+For sizing and port planning, see [system requirements](/deployment/system-requirements). For problems during or after an upgrade, see [troubleshooting](/guides/troubleshooting) or contact [support](/help/support).

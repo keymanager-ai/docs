@@ -1,5 +1,6 @@
 ---
 title: "MFA"
+description: "TOTP multi-factor authentication — enrollment, recovery codes, enforcement modes, exemptions, and troubleshooting."
 ---
 
 KryptoVault **Multi-Factor Authentication (MFA)** strengthens user authentication by adding an additional verification layer after the primary sign-in process.
@@ -7,7 +8,7 @@ KryptoVault **Multi-Factor Authentication (MFA)** strengthens user authenticatio
 It combines authenticator-based verification, recovery access, configurable enforcement policies, exemptions, user enrollment, and administrative visibility into a centralized authentication control.
 
 <Info>
-  MFA can be applied across local and SSO-based authentication flows while allowing administrators to control how strictly enrollment is enforced.
+  MFA can be applied across local and [SSO](/access/sso)-based authentication flows while allowing administrators to control how strictly enrollment is enforced.
 </Info>
 
 ## MFA security model
@@ -28,9 +29,9 @@ This creates a layered authentication model:
 
 **Primary Authentication → MFA Verification → Application Access**
 
-## Platform-wide MFA
+## Instance-wide MFA
 
-MFA can be enabled or disabled centrally for the platform.
+MFA can be enabled or disabled centrally for the instance.
 
 When enabled, MFA behavior is determined by the configured enforcement model and the user's enrollment or exemption status.
 
@@ -38,16 +39,16 @@ When disabled, MFA enrollment, verification, and MFA-related prompts are not app
 
 ## Enforcement model
 
-KryptoVault supports multiple MFA enforcement models to accommodate different authentication policies.
+KryptoVault supports three MFA enforcement modes to accommodate different authentication policies.
 
 <Tabs>
   <Tab title="Optional">
-    MFA enrollment is offered to users but is not required for access.
+    MFA enrollment is suggested to users after login but is not required. Users can skip the prompt or dismiss it permanently.
   </Tab>
   <Tab title="Strict">
-    MFA enrollment is mandatory for all applicable users.
+    MFA enrollment is mandatory for all applicable users, local and SSO alike.
   </Tab>
-  <Tab title="Strict for local users">
+  <Tab title="Strict-local">
     MFA enrollment is mandatory for locally authenticated users, while SSO users can continue to rely on the authentication controls of their identity provider.
   </Tab>
 </Tabs>
@@ -60,10 +61,10 @@ MFA enrollment connects a user's KryptoVault account with an authenticator appli
 
 <Steps>
   <Step title="Start enrollment">
-    The user initiates MFA setup from their signed-in account.
+    The user initiates MFA setup from the MFA section of their profile.
   </Step>
   <Step title="Register authenticator">
-    KryptoVault provides a QR code and manual key for registration in the authenticator application.
+    KryptoVault provides a QR code and a manual entry key for registration in the authenticator application.
   </Step>
   <Step title="Verify authenticator">
     The user confirms the setup using a valid 6-digit authenticator code.
@@ -71,45 +72,49 @@ MFA enrollment connects a user's KryptoVault account with an authenticator appli
   <Step title="Activate MFA">
     MFA becomes active for the user after successful verification.
   </Step>
-  <Step title="Generate recovery access">
-    Six one-time recovery codes are generated for the user.
+  <Step title="Save recovery codes">
+    Six one-time recovery codes are generated and displayed. This is the only time they are shown.
   </Step>
 </Steps>
 
+<Note>
+  Authenticator apps list the account under the issuer label **"KeyManager"**. If a user enrolls multiple instances, each entry appears as KeyManager — rename the entry in the app to tell instances apart.
+</Note>
+
 <Warning>
-  Recovery codes are shown only when MFA enrollment is completed and each code can be used only once.
+  Recovery codes are shown only when MFA enrollment is completed, and each code can be used only once. Only a hash of each code is stored, so no one — including administrators — can retrieve them later.
 </Warning>
 
 ## Authentication flow
 
 For enrolled users, MFA becomes part of the sign-in lifecycle.
 
-After the primary login succeeds, the user receives only temporary access required to complete MFA verification.
-
-Full platform access is granted only after successful MFA verification.
+After the primary login succeeds — local [password](/access/password-policy) or [SSO](/access/sso) — the user receives only temporary access required to complete MFA verification. Full access is granted only after successful MFA verification.
 
 This applies to both:
 
 - Local password authentication
 - SSO authentication where MFA applies
 
+Verification attempts are capped at **3 per login**. When the attempts are used up without a valid code, the temporary authorization is invalidated and the user must start the sign-in over.
+
 ## Recovery access
 
 Recovery codes allow users to complete MFA when they cannot access their authenticator application.
 
-Each recovery code is single-use and is removed after successful use.
+Each recovery code is single-use and is removed after successful use. Verification with a recovery code follows the same attempt cap as a normal code.
 
 <Card title="One-Time Recovery" icon="life-ring">
   Recovery codes provide an alternate MFA path without disabling the user's MFA enrollment.
 </Card>
 
-Once all recovery codes have been consumed, recovery-code authentication is no longer available.
+Once all recovery codes have been consumed, recovery-code authentication is no longer available until the user re-enrolls.
 
 ## Grace-period enforcement
 
-Strict MFA policies can include a grace period for users who have not yet enrolled.
+Strict and strict-local policies can include a grace period for users who have not yet enrolled.
 
-During the grace period, users are encouraged to enroll but can continue into the platform.
+During the grace period, users are encouraged to enroll but can continue into the application.
 
 After the grace period expires, enrollment becomes mandatory before access is granted.
 
@@ -129,11 +134,11 @@ MFA enforcement can exclude specific users or access contexts.
   </Card>
 
   <Card title="Break-Glass Access" icon="triangle-exclamation">
-    Designated break-glass users can remain exempt from MFA requirements.
+    Designated [break-glass users](/access/sso) can remain exempt from MFA requirements.
   </Card>
 </CardGroup>
 
-When a user is permanently removed from the platform, their MFA exemption is removed as well.
+When a user is permanently removed from the instance, their MFA exemption is removed as well.
 
 ## Optional enrollment experience
 
@@ -145,30 +150,15 @@ They can continue without enrolling or choose not to see the optional enrollment
   A previously dismissed enrollment prompt does not prevent MFA enrollment from becoming mandatory if the enforcement policy changes.
 </Note>
 
-## MFA lifecycle
+## MFA self-service
 
-An enrolled user can disable MFA from their own account.
+Users manage their own MFA from the MFA section of their profile:
 
-Disabling MFA removes:
+- **Enroll** — start or re-start enrollment with a new QR code.
+- **Check status** — enrollment state, applicable enforcement mode, and the number of recovery codes remaining.
+- **Reset** — disable MFA for the account. Resetting revokes all remaining recovery codes and clears the authenticator association; re-enabling requires a full new enrollment.
 
-- The authenticator association
-- All remaining recovery codes
-
-Re-enabling MFA requires a new enrollment.
-
-MFA enablement and disablement are recorded as platform events, and email notifications are sent when an email address is available.
-
-## User MFA visibility
-
-Users can view their own MFA posture, including:
-
-- MFA enabled status
-- Enrollment status
-- Remaining recovery-code count
-- Applicable enforcement mode
-- Whether an enrollment prompt is due
-
-This gives users visibility into their authentication state without exposing MFA secrets.
+MFA enablement and disablement are recorded as events, and email notifications are sent when an email address is available.
 
 ## Administrative visibility
 
@@ -176,20 +166,20 @@ Administrators can monitor MFA adoption across the user population.
 
 <CardGroup cols={2}>
   <Card title="Enrollment Visibility" icon="users">
-    User records indicate whether each user is enrolled in MFA.
+    [User records](/access/users) indicate whether each user is enrolled in MFA, and the Users screen can be filtered down to enrolled or non-enrolled users.
   </Card>
 
   <Card title="MFA Adoption" icon="chart-simple">
-    Administrators can review total enrollment and filter users by enrolled or non-enrolled status.
+    The Users screen reports how many users are enrolled in MFA as one of its summary counters.
   </Card>
 </CardGroup>
 
 MFA usage is also available as part of event visibility, allowing event records to be filtered according to whether MFA was used.
 
-## MFA management lifecycle
+## Troubleshooting
 
-The overall MFA lifecycle can be represented as:
+**Codes are rejected but the time is correct elsewhere.** TOTP is time-based: the authenticator app and the KryptoVault instance must agree on the current time. Verification tolerates a small amount of clock drift; beyond that, codes fail. Sync the device's time (enable automatic time/NTP) and try a fresh code.
 
-**Enable MFA → Define Enforcement → User Enrollment → Verification → Recovery → Monitoring → Disable / Re-enroll**
+**Lost authenticator device.** Sign in with a recovery code, then reset MFA from the profile and re-enroll with the new device. If the recovery codes are also gone, an operator with server access can reset the user's MFA using the user management CLI (`run_cli.py`), after which the user re-enrolls at next login.
 
-This gives KryptoVault a centralized model for MFA policy, enrollment, authentication, recovery, and operational visibility.
+**Lost recovery codes.** Recovery codes are displayed only at enrollment and cannot be retrieved later. Sign in with the authenticator, reset MFA from the profile, and re-enroll — a new set of six codes is generated on the fresh enrollment.

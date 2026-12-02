@@ -1,8 +1,74 @@
 ---
 title: "Quickstart"
-description: "Issue your first certificate, create your first vault and secret."
+description: "From first sign-in to a watched estate: discover your certificates, make them managed, create your first vault and secret, and turn on notifications."
 ---
 
-<Note>
-This page is a scaffold stub. Content coming soon.
-</Note>
+You have just gotten access to your KryptoVault instance. This page walks through the first half hour in the web UI — no API calls: sign in, find the certificates you already have, put them under management, create your first vault and secret, and turn on the notifications that keep the estate watched. If the vocabulary is new, skim [core concepts](/get-started/core-concepts) first.
+
+<Steps>
+  <Step title="Sign in">
+    Your administrator sends you the instance URL and your username. On a fresh instance that first account is the install-time root user, whose password was generated once at install and shown only to the installer; for accounts created later, the administrator sets a starting password. Either way, the first sign-in forces a password reset — pick one that satisfies the [password policy](/access/password-policy).
+
+    If your administrator enforces [MFA](/access/mfa), the sign-in flow has you enroll a TOTP authenticator before you can continue.
+
+    <Check>You are signed in, on a password only you know.</Check>
+  </Step>
+
+  <Step title="Find your certificates">
+    Create your first discovery job: **Discovery → Jobs → Create**. Choose the **Domain** job type and list hostnames you own (`www.example.com`, `api.example.com`), or choose **Network** to scan an IP range or CIDR. Enter the ports to scan — `443` covers standard TLS — or load the default ports from the [discovery settings](/certificates/discovery). Save the job and run it.
+
+    When the run finishes, open **Discovery → Inventory**. Every certificate the scan found appears with its issuer, validity dates, and chain status, and the job keeps a run history entry for the scan.
+
+    <Check>Certificates from your scan appear in the inventory with issuer and validity.</Check>
+  </Step>
+
+  <Step title="Make them managed">
+    Create a certificate store: **Management → Stores**. Give it a name (for example, "Web tier"), a criticality, and one or more owners.
+
+    <Note>
+    A new store's membership scope accepts client certificates only. For TLS server certificates — the common case — enable server certificates in the scope before linking, or the link is rejected.
+    </Note>
+
+    Link a few certificates from the inventory or from a certificate's detail page. Linking is what makes a certificate managed: the store's owners now receive expiry digests for it, and it becomes eligible for auto-renewal rules.
+
+    <Check>The store lists its member certificates, and each linked certificate shows the store on its detail page.</Check>
+  </Step>
+
+  <Step title="Create your first vault and secret">
+    Secrets need something to encrypt them, so start with the key. Go to **Key Vault → Protection Keys** and create one: choose the **Local** type and use the built-in generator to produce the key value.
+
+    Create a vault in the Key Vault module: a name, the protection key you just created, and a namespace — `quickstart` works. The namespace is the stable handle scripts use later, and it can never be changed.
+
+    Open the vault and add a secret: pick a type such as `api_key`, an environment, a value, and an expiry date if the vault requires one. Then reveal the value once — every reveal is written to the vault's access log and audit trail, which the secret's detail page shows.
+
+    <Check>Your vault holds one secret, and its audit trail records your reveal.</Check>
+  </Step>
+
+  <Step title="Turn on monitoring">
+    Configure email so expiry digests reach your team: **Settings → Notification → Email Configuration**. Pick a provider — SMTP, AWS SES, or Azure Communication Services — save its connection details, set the from-address in the email preferences, and send a test email to confirm delivery. See [notifications](/system/notifications).
+
+    With a provider active, certificate expiry digests and secret expiry alerts go out by email.
+
+    <Check>The test email arrives in your inbox.</Check>
+  </Step>
+</Steps>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Issue a certificate" icon="file-signature" href="/certificates/csr-issuance">
+    Generate a key and CSR and issue through a private issuer — the full CSR workflow.
+  </Card>
+
+  <Card title="Automate renewal" icon="rotate" href="/certificates/auto-renewal">
+    Rules that renew store certificates through a Remote CA before they expire.
+  </Card>
+
+  <Card title="Connect an external CA" icon="plug" href="/certificates/remote-ca">
+    ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI as a live issuing connection.
+  </Card>
+
+  <Card title="Integrate an app" icon="terminal" href="/api-reference/introduction">
+    A service account and the Agent API for reading secrets and certificates programmatically.
+  </Card>
+</CardGroup>

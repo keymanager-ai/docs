@@ -1,101 +1,67 @@
 ---
 title: "Events & Audit Trail"
-description: "Event types, severity, and the audit trail."
+description: "Browse, filter, and retain the event trail your instance records — 186 event codes across auth, audit, activity, and system categories."
 ---
 
-KryptoVault **Events & Audit Trail** provides centralized visibility into platform events for auditability, security monitoring, investigation, and diagnostics.
+KryptoVault records an event for every meaningful action in the instance — sign-ins, configuration changes, certificate views, background job runs — into one searchable trail. **Events & Audit** is where you investigate that trail: filter it, drill into a single event, control how long events are kept, and forward them elsewhere.
 
-Events are organized into four event types so teams can review authentication activity, user and service activity, auditable resource changes, and system-level events from a common operational view.
+The instance registers **186 event codes** across four categories. **106 of them are notifiable**, meaning they can drive [notification policies](/system/notifications).
 
-## Event types
+## Event categories
 
-<CardGroup cols={2}>
-  <Card title="Auth Events" icon="shield-check">
-    Capture authentication-related activity, including action, status, MFA usage, user identity, and IP address.
-  </Card>
+| Category | Records | Notable fields |
+|---|---|---|
+| `audit` | Configuration and settings changes — every change records a change type of create, update, delete, or read, plus a diff of what changed | Resource type, resource ID, change type, redacted change diff |
+| `auth` | Logins, logouts, MFA, and password events | Action, status (success or failure), MFA usage, IP address |
+| `activity` | Non-CRUD actions: PEM views, report exports, DNS pushes, key fetches, connection tests | Resource, resource type, node context |
+| `system` | Background worker events: scheduled runs, health checks, task failures | Source, node context |
 
-  <Card title="Activity Events" icon="activity">
-    Capture platform activity associated with operational execution and node context.
-  </Card>
+Audit events carry a redacted diff of the changed fields — sensitive values are masked before the event is stored, so the trail shows *that* a credential changed without recording the new value.
 
-  <Card title="Audit Events" icon="clipboard-list">
-    Capture auditable changes to resources, including resource identity, change type, and before/after values.
-  </Card>
+Every event carries a severity of `low`, `medium`, `high`, or `critical`, a UTC timestamp, and the actor (user or service account name, type, source IP, and user agent where applicable).
 
-  <Card title="System Events" icon="server">
-    Capture system-level events with source and node context for operational monitoring and diagnostics.
-  </Card>
-</CardGroup>
+## The event catalog
 
-## Event investigation
+The full catalog of registered event codes — code, category, severity, and description for each — is browsable in-product from the Events area, so you can answer "what exactly does this code mean?" without leaving the instance. The same catalog feeds the event-code filter and the notifiable-code picker used by [notification policies](/system/notifications).
 
-Events can be searched and filtered using common event attributes such as date range, severity, source, and actor type.
+## Listing and filtering
 
-Event-specific filters provide additional investigation context for each event category.
+Events are listed per category; the category is required. Within a category, the list supports:
 
-<Tabs>
-  <Tab title="Auth">
-    Filter authentication events by action, status, MFA usage, and IP address.
-  </Tab>
-  <Tab title="Audit">
-    Filter audit events by resource type, resource ID, and change type.
-  </Tab>
-  <Tab title="Activity">
-    Filter activity events by node name.
-  </Tab>
-  <Tab title="System">
-    Filter system events by node name.
-  </Tab>
-</Tabs>
+- Severity and event code
+- Source, user, and status
+- Resource (type and, for audit, ID) and change type
+- Date range
+- Free-text search across the message, code, actor, and request ID
+
+Results are paginated and sortable, defaulting to newest first.
 
 ## Event details
 
-Selecting an event opens its detailed event context.
+Selecting an event opens its full record: code, severity, timestamp, category, source, actor, message, request ID, and the event-specific details — authentication status and IP for auth events, resource and change details for audit events.
 
-Common event information includes event code, severity, timestamp, event type, source, actor details, event message, request ID, and node information.
+## Retention
 
-Additional information is shown according to the event type. For example, Auth events include authentication status and IP context, while Audit events include resource and change details.
+Retention is configured per category, in days, from the event settings. Retention is disabled by default; when enabled, events older than the configured window are permanently deleted.
 
-## Event export
-
-Filtered event data can be exported for compliance and analysis.
-
-<CardGroup cols={3}>
-  <Card title="TXT" icon="file-lines">
-    Export the selected event view as text.
-  </Card>
-
-  <Card title="JSON" icon="brackets-curly">
-    Export the selected event view as structured JSON.
-  </Card>
-
-  <Card title="CSV" icon="file-csv">
-    Export the selected event view as CSV.
-  </Card>
-</CardGroup>
-
-Export applies to the active event type together with the selected filters, search criteria, and date range.
-
-## Event retention
-
-Retention is configured independently for Auth, Audit, Activity, and System events.
-
-The default retention period is **90 days**. Events older than the configured retention period are permanently deleted.
+- **Changing retention applies immediately** — saving the settings prunes events that are already past the new window.
+- A daily sweep at **00:30 UTC** deletes events past each category's window.
+- Manual deletion of individual events is possible only when the event-deletion setting is enabled; when it is disabled, delete actions are hidden in the interface.
 
 <Warning>
-  Event retention uses permanent deletion. Soft delete is not used for retained event data.
+Event retention uses permanent deletion — there is no recycle bin for events. Pruned events are gone, and a category left without a retention value is never auto-pruned.
 </Warning>
 
-## Manual event deletion
+## Overview dashboard
 
-Manual event deletion can be enabled or disabled from Event Settings.
+The events overview summarizes the trail at a glance:
 
-When deletion is enabled, permitted users can permanently delete event records after confirmation. When deletion is disabled, delete actions are hidden.
+- **KPIs** — total events, per-category counts, and the timestamp of the most recent event
+- **Top event codes** — the most frequent audit, activity, and system codes
+- **Sign-in trend** — successful versus failed sign-ins per day, over a selectable 7-, 30-, or 90-day window
 
-## Relationship with Remote Forwarding
+## Getting events out of the instance
 
-Selected platform events can also be sent to an external Azure Queue destination through Remote Forwarding.
+There is no in-product event export. To land events in an external system — for long-term retention, a SIEM, or downstream automation — configure [remote forwarding](/system/remote-forwarding), which delivers events to Azure Queue Storage or Amazon S3 as they are recorded.
 
-**Platform Event → Event Store → Investigation / Export → Optional Remote Forwarding**
-
-This allows the same event model to support local investigation as well as downstream archival or monitoring.
+Events can also drive [email and Slack notifications](/system/notifications) as they happen, using the 106 notifiable codes.

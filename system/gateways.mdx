@@ -1,69 +1,61 @@
 ---
-title: "Gateways "
-description: "Registering and testing gateway connections."
+title: "Gateways"
+description: "Proxy connection objects that route discovery scans and remote deployments through your SOCKS or HTTP proxy into networks the instance cannot reach directly."
 ---
 
-KryptoVault **Gateways** provides managed proxy connectivity for platform operations that need to reach infrastructure through a controlled network path.
+A KryptoVault **gateway** is a proxy connection object: a saved SOCKS or HTTP proxy endpoint that the instance dials through when it needs to reach infrastructure it cannot access directly. Register a gateway once, then assign it where a network path is needed.
 
-A Gateway stores the proxy configuration required for outbound connectivity and can be enabled or disabled as an operational connection object.
+Gateways are assigned in two places:
 
-## Gateway model
+- **[Discovery jobs](/certificates/discovery)** — the scan runs through the assigned proxy, so it can enumerate certificates on hosts in the proxied network.
+- **[Remote deployment](/certificates/remote-deployment) SSH targets** — file pushes to the target travel through the assigned proxy.
 
-Gateway configuration combines core identity, proxy connection settings, and system-managed metadata.
+<Info>
+A gateway runs in the instance's egress path — no software is installed in your network. KryptoVault dials your existing proxy server; the proxy opens the connection to the target host. See [architecture](/get-started/architecture).
+</Info>
 
-<CardGroup cols={2}>
-  <Card title="Gateway Identity" icon="route">
-    Each Gateway has a name, category, type, and enabled state.
-  </Card>
+## Proxy types
 
-  <Card title="Proxy Configuration" icon="network-wired">
-    Proxy connectivity includes host, port, proxy type, Remote DNS behavior, and optional authentication.
-  </Card>
-</CardGroup>
+| Type | Variants | Authentication | Options |
+|---|---|---|---|
+| SOCKS | SOCKS5, SOCKS4 | Optional username and password | Remote DNS flag (see below) |
+| HTTP | HTTP CONNECT | Optional username and password | — |
 
-## Proxy connectivity
+Both types need a proxy host (hostname or IP) and a port between 1 and 65535. The proxy password is treated as sensitive connection data and is excluded from list views.
 
-Gateway proxy configuration defines how traffic is routed through the proxy endpoint.
-
-The proxy host identifies the target proxy server and the proxy port defines the connection port. Proxy ports must be between **1 and 65535**.
-
-Supported SOCKS proxy types include **SOCKS4** and **SOCKS5**.
+The gateway's type is fixed at creation and cannot be changed later — create a new gateway if you need to switch a network path from SOCKS to HTTP or back.
 
 ## Remote DNS
 
-Gateway configuration includes a **Remote DNS** option.
-
-When Remote DNS is enabled, DNS resolution occurs at the remote end of the proxy connection rather than being resolved locally before proxying.
+SOCKS gateways have a **remote DNS** option. When enabled, hostnames are resolved at the proxy's end of the connection rather than locally by the instance before proxying — the right choice when the instance's own resolver cannot see the target network's internal DNS.
 
 <Info>
-  Remote DNS in Gateway configuration is a proxy-resolution setting. It is separate from the Certificate Management Remote DNS capability used for certificate challenge validation.
+This flag only controls proxy-side DNS resolution for the proxied connection. It is unrelated to [Remote DNS](/certificates/remote-dns), the ACME DNS-challenge capability — nothing about a gateway affects how DNS-01 challenges are pushed or validated.
 </Info>
-
-## Proxy authentication
-
-Gateway configuration can include a username and password for authenticated proxy access.
-
-The password is treated as sensitive connection information and is masked in the interface.
 
 ## Gateway lifecycle
 
 <Steps>
-  <Step title="Create Gateway">
-    Define the Gateway identity and proxy connection configuration.
+  <Step title="Create the gateway">
+    Give it a name (unique case-insensitively, up to 100 characters — including against previously deleted gateways), choose SOCKS or HTTP, and fill in the proxy endpoint.
   </Step>
-  <Step title="Enable connection">
-    Set the Gateway as enabled when it should be available for platform operations.
+  <Step title="Test the connection">
+    Supply any reachable `host:port` on the far side of the proxy. KryptoVault fetches a certificate chain from that endpoint through the proxy; success within roughly 10 seconds proves the proxy path works end to end.
   </Step>
-  <Step title="Update configuration">
-    Gateway connection details can be maintained as network configuration changes.
+  <Step title="Assign the gateway">
+    Attach it to discovery jobs and remote-deployment SSH targets that need this network path.
   </Step>
-  <Step title="Delete Gateway">
-    Gateway records use a soft-delete model with deletion metadata retained by the system.
+  <Step title="Edit or disable">
+    Connection details can be updated as your network changes. Disabling a gateway is blocked while it is assigned to a discovery job — unassign it first.
+  </Step>
+  <Step title="Delete">
+    Deleting a gateway is a hard delete. Discovery jobs referencing it are unassigned automatically; the gateway itself cannot be restored.
   </Step>
 </Steps>
 
-## Gateway metadata
+## What gateways are not
 
-KryptoVault maintains creation, modification, and deletion metadata for Gateway records.
+Two other product features share vocabulary with gateways, and neither is related:
 
-This provides traceability for when the Gateway was created or changed and records the user associated with those actions.
+- **Remote DNS connections** are integrations with external DNS providers for ACME DNS-01 challenges. A gateway's SOCKS "remote DNS" flag is a proxy-resolution setting — see [Remote DNS](/certificates/remote-dns).
+- **Service accounts** in the [agent API](/api-reference/introduction) are machine identities that call the instance's API. No KryptoVault software is deployed into your network to act as a gateway.

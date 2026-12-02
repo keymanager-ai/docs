@@ -1,79 +1,93 @@
 ---
-title: "Roles & Permission"
-description: "RBAC across certificate, key_vault, and system targets."
+title: "Roles & permissions"
+description: "How role-based access control organizes 145 permissions across certificate, key vault, and system targets."
 ---
 
-KryptoVault **Roles & Permissions** defines what users are authorized to access and which actions they can perform across the platform.
+KryptoVault authorizes users through **roles**: a named, reusable set of permissions bound to one of three **role targets**. Assign one or more roles to a [user](/access/users) and their effective permissions are the union of every active role they hold.
 
-Roles connect a **Role Target**, a named Role, and its Permissions into a reusable access model that can be assigned to users.
+Roles are managed under Settings → Access Management → Roles & Permissions.
 
-<Info>
-  Available Role Targets are **Key vault**, **Certificate**, and **Admin**.
-</Info>
+## Role targets
 
-## Role model
+Every role belongs to exactly one target, which fixes the permission group it can draw from:
 
-A Role represents a reusable permission set associated with a specific area of the platform.
+| Target | Covers |
+|---|---|
+| `certificate` | Certificate inventory, discovery, CSRs, issuers, [Remote CA](/certificates/remote-ca), [remote deployments](/certificates/remote-deployment), [self-service](/certificates/self-service), reporting |
+| `key_vault` | [Vaults](/secrets/vaults), [secrets](/secrets/secrets), [protection keys](/secrets/protection-keys-encryption), and their reports |
+| `system` | Access management, [notifications](/system/notifications), [events](/system/events-audit), [gateways](/system/gateways), [recycle bin](/system/recycle-bin), [diagnostics](/system/diagnostics) |
 
-<CardGroup cols={3}>
-  <Card title="Key Vault" icon="vault">
-    Defines permissions associated with Key Vault and Secrets Management capabilities.
-  </Card>
+## Seeded system roles
 
-  <Card title="Certificate" icon="certificate">
-    Defines permissions associated with Certificate Management capabilities.
-  </Card>
+Every instance is installed with three **system roles**, one per target. Each grants the complete permission group of its target:
 
-  <Card title="Admin" icon="user-shield">
-    Defines administrative access within the platform.
-  </Card>
-</CardGroup>
+| System role | Target | Grants |
+|---|---|---|
+| Certificate Administrator | `certificate` | All 77 certificate permissions |
+| Key Vault Administrator | `key_vault` | All 20 key vault permissions |
+| System | `system` | All 48 system permissions |
 
-## Permission hierarchy
+System roles are immutable: they cannot be edited, deactivated, or deleted.
 
-Permissions are configured through module-level and downstream action selections.
+The `root` user created at install holds all three system roles, which makes it the instance's initial administrator. There is no separate "super admin" role — full administrative access is simply the union of the three system roles, and any custom role can be shaped to grant less.
 
-Selecting or clearing a module-level permission can select or clear the related sub-module or action permissions beneath it.
+## Custom roles
 
-This allows Roles to represent both broad module access and specific operational actions.
+Administrators create custom roles for tighter scoping — for example, a certificate role that can read the inventory and run discovery but never manage private keys, or a system role limited to event read access.
 
-## System and custom Roles
+- A custom role can target any of the three targets.
+- New custom roles are created **inactive** and stay unavailable for assignment until activated, so you can build the permission set calmly before anyone holds it.
+- Role names are unique, case-insensitively, across the instance.
 
-<Tabs>
-  <Tab title="System Roles">
-    System Roles are predefined with full permissions and cannot be edited or deleted through the Role management flow.
-  </Tab>
-  <Tab title="Custom Roles">
-    Custom Roles are created by administrators with a selected Role Target, Role Name, status, metadata, and permission set.
-  </Tab>
-</Tabs>
+<Note>
+  [Service accounts](/access/service-accounts) do not use roles. Their permissions are assigned directly from the seven Agent API scopes.
+</Note>
 
-## Role lifecycle
+## The permission catalog
+
+Permissions follow the naming pattern `<target>:<resource>:<action>` — for example `certificate:csr:sign` or `system:users:create`. Key vault permissions use the `kv:` prefix for the `key_vault` target, as in `kv:secrets:read_secret`.
+
+The catalog holds **145 role-assignable permissions**: 77 for the certificate target, 48 for system, and 20 for key vault. Two further groups exist outside the catalog — temporary permissions used internally during [MFA](/access/mfa) verification, and a default permission granted to every authenticated caller — and neither is role-assignable.
+
+Representative permissions per target:
+
+| Target | Sample permissions |
+|---|---|
+| `certificate` | `certificate:cert:read` / `create` / `update` / `delete`, `certificate:cert:manage_private_key`, `certificate:discovery:run_jobs`, `certificate:remote_ca:create`, `certificate:self_service:manage_approvals`, `certificate:reports:export` |
+| `key_vault` | `kv:vaults:read` / `create` / `delete`, `kv:vaults:secret_unwrap`, `kv:secrets:read_secret`, `kv:protection_keys:create`, `kv:reports:read` |
+| `system` | `system:users:create`, `system:roles:update`, `system:auth_settings:manage_sso`, `system:service_accounts:read`, `system:events:read`, `system:recycle_bin:restore`, `system:diagnostics:read` |
+
+You do not need to memorize the catalog. The role editor presents the full permission tree, grouped by module and resource, with parent modules that select or clear all of their child actions. The tree is also the authoritative source when creating or editing a role — every permission you assign is validated against it.
+
+## Custom role lifecycle
 
 <Steps>
-  <Step title="Select Role Target">
-    The Role is associated with Key vault, Certificate, or Admin.
+  <Step title="Create the role">
+    Choose a unique name, a role target, and an optional description and tags. The role starts inactive.
   </Step>
-  <Step title="Define Role">
-    A unique Role Name and optional descriptive metadata are provided.
+  <Step title="Assign permissions">
+    Select the modules and actions the role should grant from the master permission tree.
   </Step>
-  <Step title="Assign Permissions">
-    The permitted modules and actions are selected.
-  </Step>
-  <Step title="Activate Role">
-    New Roles are Active by default and can later have their status updated.
+  <Step title="Activate the role">
+    Activate it when the permission set is ready. Only active roles grant permissions to assignees.
   </Step>
   <Step title="Assign to users">
-    The Role becomes available for user assignment within the applicable access context.
+    Assign the role from the [Users](/access/users) screen. A user's permissions are the union of their active roles.
   </Step>
 </Steps>
 
-## Assigned-role controls
+## Semantics that matter
 
 <Warning>
-  A Role that is assigned to a user cannot be deleted. When an assigned Role is edited, only its Permissions can be changed.
+  Editing a role — changing its permissions, or deactivating it — **force-logs-out every user assigned to that role**. Assignees must sign in again to receive the new permission set, so no session keeps operating on permissions that were just removed or changed.
 </Warning>
 
-## Role visibility
+Other rules to keep in mind:
 
-Role management provides visibility into Role identity, Role Target, permissions, assigned users, status, tags, and creation/update metadata.
+- **Role deletion is hard.** A deleted role is removed immediately — it is first stripped from every user who holds it (their sessions end), then the role record itself is destroyed. There is no recycle-bin recovery for roles.
+- **System roles cannot be edited or deleted.** Bulk deactivation skips them rather than failing.
+- **Inactive roles grant nothing.** Permissions are only collected from roles that are active at login; a deactivated role stops contributing permissions at the assignee's next sign-in (and ends their current sessions immediately).
+
+## Role management visibility
+
+The Roles & Permissions screen lists every role with its target, type, status, permission count, assigned-user count, and audit metadata (who created it and when it was last modified). Summary counters break roles down by target with active/inactive counts, plus a count of unassigned roles; the list supports search (name, description, tags, permissions), filtering by role type, target, and status, and an unassigned drill-down. Role creation, edits, status changes, and deletions are all recorded in the [audit trail](/system/events-audit).
