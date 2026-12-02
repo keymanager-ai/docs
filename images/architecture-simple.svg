@@ -1,0 +1,63 @@
+<svg width="900" height="300" viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simplified KryptoVault architecture: your browser, your dedicated instance, your infrastructure">
+  <style>
+    .instance { fill: #7C3AED; fill-opacity: 0.05; stroke: #7C3AED; stroke-opacity: 0.45; stroke-width: 1.5; }
+    .instance-label { fill: #6D28D9; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+    .app-box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .db-box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .ext-box { fill: #F7F5FB; stroke: #D6CDEB; stroke-width: 1.2; stroke-dasharray: 5 3; }
+    .title { fill: #1A1523; font-size: 14px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 11.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .arrow { stroke: #8B7BB8; stroke-width: 1.8; fill: none; }
+    .arrow-head { fill: #8B7BB8; }
+    .arrow-label { fill: #6D5A9C; font-size: 11px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .instance { fill: #7C3AED; fill-opacity: 0.10; stroke: #9F7AEA; stroke-opacity: 0.55; }
+      .instance-label { fill: #B794F4; }
+      .app-box { fill: #201C2E; stroke: #5C4A8E; }
+      .db-box { fill: #201C2E; stroke: #5C4A8E; }
+      .ext-box { fill: #171422; stroke: #3E3560; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .arrow { stroke: #8F84B3; }
+      .arrow-head { fill: #8F84B3; }
+      .arrow-label { fill: #A79BD0; }
+    }
+  </style>
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
+    </marker>
+  </defs>
+
+  <!-- Instance boundary -->
+  <rect class="instance" x="300" y="30" width="300" height="240" rx="16"/>
+  <text class="instance-label" x="450" y="52" text-anchor="middle">KRYPTOVAULT · YOUR DEDICATED INSTANCE</text>
+
+  <!-- App box -->
+  <rect class="app-box" x="330" y="70" width="240" height="80" rx="10"/>
+  <text class="title" x="450" y="100" text-anchor="middle">The application</text>
+  <text class="sub" x="450" y="118" text-anchor="middle">web UI · scans · renewals · alerts</text>
+  <text class="sub" x="450" y="136" text-anchor="middle">runs automation around the clock</text>
+
+  <!-- DB box -->
+  <rect class="db-box" x="330" y="170" width="240" height="80" rx="10"/>
+  <text class="title" x="450" y="200" text-anchor="middle">Your data</text>
+  <text class="sub" x="450" y="218" text-anchor="middle">two databases on your infrastructure</text>
+  <text class="sub" x="450" y="236" text-anchor="middle">certificates · secrets · settings</text>
+
+  <!-- Browser -->
+  <rect class="ext-box" x="40" y="105" width="170" height="90" rx="10"/>
+  <text class="title" x="125" y="142" text-anchor="middle">Your browser</text>
+  <text class="sub" x="125" y="162" text-anchor="middle">you and your team</text>
+
+  <!-- Your infrastructure -->
+  <rect class="ext-box" x="700" y="105" width="170" height="90" rx="10"/>
+  <text class="title" x="785" y="142" text-anchor="middle">Your infrastructure</text>
+  <text class="sub" x="785" y="162" text-anchor="middle">networks · CAs · DNS · cloud</text>
+
+  <!-- Arrows -->
+  <line class="arrow" x1="210" y1="150" x2="298" y2="150" marker-end="url(#ah2)"/>
+  <text class="arrow-label" x="253" y="140" text-anchor="middle">HTTPS</text>
+  <line class="arrow" x1="600" y1="150" x2="698" y2="150" marker-end="url(#ah2)"/>
+  <text class="arrow-label" x="648" y="140" text-anchor="middle">only what you allow</text>
+</svg>

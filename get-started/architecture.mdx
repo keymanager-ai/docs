@@ -1,75 +1,50 @@
 ---
 title: "Architecture"
-description: "How a KryptoVault instance fits together: frontend, API, workers, MongoDB, Redis, gateways, and the control plane."
+description: "What a KryptoVault instance is, in plain terms — the application, your data, and nothing shared with anyone else."
 ---
 
-A KryptoVault instance is a small set of containerized services and two databases. Everything is single-tenant: your instance has its own API, its own workers, its own MongoDB database, and its own Redis — nothing is shared with any other customer.
+A KryptoVault deployment is called an **instance**. It is a small set of software pieces that run together and belong entirely to you — whether KryptoVault operates it for you on dedicated infrastructure, or you run it yourself. This page explains the shape in plain terms; the [deep dive](/get-started/architecture-advanced) covers ports, schedules, and scaling for operators.
 
-![KryptoVault instance architecture](/images/architecture.svg)
+![A KryptoVault instance at a glance](/images/architecture-simple.svg)
 
-## Components
+## The three parts
 
-| Component | Container | What it does |
-|---|---|---|
-| **Frontend** | nginx | Serves the React single-page app as static files on port `8080`. No server-side logic. |
-| **API** | gunicorn + Flask | The REST API on port `8443` under `/api/v1`. Serves the web UI, the CLI, and the [Agent API](/api-reference/introduction). Stateless. |
-| **Workers** | Huey consumers | Run background tasks: discovery scans, CSR validation, renewals, notifications, cleanup. One *primary* worker also runs the schedules; extra *secondary* workers add throughput. |
-| **MongoDB** | — | All persistent state: certificates, vaults and encrypted secrets, users, roles, settings, events, jobs. One logical database, 22 collections. |
-| **Redis / Valkey** | — | Ephemeral state: sessions, lockouts, the task queue, config cache, wrapped-token state. Losing it forces re-login and loses queued tasks — it does not lose data. |
+An instance has three parts:
 
-TLS terminates at your load balancer or reverse proxy in front of the frontend and API — the product containers themselves speak plain HTTP.
+**1. The web interface** — the screens you and your team use in a browser: the certificate inventory, vaults, reports, and settings. It is a static web app, nothing more.
 
-## Data layer
+**2. The application** — the engine. It serves the web interface and the [Agent API](/api-reference/introduction), and it runs automation around the clock: discovery scans, certificate validation, renewal, expiry alerts, and cleanup. Work that takes time runs as background jobs, so nothing you click blocks on a long task.
 
-MongoDB is the single source of truth. Redis holds nine logical databases with fixed roles:
+**3. Your data** — two databases, on your infrastructure:
 
-| Redis DB | Contents |
-|---|---|
-| 0 | Service-account sessions (Agent API tokens) |
-| 1 | User sessions and login rate limits |
-| 2 | Login lockouts |
-| 3 | The Huey task queue (workers consume it here) |
-| 4 | Configuration cache |
-| 5 | Temporary data |
-| 6 | Password-reset tokens |
-| 7 | License cache |
-| 8 | Recently forwarded events |
+- **MongoDB** keeps everything permanently: certificates, vaults and encrypted secrets, users and roles, settings, the event history.
+- **Redis** keeps short-lived things: who is logged in, queued background jobs, temporary tokens. If Redis is ever lost, everyone signs in again — no data is lost.
 
-The split matters for operations: [backups](/deployment/backup-restore) need MongoDB (and your env files), not Redis.
+## What this means for you
 
-## Request flow
+<Check>Your data lives in your databases, in a location you choose — never in a shared multi-tenant system.</Check>
 
-1. A user's browser loads the SPA from the frontend container, which reads its API base URL from a runtime `/env/config.json` — the same image can point at any environment.
-2. The SPA calls the API (`/api/v1/...`) with a session token; the token maps to a Redis session, and permissions come from the user's roles.
-3. Long-running work — a discovery scan, a certificate validation pass, an email notification — is enqueued in Redis DB 3 and picked up by a worker, which writes results back to MongoDB and emits events.
-4. The Agent API follows the same path with service-account tokens and `agent:*` scopes, sharing the exact business logic, vault ACLs, and audit trail as the UI.
+<Check>Nothing is shared with other customers. Each instance has its own application, databases, network, and credentials — that is what [single-tenant](/platform/single-tenancy) means here.</Check>
 
-## Background jobs
+<Check>The application holds no data itself. Restarting or replacing it never loses anything; everything comes back from your databases.</Check>
 
-The primary worker runs a fixed set of scheduled jobs (all times UTC), including: certificate revocation checks, CSR validation, imported-CSR reconciliation, discovery schedule checks and stale-job recovery, certificate and vault-secret expiry notifications, auto-renewal rule evaluation, Remote CA and Remote DNS health checks, cloud-connector sync, recycle-bin and event retention cleanup, and full certificate re-validation. You can inspect queue depth, job liveness, and trigger periodic tasks manually from [Diagnostics](/system/diagnostics).
+<Check>You decide what it connects to. An instance reaches outward only to destinations you configure — your certificate authorities, DNS providers, cloud accounts, email or Slack for notifications — plus a license check with the KryptoVault control plane. See [data residency](/security/data-residency) for the full list.</Check>
 
-## Egress paths
+## Running it
 
-An instance talks outbound to exactly three kinds of systems:
+Two ways to run the same instance:
 
-- **Your infrastructure** — discovery targets, Remote CAs, Remote DNS providers, cloud connectors, deployment targets. Optional [gateways](/system/gateways) route this traffic through a SOCKS proxy when the targets live on networks the instance cannot reach directly.
-- **The vendor control plane** — a license check (version and entitlement data) and in-product bug reports. No other telemetry. See [Licensing](/deployment/managed).
-- **Your notification channels** — SMTP/SES email, Slack, and event-forwarding destinations.
-
-## Statelessness and scaling
-
-The API and workers hold no local state — all state lives in MongoDB and Redis, and configuration is injected via environment variables. That makes any container safe to restart, replace, or scale horizontally: run extra API replicas behind your load balancer, or extra secondary workers on other hosts, and they share the same queue and data.
-
-## Where to go next
-
-<CardGroup cols={3}>
-  <Card title="Deployment models" icon="server" href="/deployment/deployment-models">
-    Managed dedicated instance or self-hosted — the same architecture either way.
+<CardGroup cols={2}>
+  <Card title="Managed dedicated instance" icon="server" href="/deployment/managed">
+    KryptoVault operates it for you on dedicated infrastructure in the region you choose.
   </Card>
-  <Card title="Configuration" icon="sliders" href="/deployment/config-parameters">
-    Every environment variable, its default, and what it controls.
-  </Card>
-  <Card title="The Agent API" icon="plug" href="/api-reference/introduction">
-    The integration surface for third-party apps and automation.
+  <Card title="Self-hosted" icon="wrench" href="/deployment/self-hosted">
+    You run the same signed containers in your own environment, with your own databases.
   </Card>
 </CardGroup>
+
+## Going deeper
+
+<Card title="Architecture deep dive" icon="microscope" href="/get-started/architecture-advanced">
+  Ports, the full component map, request flow, background job schedules, egress paths, and how to scale.
+</Card>
