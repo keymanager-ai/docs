@@ -1,0 +1,209 @@
+---
+title: "Get a certificate"
+description: "Fetch one certificate's full detail — chain roles, lifecycle stages, renewal lineage, and validation — by its id."
+---
+
+Fetches the complete detail of a single certificate: parsed leaf details, the full chain with leaf/intermediate/root roles, lifecycle stages with resolved actor names, renewal lineage, and validation verdicts. Use it after [List certificates](/api-reference/certificates/list-certificates) when a summary record is not enough — for example to inspect the chain, check who discovered a certificate, or follow a renewal lineage.
+
+This endpoint follows the Agent API's POST-for-read convention: the id travels in the JSON body, not the URL path. See [Conventions](/api-reference/conventions) for why.
+
+```http
+POST /api/v1/agent/certificate
+```
+
+**Auth:** `agent:certificate:read` — see [Authentication](/api-reference/authentication).
+
+## Request
+
+<ParamField body="certificate_id" type="string">
+The certificate's id — a MongoDB ObjectId string, as returned in `records[]._id` by [List certificates](/api-reference/certificates/list-certificates).
+</ParamField>
+
+## Response
+
+The payload is a single `data.inventory_data` object — the enriched certificate document:
+
+```json
+{
+  "success": true,
+  "message": "Certificate fetched successfully",
+  "data": {
+    "inventory_data": {
+      "_id": "6a689aad31ce947e13c24925",
+      "unique_identifier": "3d8b2f61c94a…",
+      "certificate_details": {
+        "basic_info": {
+          "version": "v3",
+          "serial_number_hex": "04:16:1e:aa:5f:2c:83:71:a4:bd:3d:9f:c2:37:0d:88",
+          "sha256_fingerprint": "8c1df09a4b7e…25e6f4c2",
+          "subject": {
+            "common_name": "api.example.com",
+            "organization": "Example Corp",
+            "rfc_name": "CN=api.example.com,O=Example Corp"
+          },
+          "issuer": {
+            "common_name": "Example Public CA G2",
+            "organization": "Example CA Ltd",
+            "rfc_name": "CN=Example Public CA G2,O=Example CA Ltd"
+          },
+          "validity": {
+            "not_before": "2026-11-17T00:00:00+00:00",
+            "not_after": "2027-02-15T00:00:00+00:00"
+          }
+        },
+        "extensions": { "…": "…" }
+      },
+      "public_key": {
+        "key_algorithm": "RSA",
+        "key_size": 2048,
+        "curve_name": "",
+        "insecure_key_size": false,
+        "insecure_reason": ""
+      },
+      "signature": { "algorithm": "SHA256", "insecure_algorithm": false },
+      "certificate_chain": [
+        {
+          "label": "leaf",
+          "raw_pem": "",
+          "subject": "CN=api.example.com,O=Example Corp",
+          "issuer": "CN=Example Public CA G2,O=Example CA Ltd",
+          "validity": {
+            "not_before": "2026-11-17T00:00:00+00:00",
+            "not_after": "2027-02-15T00:00:00+00:00"
+          },
+          "serial_number": "350854061829173085545051693569942981994253",
+          "serial_number_hex": "04:16:1e:aa:5f:2c:83:71:a4:bd:3d:9f:c2:37:0d:88"
+        },
+        {
+          "label": "intermediate",
+          "raw_pem": "",
+          "subject": "CN=Example Public CA G2,O=Example CA Ltd",
+          "issuer": "CN=Example Root CA,O=Example CA Ltd",
+          "validity": { "…": "…" },
+          "serial_number": "1852440293667…",
+          "serial_number_hex": "10:2a:4c:9f:…",
+          "issuer_exist": true,
+          "issuer_id": "661f9e0b2d4a5c6e7f8a9b0c"
+        }
+      ],
+      "lifecycle": {
+        "discover": {
+          "is_discovered": true,
+          "discovered_at": "2026-11-18T09:12:44.301522+00:00",
+          "discovered_by": "my-external-agent",
+          "job_id": "agent-enrollment"
+        },
+        "enroll": { "is_enrolled": false, "enrolled_at": null, "enrolled_by": null },
+        "generate": { "…": "…" },
+        "renewal": {
+          "is_renewed": false,
+          "renewed_by": null,
+          "renewed_at": null,
+          "renewed_cert_id": null
+        },
+        "revocation": { "is_revoked": false, "revoked_at": null, "revoked_by": null }
+      },
+      "certificate_store": [
+        { "665f0f4db8a9f22d4d5b2a99": "nginx-primary" }
+      ],
+      "owners": ["655e1a9b2c3d4e5f6a7b8c9d"],
+      "owner_names": ["Jordan Lee"],
+      "tags": ["prod", "api"],
+      "private_key": true,
+      "csr_exist": false,
+      "lineage_data": [],
+      "issuer_exist": true,
+      "ai_gateway_enabled": true,
+      "validation": {
+        "chain": { "is_valid": true, "issuer_type": "Public CA" },
+        "certificate_level": { "level_type": "OV" },
+        "…": "…"
+      },
+      "metadata": {
+        "created_at": "2026-11-18T09:12:44.301522+00:00",
+        "created_by": "my-external-agent",
+        "modified_at": "2026-11-24T14:02:10.884000+00:00",
+        "modified_by": "Jordan Lee"
+      }
+    }
+  },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```
+
+<ResponseField name="data.inventory_data" type="object">
+The enriched certificate document. Everything below is a field of this object.
+</ResponseField>
+
+<ResponseField name="data.inventory_data.certificate_details" type="object">
+Full parsed leaf details under `basic_info` — subject and issuer names (common name, organization, RFC 4514 name), `validity` window, `serial_number_hex`, `sha256_fingerprint`, and `version` — plus parsed `extensions`.
+</ResponseField>
+
+<ResponseField name="data.inventory_data.certificate_chain" type="array">
+The full chain, ordered leaf → intermediate(s) → root. Each entry carries `label` (`leaf`, `intermediate`, or `root`), `subject`, `issuer`, `validity`, `serial_number_hex`, and `serial_number`. Non-leaf entries also carry `issuer_exist` and `issuer_id`, telling you whether that issuing CA is registered in KryptoVault as an issuer.
+</ResponseField>
+
+<ResponseField name="data.inventory_data.lifecycle" type="object">
+One sub-document per lifecycle stage — `discover`, `generate`, `enroll`, `renewal`, `revocation` — with timestamps and actor names resolved to display names. An agent-discovered certificate shows `discover.discovered_by` as the service account name and `job_id` as `agent-enrollment`.
+</ResponseField>
+
+<ResponseField name="data.inventory_data.private_key" type="boolean">
+Whether a private key is stored alongside the certificate — a boolean only, never the key material.
+</ResponseField>
+
+<ResponseField name="data.inventory_data.lineage_data" type="array">
+The certificate's immediate renewal lineage: the certificate it was renewed from and the certificate it was renewed into, each with `id`, `common_name`, `serial_number_hex`, `expiry_date`, and `state` (`current`, `previous`, or `renewed`), ordered oldest to newest.
+</ResponseField>
+
+<ResponseField name="data.inventory_data.certificate_store" type="array">
+The certificate stores this certificate belongs to, each entry a single-key object mapping the store id to the store name. (Note the singular key here; the list endpoint's summary uses `certificate_stores`.)
+</ResponseField>
+
+<Info>
+This endpoint never returns certificate or key material. Each `certificate_chain` entry's `raw_pem` is always an empty string, and `private_key` is a boolean — the raw PEM and private key are served only through the KryptoVault UI's dedicated export paths, never through the Agent API.
+</Info>
+
+## Errors
+
+| Code | Message | Cause |
+|---|---|---|
+| 400 | `'certificate_id' is required in the request body and must be a non-empty string` | Missing, non-string, or blank id |
+| 400 | `Invalid inventory ID format` | The id is not a valid ObjectId string |
+| 404 | `Inventory not found` | No non-deleted certificate with that id |
+| 401 | — | Missing, expired, or invalid token |
+| 403 | — | Token lacks `agent:certificate:read` |
+
+See [Errors](/api-reference/errors) for the common catalog.
+
+## Example
+
+```bash
+curl -X POST "https://<your-api-host>/api/v1/agent/certificate" \
+  -H "Authorization: Bearer st.<TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"certificate_id": "6a689aad31ce947e13c24925"}'
+```
+
+```json
+{
+  "success": true,
+  "message": "Certificate fetched successfully",
+  "data": {
+    "inventory_data": {
+      "_id": "6a689aad31ce947e13c24925",
+      "certificate_details": { "…": "…" },
+      "certificate_chain": [ "…", "…" ],
+      "lifecycle": { "…": "…" },
+      "private_key": true,
+      "validation": { "…": "…" }
+    }
+  },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```

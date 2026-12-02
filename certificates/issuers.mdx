@@ -1,0 +1,86 @@
+---
+title: "Issuers"
+description: "Register private root and intermediate CAs as trust anchors, regenerate the public root set from a CA bundle, and keep both out of reach of the issuer blacklist."
+---
+
+**Issuers** are the trust anchors KryptoVault validates certificate chains against, and the private CAs you register directly in the instance. There are two kinds: **private issuers** — your own root or intermediate CA certificates, uploaded once and reused for validation — and **public issuers** — the public root set, regenerated wholesale from a selectable CA bundle.
+
+An issuer is not a [Remote CA](/certificates/remote-ca): issuers are certificates you register in KryptoVault for trust and validation, while a Remote CA is a live connection to an external CA used for issuance.
+
+## Private issuers
+
+A private issuer is registered from its X.509 certificate in PEM form:
+
+- **Root CA** — the self-signed root of your private hierarchy.
+- **Intermediate CA** — an intermediate operating beneath a root. The PEM must be a bundle: the intermediate certificate followed by its full issuer chain up to and including the self-signed root. KryptoVault validates the chain — including fetching missing issuers via AIA when the certificate references them — and rejects an intermediate that does not chain to the supplied root.
+
+Registration enforces uniqueness: an issuer with the same unique identifier cannot be added twice, whether active or already in the recycle bin. Issuers matching the [blacklist](#issuer-blacklist) are refused outright at creation.
+
+Deleting a private issuer is a soft delete: the issuer moves to the [recycle bin](/system/recycle-bin) and KryptoVault immediately re-validates certificates, since chains that trusted the deleted CA can lose their trust path.
+
+### Validator and signer roles
+
+Each issuer records two role flags:
+
+| Role | Meaning |
+|---|---|
+| **Validator** | The issuer participates as a trust anchor for certificate chain validation. |
+| **Signer** | The issuer is flagged as a signing CA, which requires attaching its private key at creation. |
+
+The private key is optional at registration — validators alone need no key. When a key is supplied (with optional password), it is normalized to **unencrypted PKCS#8** and stored with the issuer, and the signer flag requires it: registering a signer without a key is rejected.
+
+The stored key is never returned by the list or detail endpoints. It is served only through a dedicated private-key endpoint gated by the issuer manage-private-key permission, and every download is recorded as an audit event.
+
+## Public issuers
+
+The public root set is not edited item by item — it is regenerated wholesale from the public CA bundle selected in settings:
+
+| Bundle | Contents |
+|---|---|
+| Mozilla CA Store | The roots shipped with the certifi package. |
+| Curl CA stores | The curl-maintained root bundles (dated variants). |
+| No Public CA Store | An empty public root set — only private issuers remain as trust anchors. |
+
+Switching the bundle deletes **all** existing public issuer entries and inserts one issuer per root in the selected bundle, then queues a re-validation of affected certificates. Roots matching the blacklist are skipped during regeneration.
+
+<Note>
+Certificate validation results depend on the union of the public root set and your private issuers. Switching bundles changes which public chains validate, so expect a re-validation pass — and a possible shift in validity verdicts — after each switch.
+</Note>
+
+## Issuer blacklist
+
+The blacklist removes issuers you do not want trusted, public or private. Entries are:
+
+- **Serial numbers**, in decimal or hex (bare, `0x`-prefixed, or colon-separated bytes), or
+- **Subject regexes**, matched against the issuer's RFC 4514 subject name.
+
+Each list holds up to 1000 entries. The blacklist is enforced at two moments: private-issuer creation (the add is refused) and public-bundle regeneration (matching roots are skipped). Additionally, a daily sweep at 01:15 UTC hard-deletes every issuer matching the blacklist — **including issuers sitting in the recycle bin**, so a blacklisted issuer cannot be restored. Deleting a blacklisted private issuer destroys its stored private key, and certificate re-validation runs whenever anything was deleted.
+
+## Revocation checking for private issuers
+
+At 05:00 UTC each day, KryptoVault checks the OCSP/CRL revocation status of private issuers that are pending revocation — deleted while still active. Each issuer's OCSP URLs and CRL distribution points are read from its certificate chain:
+
+- A **confirmed revocation** deactivates the issuer (`is_active` set to false) and records the revocation with its time on the issuer document.
+- Issuers whose check cannot complete (no OCSP/CRL URL, missing chain, request error) are left untouched and reported through system events.
+
+Revocation status of the certificates in the inventory is confirmed passively by a separate daily OCSP/CRL check, which runs at 02:30 UTC.
+
+## Keys and downloads
+
+- **Private key access** — the issuer detail view exposes the stored key only to holders of the issuer manage-private-key permission, through the dedicated endpoint; each retrieval is audited.
+- **Bundle download** — the public certificates of all non-deleted issuers of a selected type (public, private, or both) can be exported as a single PEM bundle. The bundle never contains private key material.
+
+## Issuers and Remote CA
+
+Issuers and Remote CAs cover different halves of certificate management:
+
+<CardGroup cols={2}>
+  <Card title="Issuers" icon="building-columns">
+    CAs registered directly in KryptoVault — trust anchors for chain validation, with an optional attached CA key for signers.
+  </Card>
+  <Card title="Remote CA" icon="satellite-dish">
+    Live connections to external CAs (ZeroSSL ACME, Let's Encrypt, HashiCorp Vault PKI) used to issue and renew certificates. See [Remote CA](/certificates/remote-ca).
+  </Card>
+</CardGroup>
+
+A certificate issued through a Remote CA still validates against the issuer set, so keeping both aligned — the roots you trust, and the CAs you issue from — is what makes validation verdicts meaningful.

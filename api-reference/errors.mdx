@@ -1,0 +1,89 @@
+---
+title: "Errors"
+description: "Status codes, exact error messages, and recovery steps for every failure mode of the Agent API."
+---
+
+Errors use the same envelope as successes, with `success: false` and a human-readable `message`:
+
+```json
+{
+  "success": false,
+  "message": "Access token expired",
+  "data": { "re_login": true },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```
+
+## Status codes
+
+| Code | Meaning | Recovery |
+|---|---|---|
+| `400` | Invalid input — malformed JSON, wrong types, missing required fields, bad dates | Fix the request; the message names the field |
+| `401` | Authentication failed — missing/invalid/expired token, bad credentials at the token endpoint | Request a new token and retry once |
+| `403` | Authorization failed — missing scope, vault ACL, or feature disabled | Check the service account's permissions and vault ACLs |
+| `404` | Resource not found — unknown id, or already deleted | Verify the id via the relevant list endpoint |
+| `500` | Unexpected server error | Retry with backoff; if it persists, contact support with the `trace_id` |
+
+In production deployments, `500` messages are generic and never leak internal detail.
+
+## Common error messages
+
+Messages you are most likely to meet, and what they mean:
+
+### Authentication
+
+| Message | Meaning |
+|---|---|
+| `Authorization header missing or malformed` | No `Authorization: Bearer …` header on a protected endpoint |
+| `Access token expired` | Token TTL elapsed — re-authenticate |
+| `Incorrect or invalid access token` | Token was revoked (service account deactivated or deleted) |
+| `Invalid access token format - tampering attempt detected` | Token does not start with `st.` |
+| `Invalid client credentials or the service account is inactive` | Unknown `client_id`, or the service account is deactivated |
+| `Invalid or expired client secret provided for client_id: …` | Wrong secret, or the secret's expiry date has passed |
+| `Service accounts or OAuth auth are not enabled` | Instance-level feature gate is off |
+| `Invalid Content-Type. Use application/x-www-form-urlencoded.` | Token endpoint received JSON |
+
+<Note>
+Any `401` with `data.re_login: true` means one thing: drop the token, request a new one, retry the request once. Do not retry the same token.
+</Note>
+
+### Authorization
+
+| Message | Meaning |
+|---|---|
+| `Permission denied. Required any of: ['agent:…']` | Token lacks the scope — ask your administrator to grant it |
+| `NACL access denied` | Caller IP is not in the vault's network ACL |
+| `UACL access denied` | Service account is not in the vault's user ACL |
+
+### Validation
+
+| Message | Meaning |
+|---|---|
+| `'<field>' is required in the request body and must be a non-empty string` | Missing or blank resource id |
+| `Query parameter 'request_body' must be valid JSON` | Query object failed to parse |
+| `Query parameter 'request_body' must be a JSON object` | Decoded to an array or scalar |
+| `Secret name, type, and value are required` | Create-secret is missing a required field |
+| `Expiry date is required` | Vault enforces mandatory expiry and none was given |
+| `Invalid, expired or already used wrapped token` | Wrapped token redemption failed — see [Get a secret](/api-reference/secrets/get-secret) |
+
+Wrapped-token failures are deliberately indistinguishable: invalid, expired, and already-used return the same message, so a caller learns nothing about tokens it does not own.
+
+## Troubleshooting checklist
+
+<Steps>
+  <Step title="Check the status code first">
+    `401`/`403` are credential and permission problems; `400` is your request; `404` is the resource; `500` is the instance.
+  </Step>
+  <Step title="Reproduce with the trace id">
+    Every response includes `X-Trace-ID`. Quote it when reporting an issue — it identifies the exact request in instance logs.
+  </Step>
+  <Step title="Verify the id">
+    Resource not found? List the resources first and confirm the id exists and is not soft-deleted.
+  </Step>
+  <Step title="Check the gates">
+    A `403` that is not about scope usually means the vault's NACL/UACL or an instance feature setting.
+  </Step>
+</Steps>

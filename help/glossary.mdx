@@ -1,0 +1,185 @@
+---
+title: "Glossary"
+description: "One-line definitions of the PKI and KryptoVault terms used across the documentation, with links to the pages that cover them in depth."
+---
+
+These are the terms the documentation uses, defined in one line each. Terms with a page of their own are linked. For the narrative version — how the concepts fit together — read [core concepts](/get-started/core-concepts).
+
+<Table>
+  <Tr>
+    <Th>Term</Th>
+    <Th>Definition</Th>
+  </Tr>
+  <Tr>
+    <Td>**ACME**</Td>
+    <Td>Automated Certificate Management Environment — the protocol the public [Remote CA](/certificates/remote-ca) providers (ZeroSSL, Let's Encrypt) use for automated issuance, renewal, and revocation.</Td>
+  </Tr>
+  <Tr>
+    <Td>**Agent API**</Td>
+    <Td>The REST API surface for third-party integrations and non-human clients, served by your instance — see [introduction](/api-reference/introduction).</Td>
+  </Tr>
+  <Tr>
+    <Td>**audit event**</Td>
+    <Td>An [event](/system/events-audit) record capturing an auditable change to a resource, with the change type and before/after values.</Td>
+  </Tr>
+  <Tr>
+    <Td>**CA (certificate authority)**</Td>
+    <Td>The entity that signs certificates and vouches for the identities they carry.</Td>
+  </Tr>
+  <Tr>
+    <Td>**certificate chain**</Td>
+    <Td>The path from a leaf certificate through zero or more intermediates to a trusted root — see [inventory and private keys](/certificates/inventory-private-keys).</Td>
+  </Tr>
+  <Tr>
+    <Td>**certificate store**</Td>
+    <Td>A logical grouping of certificates — by application, environment, or ownership — whose membership makes a certificate managed — see [certificate stores](/certificates/certificate-stores).</Td>
+  </Tr>
+  <Tr>
+    <Td>**CIDR**</Td>
+    <Td>Classless Inter-Domain Routing notation (`10.0.0.0/8`) for IP ranges, used in network discovery scopes and vault network ACLs.</Td>
+  </Tr>
+  <Tr>
+    <Td>**CRL**</Td>
+    <Td>Certificate Revocation List — a signed list of revoked serial numbers published by a CA.</Td>
+  </Tr>
+  <Tr>
+    <Td>**CSR**</Td>
+    <Td>Certificate Signing Request — the signed request a key pair owner sends to a CA — see [CSR issuance](/certificates/csr-issuance).</Td>
+  </Tr>
+  <Tr>
+    <Td>**CT logs**</Td>
+    <Td>Certificate Transparency logs — public, append-only logs of issued certificates that KryptoVault can search and import from.</Td>
+  </Tr>
+  <Tr>
+    <Td>**discovery**</Td>
+    <Td>Scans — network, domain, Cloudflare, Route 53 — that find certificates already deployed in your environment — see [discovery](/certificates/discovery).</Td>
+  </Tr>
+  <Tr>
+    <Td>**DV / OV / EV**</Td>
+    <Td>Domain-validated, organization-validated, and extended validation — the certificate validation levels reported in the inventory.</Td>
+  </Tr>
+  <Tr>
+    <Td>**EKU**</Td>
+    <Td>Extended Key Usage — the X.509 extension restricting a certificate to specific purposes, such as server authentication or code signing.</Td>
+  </Tr>
+  <Tr>
+    <Td>**enrollment**</Td>
+    <Td>Manually bringing an existing PEM certificate chain into the inventory — see [import existing certificates](/guides/import-certificates).</Td>
+  </Tr>
+  <Tr>
+    <Td>**environment (secret)**</Td>
+    <Td>A label on a secret recording which environment — dev, staging, production — it belongs to — see [secrets](/secrets/secrets).</Td>
+  </Tr>
+  <Tr>
+    <Td>**Fernet**</Td>
+    <Td>The authenticated-encryption format used as the key material of local protection keys — see [protection keys and encryption](/secrets/protection-keys-encryption).</Td>
+  </Tr>
+  <Tr>
+    <Td>**gateway**</Td>
+    <Td>A registered proxy (SOCKS or HTTP) that routes instance traffic to infrastructure on networks it cannot reach directly — see [gateways](/system/gateways).</Td>
+  </Tr>
+  <Tr>
+    <Td>**hostname**</Td>
+    <Td>The DNS name a service is reached by; a certificate typically lists the hostnames it covers as SANs.</Td>
+  </Tr>
+  <Tr>
+    <Td>**issuer**</Td>
+    <Td>The CA that signed a certificate; in KryptoVault, a private Root or Intermediate CA registered directly in the instance — see [issuers](/certificates/issuers).</Td>
+  </Tr>
+  <Tr>
+    <Td>**key usage**</Td>
+    <Td>The X.509 extension limiting what a certificate's key may be used for — digital signature, key encipherment, and so on.</Td>
+  </Tr>
+  <Tr>
+    <Td>**lifecycle stage**</Td>
+    <Td>How a certificate entered the inventory and what has happened to it since — discovered, generated, enrolled, renewed, revoked, expired — see [overview](/certificates/overview).</Td>
+  </Tr>
+  <Tr>
+    <Td>**MFA / TOTP**</Td>
+    <Td>Multi-factor authentication using time-based one-time passwords from an authenticator app — see [MFA](/access/mfa).</Td>
+  </Tr>
+  <Tr>
+    <Td>**namespace**</Td>
+    <Td>A vault's immutable, instance-wide unique identifier used by automation — see [vaults](/secrets/vaults).</Td>
+  </Tr>
+  <Tr>
+    <Td>**OCSP**</Td>
+    <Td>Online Certificate Status Protocol — per-certificate revocation checking with a CA's responder.</Td>
+  </Tr>
+  <Tr>
+    <Td>**PEM**</Td>
+    <Td>The base64 text format for certificates, keys, and CSRs — the only import format KryptoVault accepts.</Td>
+  </Tr>
+  <Tr>
+    <Td>**PKCS#12 / PFX**</Td>
+    <Td>A password-protected archive bundling a certificate with its private key and chain — a KryptoVault download format (import is PEM only).</Td>
+  </Tr>
+  <Tr>
+    <Td>**private key**</Td>
+    <Td>The secret half of a key pair; whoever holds it can prove the certificate's identity — see [inventory and private keys](/certificates/inventory-private-keys).</Td>
+  </Tr>
+  <Tr>
+    <Td>**protection key**</Td>
+    <Td>The key that encrypts a vault's secrets. Available types: local Fernet, AWS KMS, and Azure Key Vault — HashiCorp is not available as a protection-key type. See [protection keys and encryption](/secrets/protection-keys-encryption).</Td>
+  </Tr>
+  <Tr>
+    <Td>**public key**</Td>
+    <Td>The open half of a key pair, published inside the certificate for others to verify and encrypt against.</Td>
+  </Tr>
+  <Tr>
+    <Td>**recovery code**</Td>
+    <Td>A single-use code that completes MFA verification when the authenticator is unavailable — see [MFA](/access/mfa).</Td>
+  </Tr>
+  <Tr>
+    <Td>**Remote CA**</Td>
+    <Td>A live connection to an external CA — ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI — see [Remote CA](/certificates/remote-ca).</Td>
+  </Tr>
+  <Tr>
+    <Td>**Remote DNS**</Td>
+    <Td>A connection to an external DNS provider used to push and validate ACME DNS-01 challenge records — see [Remote DNS](/certificates/remote-dns). Unrelated to the "Remote DNS" option on a [gateway](/system/gateways), which controls where proxy connections resolve DNS.</Td>
+  </Tr>
+  <Tr>
+    <Td>**response wrapping**</Td>
+    <Td>Returning a secret value as a short-lived, single-use token instead of the value itself — see [vault access control](/secrets/vault-access-control).</Td>
+  </Tr>
+  <Tr>
+    <Td>**role**</Td>
+    <Td>A named permission set assigned to users and service accounts — see [roles and permissions](/access/roles-permissions).</Td>
+  </Tr>
+  <Tr>
+    <Td>**root / intermediate / leaf**</Td>
+    <Td>The trust hierarchy: the self-signed root at the top, intermediates beneath it, and the leaf end-entity certificate issued for your service.</Td>
+  </Tr>
+  <Tr>
+    <Td>**SAN**</Td>
+    <Td>Subject Alternative Name — the certificate extension listing the DNS names and IP addresses the certificate is valid for.</Td>
+  </Tr>
+  <Tr>
+    <Td>**self-signed**</Td>
+    <Td>A certificate signed by its own key rather than a CA — useful internally, and flagged as a risk category in KryptoVault.</Td>
+  </Tr>
+  <Tr>
+    <Td>**service account**</Td>
+    <Td>A machine identity that authenticates to the Agent API with client credentials — see [service accounts](/access/service-accounts).</Td>
+  </Tr>
+  <Tr>
+    <Td>**SNI**</Td>
+    <Td>Server Name Indication — the TLS extension that lets one IP address serve different certificates depending on the requested hostname.</Td>
+  </Tr>
+  <Tr>
+    <Td>**soft delete**</Td>
+    <Td>Deletion that moves an item to the [recycle bin](/system/recycle-bin), where it can be restored instead of being destroyed.</Td>
+  </Tr>
+  <Tr>
+    <Td>**TLS**</Td>
+    <Td>Transport Layer Security — the protocol that encrypts connections; certificates authenticate the server side of it.</Td>
+  </Tr>
+  <Tr>
+    <Td>**vault**</Td>
+    <Td>The container for secrets, with its own protection key, namespace, and access rules — see [vaults](/secrets/vaults).</Td>
+  </Tr>
+  <Tr>
+    <Td>**wildcard certificate**</Td>
+    <Td>A certificate valid for one DNS label and everything beneath it, such as `*.example.com`.</Td>
+  </Tr>
+</Table>

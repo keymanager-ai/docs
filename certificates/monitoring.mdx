@@ -1,0 +1,56 @@
+---
+title: "Monitoring"
+description: "Track certificate expirations on a week, month, or year calendar and export operational certificate reports as CSV."
+---
+
+KryptoVault **Monitoring** gives you a time-oriented view of certificate expiry instead of inventory listings alone, plus a catalog of operational reports. In the UI, **Certificate Monitoring** holds the expiry calendar, and the **Reports** tab sits next to it.
+
+Every managed, non-deleted certificate appears on the date its validity ends, so expiry risk can be read off the calendar rather than assembled from the inventory.
+
+## Expiry calendar
+
+The calendar offers three views:
+
+<Tabs>
+  <Tab title="Week">
+    A flat, expiry-ordered list of the certificates expiring in the selected week (Monday through Sunday) — each with its certificate ID, common name, and expiry timestamp.
+  </Tab>
+  <Tab title="Month">
+    Per-day buckets across the selected month, each with a count of expiring certificates and the certificate IDs behind that count.
+  </Tab>
+  <Tab title="Year">
+    Per-day buckets across the selected year, in the same shape as the month view.
+  </Tab>
+</Tabs>
+
+Navigate to any week, month, or year by its reference date, and filter the calendar by [certificate stores](/certificates/certificate-stores) to scope it to the certificates you operate on.
+
+Clicking a day in the month or year views resolves that day's certificate IDs into summary cards — common name, issuer, tags, certificate stores, and owners — so you can see what is expiring without leaving the calendar. The full records stay in the [certificate inventory](/certificates/inventory-private-keys).
+
+## Reports
+
+The **Reports** tab lists a catalog of tabular reports. Each report renders as a table with its own filters, and every report exports to CSV:
+
+- Exports honor the report's active filters and search, so the file matches what the on-screen report shows.
+- Each export selects a subset of the report's columns when you don't need all of them.
+- An export carries up to 10,000 rows.
+
+### Certificate reports
+
+| Report | What it covers |
+|---|---|
+| Expiration tracking | Certificates by expiry status — active, expiring soon (expiry within the next 30 days), or expired. Filter by status, issuer, Remote CA, owner, and more. |
+| Cipher audit | Key type and size, signature algorithm, and a compliance verdict per certificate. Non-compliant certificates carry a violation reason: weak key size, insecure signature, or self-signed. |
+| Post-quantum coverage | Each certificate marked secure or vulnerable against quantum threats to classical cryptographic algorithms. |
+| Full certificate | Every tracked column for every managed certificate — subject, SANs, issuer, key algorithm, signature, chain validity, store, serial number, and more. |
+| Self-service requests | Self-service enrollment requests with requester, reviewer, and outcome. |
+| Renewal report | The renewal lifecycle — previous and new expiration dates, renewal type (auto or manual), renewed by — plus one row per failed auto-renewal attempt. |
+| Deployment report | [Remote deployment](/certificates/remote-deployment) runs with their status, target counts, and per-run messages. |
+
+### Key vault reports
+
+The same reports interface serves key vault data: vault inventory, secret inventory, protection-key utilization, and vault access and ACL review. See [Secrets overview](/secrets/overview) for those reports.
+
+## Notifications
+
+The calendar and the reports tell you what is expiring; [notifications](/system/notifications) deliver it. Email and webhook delivery for expiry digests is configured there, and each [certificate store](/certificates/certificate-stores) defines its own notification windows for the certificates it holds.

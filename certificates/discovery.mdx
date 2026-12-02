@@ -1,285 +1,111 @@
 ---
-title: "Discovery"
+title: "Certificate discovery"
+description: "Scan networks, domains, Cloudflare, Route 53, cloud connectors, and Certificate Transparency logs to find certificates deployed in your environment."
 ---
 
-KryptoVault Discovery identifies certificates deployed across network, domain, and supported cloud environments and brings them under centralized certificate management.
+Discovery finds certificates that already exist in your environment — deployed on servers, load balancers, and cloud services, or logged in Certificate Transparency — and brings them into the [inventory](/certificates/inventory-private-keys). It is the entry point for certificates that were not issued through KryptoVault and would otherwise be invisible until they expire.
 
-It helps organizations continuously detect certificates that may exist outside formal issuance workflows, reduce certificate blind spots, and keep the managed certificate inventory aligned with the actual infrastructure estate.
+Scanning is organized as **discovery jobs**: a reusable definition of what to scan and how, executed on a schedule or on demand. Each execution is recorded as a separate **run** with its own outcome, so a job accumulates history while its definition stays stable.
 
-<Info>
-  Discovery is designed as the entry point for certificates that already exist in the environment but were not necessarily issued through KryptoVault.
-</Info>
+## Job types
 
-## Discovery types
+| Job type | Scope | What the scan does |
+|---|---|---|
+| **Network** | Static IP list, a CIDR, or an IP range; ports as a static list or a range | TLS-scans each host:port and records one certificate per endpoint |
+| **Domain** | An explicit list of hostnames; ports as a static list or a range | TLS-scans each hostname:port |
+| **Cloudflare** | API token, optionally restricted to specific zone IDs | Enumerates CNAME, A, and AAAA records across the reachable zones, then TLS-scans the distinct hostnames |
+| **Route 53** | AWS access key ID, secret access key, and region | Enumerates record sets in **public hosted zones only** — private zones are skipped — then TLS-scans the domain names |
 
-<Tabs>
-  <Tab title="Network Discovery">
-    **Network Discovery** identifies certificates exposed across IP-based infrastructure.
+Each job has advanced settings: a per-attempt timeout (default 60 seconds), a retry count (at most 3), and flags to override the blacklist or the blackout window for that job's runs.
 
-    It supports discovery across individual IP addresses, CIDR-based networks, IP ranges, and selected service ports. This makes it suitable for internal infrastructure where certificates may be deployed across application servers, web servers, load balancers, gateways, network appliances, and other TLS-enabled endpoints.
+When a run finds a certificate, it is upserted into the inventory — an existing certificate is updated with a new location record, a new one is inserted — so repeat scans refresh rather than duplicate.
 
-    Network Discovery is intended for infrastructure-oriented certificate visibility where the location of the service is primarily known through its network address.
+## Cloud connectors
 
-    Certificates identified through the scan can subsequently be brought into the managed inventory and associated with a certificate store.
-  </Tab>
-  <Tab title="Domain Discovery">
-    **Domain Discovery** identifies certificates associated with configured domain names.
+Cloud connectors are the fifth source. Instead of TLS-scanning, a connector reads certificates directly from the cloud provider:
 
-    It is suitable for websites, APIs, application endpoints, public-facing services, internal domain-based services, and other environments where certificate visibility is organized around DNS names rather than network ranges.
+| Connector | Sources | Authentication |
+|---|---|---|
+| **Azure** | Azure Key Vault certificates | Service principal (tenant ID, client ID, client secret) or workload identity (client ID) |
+| **AWS** | ACM certificates and IAM server certificates — at least one must be enabled | Access key pair, or an IAM role to assume (role ARN) |
 
-    Multiple domains can be assessed as part of a discovery scope, allowing organizations to monitor certificate deployments across broader application and service estates.
-
-    The discovery process connects to the applicable services and retrieves the certificates presented by those endpoints.
-  </Tab>
-  <Tab title="Cloudflare Discovery">
-    **Cloudflare Discovery** extends certificate visibility into environments managed through Cloudflare.
-
-    KryptoVault connects to an authorized Cloudflare environment through API-based integration and retrieves certificate and related asset information available through that connection.
-
-    This model is useful for organizations that manage internet-facing applications, domains, edge services, or TLS termination through Cloudflare.
-
-    Certificates identified through Cloudflare Discovery can participate in the same centralized inventory and lifecycle model as certificates discovered through network or domain scanning.
-  </Tab>
-  <Tab title="AWS Route53">
-    AWS Route53 
-  </Tab>
-</Tabs>
-
-## Discovery jobs
-
-A **Discovery Job** represents a reusable definition of what KryptoVault should discover and how the discovery operation should be executed.
-
-Rather than treating each scan as an isolated activity, KryptoVault separates the persistent job configuration from individual executions of that job.
-
-This allows the same discovery definition to be used repeatedly for on-demand discovery, scheduled execution, certificate inventory refresh, infrastructure monitoring, and periodic compliance assessment.
-
-The job retains the discovery context while each execution is recorded separately through its run history.
-
-<Tip>
-  A well-defined discovery scope helps organizations progressively map their certificate estate instead of relying only on certificates known to PKI administrators.
-</Tip>
-
-## Discovery processing lifecycle
-
-A discovery operation moves through several logical stages before identified certificates become managed assets.
-
-<Steps>
-  <Step title="Define discovery scope">
-    KryptoVault receives the network, domain, or connected cloud environment that should be assessed.
-  </Step>
-  <Step title="Evaluate reachable services">
-    The platform connects to the applicable endpoints and services within the configured scope.
-  </Step>
-  <Step title="Identify certificates">
-    Certificates presented by reachable services are collected as discovery results.
-  </Step>
-  <Step title="Process execution results">
-    Successful and unsuccessful portions of the discovery scope are recorded for the individual run.
-  </Step>
-  <Step title="Onboard certificates">
-    Eligible discovered certificates can be imported into the managed certificate inventory.
-  </Step>
-  <Step title="Apply lifecycle management">
-    Once managed, the certificates become available for expiration monitoring, trust analysis, cryptographic assessment, lifecycle tracking, and store association.
-  </Step>
-</Steps>
-
-This creates a continuous flow from **infrastructure visibility** to **certificate management**.
-
-## Discovery Job Lifecycle
-
-The persistent Discovery Job has its own lifecycle.
-
-<Steps>
-  <Step title="Created">
-    A newly defined discovery job begins in the **Created** state. At this stage, the job exists as a reusable discovery definition and is available for execution.
-  </Step>
-  <Step title="Scheduled">
-    When an execution has been initiated or scheduled and is waiting to begin processing, the job moves to the **Scheduled** state.
-  </Step>
-  <Step title="In Progress">
-    When KryptoVault begins processing the discovery scope, the job enters the **In Progress** state.
-  </Step>
-  <Step title="Completed">
-    After successful execution, the job returns to the **Completed** state and remains available for future runs.
-  </Step>
-</Steps>
+Register the connector with its account details and a sync policy: auto-import tags and linked certificate stores. A nightly sync at 04:00 UTC verifies the credentials, imports certificates not yet tracked in the inventory, tags each import with `cloud_connector` (plus your configured tags), and auto-assigns the linked stores where the store's membership scope allows it.
 
 <Note>
-  The Discovery Job state represents the current operational condition of the reusable job. It is different from the outcome of an individual execution.
+Azure and AWS are the available cloud connectors. There is no GCP connector.
 </Note>
 
-## Discovery Run Lifecycle
+## Certificate Transparency logs
 
-Each time a Discovery Job executes, KryptoVault creates a separate **run**.
+For domains where you want everything ever issued — including certificates you do not know about — search the Certificate Transparency logs through the CertSpotter API (SSLMate). Enter a domain, review the certificates found in CT logs, and import the ones you want into the inventory with a `ct_logs` location. The CT Logs settings page holds the CertSpotter connection details.
 
-This allows one persistent Discovery Job to accumulate a complete execution history over time.
+## How scans work
 
-A run can originate from:
+Every scan — network, domain, Cloudflare, or Route 53 — performs a TLS handshake with SNI against each host:port, fetches the presented certificate chain, and parses it. If the scan target is reachable only through an on-prem network, assign a [gateway](/system/gateways) to the job: the scan then tunnels through the gateway's SOCKS or HTTP-CONNECT proxy.
 
-<CardGroup cols={2}>
-  <Card title="Manual Run" icon="play">
-    An execution started on demand for immediate discovery.
-  </Card>
+## Scheduling
 
-  <Card title="Scheduled Run" icon="calendar-clock">
-    An execution initiated automatically according to the job's configured schedule.
-  </Card>
-</CardGroup>
+A job runs on demand, on a schedule, or both.
 
-### Run states
+| Frequency | When it runs |
+|---|---|
+| Daily | Every day at 00:00 UTC |
+| Weekly | Every week at 00:00 UTC |
+| Fortnightly | Every two weeks at 00:00 UTC |
+| Monthly | Every month at 00:00 UTC |
 
-<Steps>
-  <Step title="In Progress">
-    The run is actively processing the configured discovery scope.
-  </Step>
-  <Step title="Success">
-    The execution completed successfully and its discovery results are available.
-  </Step>
-  <Step title="Fail">
-    The execution could not complete successfully. Failure information is retained as part of the run history.
-  </Step>
-</Steps>
+Only one run of a job executes at a time — a scheduled trigger while a run is still in progress is skipped. If a run never finishes (a crashed worker, a hung network), the system force-recovers the job after 12 hours and marks the run failed, so scheduling continues on the next occurrence.
 
-## Run intelligence
+## Run history
 
-Each discovery run provides execution-level intelligence about what occurred during that specific scan.
+Each job keeps its **last 10 runs**. For every run you see when it started and ended, how long it ran, whether it was manual or scheduled, any error messages, and how many certificates it discovered.
 
-<CardGroup cols={2}>
-  <Card title="Execution Context" icon="clock-rotate-left">
-    Provides historical visibility into when a run started, when it completed, how long it ran, and whether it was manual or scheduled.
-  </Card>
-
-  <Card title="Discovery Result" icon="chart-simple">
-    Provides a summarized view of the discovery scope processed and the successful or failed portions of the execution.
-  </Card>
-</CardGroup>
-
-State transition history is retained for a run, allowing teams to understand how the execution progressed over time.
-
-<Info>
-  **Discovery Job** = reusable discovery definition and its current operational state.
-
-  **Discovery Run** = one execution of that job and its individual result.
-</Info>
-
-## Certificate onboarding
-
-Discovery does not end when a certificate is found.
-
-KryptoVault can connect discovery directly with the managed certificate lifecycle by importing identified certificates into the centralized inventory.
-
-<Steps>
-  <Step title="Certificate discovered">
-    KryptoVault identifies a certificate within the configured discovery scope.
-  </Step>
-  <Step title="Import decision">
-    The discovery policy determines whether the certificate should be brought into managed inventory.
-  </Step>
-  <Step title="Store association">
-    When automatic import is enabled, the certificate is associated with an appropriate Certificate Store.
-  </Step>
-  <Step title="Managed certificate">
-    The certificate becomes available to the broader Certificate Management capabilities.
-  </Step>
-</Steps>
-
-Once onboarded, a discovered certificate can participate in certificate lifecycle monitoring, expiration management, trust and chain assessment, issuer association, cryptographic analysis, risk assessment, and Certificate Store organization.
-
-## Partial Result Handling
-
-Discovery operations may include a large number of endpoints, and some portions of the scope may occasionally be unreachable.
-
-<AccordionGroup>
-  <Accordion title="Allow partial results">
-    Successfully discovered certificates can be retained even if part of the configured discovery scope could not be completed.
-
-    This model prioritizes maximum certificate visibility and allows usable discovery results to enter inventory despite isolated failures.
-  </Accordion>
-
-  <Accordion title="Require complete results">
-    Discovery output can be withheld when part of the expected scope is missing.
-
-    This model prioritizes completeness and is useful where organizations require the entire discovery scope to be processed successfully before accepting the results.
-  </Accordion>
-</AccordionGroup>
-
-## Operational Controls
-
-Discovery can interact with production infrastructure, so KryptoVault provides controls around when and where scans can operate.
-
-### Blackout Windows
-
-Blackout windows prevent discovery jobs from running during restricted operational periods such as peak business hours, planned maintenance periods, sensitive infrastructure operations, or high-traffic processing windows.
-
-Authorized users can be permitted to override the restriction for specific discovery activity when organizational policy allows it.
-
-### Blacklist Controls
-
-KryptoVault supports centralized blacklist policies for excluding infrastructure or certificate sources from discovery.
-
-Blacklist policies can apply to areas such as domains, IP-based infrastructure, ports, and certificate issuers.
+A run is marked **successful** only when it discovered at least one certificate. A run that scanned its whole scope and found no certificates is recorded as failed — that is deliberate: on a schedule, "no certificates found" usually means the scan broke, not that the estate shrank.
 
 <Warning>
-  Blacklist controls define exclusions for discovery. Overrides should be restricted to trusted administrative roles.
+Deleting a discovery job is permanent — jobs and their run history are hard-deleted, with no recycle bin. A bulk delete with an empty job list deletes every job. Jobs must be in the created or completed state to be deleted individually.
 </Warning>
 
-### Timeout and Retry
+## Blacklist
 
-Discovery can encounter endpoints that are temporarily unavailable or slow to respond.
+The discovery settings hold a blacklist that applies to every job: domains, IPs, ports, and certificate issuers. Domain and issuer entries support wildcard matching, so `*.internal.example.com` blocks every subdomain. During a run, blacklisted targets are skipped and reported in the run's errors. A job can override the blacklist per run when your policy allows it — restrict that override to trusted roles.
 
-Timeout and retry controls help prevent a single endpoint from indefinitely blocking a discovery operation while still allowing temporary connectivity failures to be retried.
+## Blackout window
 
-This improves discovery resilience across distributed infrastructure.
+A blackout window stops scheduled scans during restricted periods — peak business hours, maintenance windows. Runs that start inside the window are skipped and recorded as failed. Jobs with the blackout override flag are exempt.
 
-## Discovery Modes
+<Warning>
+Blackout window times are interpreted in IST (Asia/Kolkata), not UTC or your local timezone. A window configured as 09:00–18:00 blocks scans between 09:00 and 18:00 IST.
+</Warning>
 
-Organizations can centrally control which discovery technologies are available.
+## Quick discovery
 
-<CardGroup cols={3}>
-  <Card title="Network" icon="network-wired">
-    Controls availability of network-based discovery.
-  </Card>
+Quick discovery is a one-off, synchronous scan of a single host — a domain or an IP — on the ports you choose. It honors the blacklist but ignores the blackout window, and it saves any certificate it finds directly into the inventory with a location record. Use it to answer "what is this server presenting right now?" without creating a job.
 
-  <Card title="Domain" icon="globe">
-    Controls availability of domain-based discovery.
-  </Card>
+## Automatic cleanup
 
-  <Card title="Cloudflare" icon="cloud">
-    Controls availability of Cloudflare-integrated discovery.
-  </Card>
-</CardGroup>
+Discovery can accumulate certificates nobody claims. Daily, certificates that are **discovered only** — no certificate store, no usable private key, never generated or enrolled — and older than 90 days are soft-deleted automatically. They move to the [recycle bin](/system/recycle-bin) like any other deleted certificate. The age threshold and the toggle live in the discovery settings.
 
-This allows organizations to align Discovery capabilities with their infrastructure, security model, and supported integrations.
+## Discovery settings
 
-## Discovery Intelligence
+The discovery settings page controls the module globally: which discovery modes are enabled (network, domain, Cloudflare, Route 53), the blackout window, the blacklist, default ports, whether partial results are accepted when part of a scan scope is unreachable, and the automatic cleanup policy.
 
-KryptoVault connects discovery operations with certificate intelligence.
+## Where discovered certificates go next
 
 <CardGroup cols={2}>
-  <Card title="Operational Intelligence" icon="album-collection-circle-user">
-    Helps teams understand how discovery jobs are running, whether executions are succeeding, and how discovery coverage changes over time.
+  <Card title="Inventory" icon="key" href="/certificates/inventory-private-keys">
+    Every discovered certificate lands here, with its locations, chain validation, and filters for the discovered-only view.
   </Card>
 
-  <Card title="Certificate Intelligence" icon="certificate">
-    Helps teams assess certificates identified through discovery, including their validity, trust, issuer relationships, expiration exposure, and cryptographic characteristics.
-  </Card>
-</CardGroup>
-
-This enables organizations to understand not only **whether certificates are being discovered**, but also **the condition of the certificate estate being discovered**.
-
-## How Discovery Fits into Certificate Management
-
-<CardGroup cols={3}>
-  <Card title="Inventory & Private Keys" icon="key">
-    Discovered certificates can become managed inventory assets and participate in cryptographic lifecycle management.
+  <Card title="Certificate stores" icon="folder-tree" href="/certificates/certificate-stores">
+    A job's auto-import can link discovered certificates to stores, which makes them managed and drives notifications and renewal.
   </Card>
 
-  <Card title="Certificate Stores" icon="folder-tree">
-    Automatic import associates discovered certificates with their managed store context.
+  <Card title="Monitoring" icon="calendar-clock" href="/certificates/monitoring">
+    Discovered certificates appear on the expiry calendar alongside issued ones.
   </Card>
 
-  <Card title="Issuers" icon="building-columns">
-    Discovered certificates retain issuer relationships for trust, lifecycle, and cryptographic assessment.
+  <Card title="Auto-renewal" icon="rotate" href="/certificates/auto-renewal">
+    Once a discovered certificate is in a store, an auto-renewal rule can keep it renewed.
   </Card>
 </CardGroup>

@@ -1,62 +1,69 @@
 ---
 title: "SSO"
+description: "Single sign-on with Google, Microsoft Entra, and LDAP — configuration, sign-in flow, enforcement, and troubleshooting."
 ---
 
-KryptoVault **Single Sign-On (SSO)** allows users to access the platform using their existing organizational identity instead of relying only on a locally stored password.
+KryptoVault **Single Sign-On (SSO)** allows users to access the instance using their existing organizational identity instead of relying only on a locally stored password.
 
-It connects KryptoVault with supported identity providers and brings external authentication, platform access, MFA, and session creation into a unified sign-in experience.
+It connects KryptoVault with supported identity providers and brings external authentication, instance access, [MFA](/access/mfa), and session creation into a unified sign-in experience.
 
 <Info>
-  Supported identity providers are **Google**, **Microsoft Entra**, and **LDAP**.
+  Supported identity providers are **Google** (OAuth2), **Microsoft Entra** (OAuth2), and **LDAP**. Only these three are supported — there is no SAML or generic OIDC integration.
 </Info>
 
 ## Supported identity providers
 
 <CardGroup cols={3}>
   <Card title="Google" icon="google">
-    Allows users to authenticate through a configured Google identity provider.
+    OAuth2 sign-in through a configured Google identity provider.
   </Card>
 
   <Card title="Microsoft Entra" icon="microsoft">
-    Allows users to authenticate through Microsoft Entra using the configured tenant and application connection.
+    OAuth2 sign-in through a configured Entra application and tenant.
   </Card>
 
   <Card title="LDAP" icon="address-book">
-    Allows users to authenticate against an organizational LDAP directory.
+    Authentication against an organizational LDAP directory.
   </Card>
 </CardGroup>
 
-Only one provider is selected as the active SSO provider for platform sign-in at a time.
+Only one provider is selected as the **active** SSO provider for sign-in at a time.
 
-## Platform-wide SSO
+## Instance-wide SSO
 
 SSO can be enabled or disabled centrally.
 
-When SSO is enabled, the active provider determines the external identity service used during authentication. Administrators can also control the login-button name and whether SSO is enforced across users.
+When SSO is enabled, the active provider determines the external identity service used during authentication. Administrators also control the login button's display name and whether SSO is **enforced** across users.
 
 When the active provider is cleared, SSO and SSO enforcement are disabled and users return to local authentication.
 
+<Warning>
+  **Users must be pre-provisioned.** SSO maps the identity returned by your provider to an existing KryptoVault account — it does not create accounts. There is no just-in-time provisioning: a user who exists in your IdP but not in KryptoVault cannot sign in until an administrator creates the account. See [Users](/access/users).
+</Warning>
+
 ## Provider configuration
 
-Each SSO provider maintains its own connection configuration.
+Each provider maintains its own connection configuration, edited under Settings → Access Management → Authentication.
 
 <Tabs>
   <Tab title="Google">
-    Google configuration includes the application client information, redirect address, sign-in and token endpoints, and optional allowed email domains.
+    Client ID and client secret, the authorization and token endpoints, the redirect (callback) URL that must be registered with Google, and optional allowed email domains.
   </Tab>
   <Tab title="Microsoft Entra">
-    Microsoft Entra uses application client information together with the tenant ID, redirect address, sign-in and token endpoints, and optional allowed email domains.
+    Client ID and client secret, tenant ID, the authorization and token endpoints, the redirect (callback) URL that must be registered in the Entra application, and optional allowed email domains.
   </Tab>
   <Tab title="LDAP">
-    LDAP configuration includes the directory server, port, secure-connection option, service account, search base, and user-search filter.
+    Directory server and port, secure-connection (TLS) option, an optional service-account bind DN and password, the search base, and the user-search filter.
   </Tab>
 </Tabs>
 
-Provider configuration is isolated so only settings applicable to the selected provider are used.
+The mapping between your IdP and KryptoVault accounts is configured as a pair of identifiers: the field KryptoVault reads from the provider's response (typically `email`) and the user field it matches against (typically `email` or `username`).
+
+Provider configuration is isolated so only settings applicable to the selected provider are used. A saved provider can be reset to clear its configuration — except the provider that is currently active.
 
 ## Sign-in experience
 
-KryptoVault determines which sign-in methods are available after the user enters their email address or username.
+KryptoVault determines which sign-in methods are available after the user enters their email address or username on the login screen.
 
 Depending on the account and authentication policy, the user can be offered:
 
@@ -66,17 +73,17 @@ Depending on the account and authentication policy, the user can be offered:
   </Card>
 
   <Card title="Local Sign-In" icon="key">
-    Authenticate using the local KryptoVault password when local access is available.
+    Authenticate using the local KryptoVault [password](/access/password-policy) when local access is available.
   </Card>
 </CardGroup>
 
-When SSO is enforced, only SSO is offered, except for designated **break-glass users**, who retain local sign-in access.
+When SSO is **enforced**, only SSO is offered, except for designated **break-glass users**, who retain local sign-in access so an outage in your identity provider can never lock you out of the instance.
 
 Inactive users are not offered a sign-in method.
 
 ## Google and Microsoft sign-in
 
-Google and Microsoft Entra use an external-provider authentication flow.
+Google and Microsoft Entra use an OAuth2 authorization-code flow.
 
 <Steps>
   <Step title="Start sign-in">
@@ -86,23 +93,23 @@ Google and Microsoft Entra use an external-provider authentication flow.
     The user completes authentication with Google or Microsoft Entra.
   </Step>
   <Step title="Return to KryptoVault">
-    The provider returns the user to KryptoVault after successful authentication.
+    The provider returns the user to KryptoVault with an authorization code and state after successful authentication.
   </Step>
   <Step title="Validate sign-in response">
-    KryptoVault verifies that the returned authentication response belongs to a sign-in initiated by the platform.
+    KryptoVault verifies that the returned state belongs to a sign-in this instance started, and that it has not been used before. With Google, the exchange is additionally protected with PKCE (a code verifier bound to the state).
   </Step>
   <Step title="Apply access checks">
-    Any configured email-domain restrictions and platform access controls are evaluated before access continues.
+    Any configured email-domain restrictions, the pre-provisioned account requirement, and [IP restrictions](/access/session-management) are evaluated before access continues.
   </Step>
 </Steps>
 
-The sign-in proof is single-use and expires after a limited period, with a default lifetime of ten minutes.
+The sign-in proof — the temporary authorization issued during the flow — is single-use and valid for **10 minutes** by default, after which the sign-in must be restarted.
 
 ## LDAP sign-in
 
 LDAP authentication follows a directory-based flow.
 
-The user enters their directory username and password directly in KryptoVault, and the credentials are validated against the configured organizational directory.
+The user enters their directory username and password directly in KryptoVault. KryptoVault binds to the directory and validates the credentials against the configured search base and user filter, then resolves the matching pre-provisioned account. Failed LDAP sign-ins count toward the same account lockout as local password failures.
 
 ## Email-domain restrictions
 
@@ -112,15 +119,15 @@ When domain restrictions are configured, the authenticated user's email domain m
 
 ## IP-based access restrictions
 
-SSO can also operate with platform IP restrictions.
+SSO operates together with the instance's [IP restrictions](/access/session-management).
 
-When IP restriction is enabled and applied to SSO users, authentication succeeds only from permitted IP addresses.
+When IP restriction is enabled and applied to the SSO scope, authentication succeeds only from permitted IP addresses.
 
 ## SSO and MFA
 
 SSO works together with KryptoVault Multi-Factor Authentication.
 
-After the external identity provider successfully verifies the user, KryptoVault applies the applicable MFA policy.
+After the external identity provider successfully verifies the user, KryptoVault applies the applicable [MFA](/access/mfa) policy.
 
 <CardGroup cols={2}>
   <Card title="Mandatory MFA" icon="shield-check">
@@ -138,16 +145,26 @@ This keeps external identity verification and KryptoVault MFA as separate layers
 
 After authentication, access checks, and MFA are successfully completed, KryptoVault creates the user session.
 
-The session carries the permissions provided by the user's assigned Role.
+The session carries the permissions provided by the user's assigned [roles](/access/roles-permissions).
 
 **Identity Provider → Access Checks → MFA → User Session → Role Permissions**
 
-Successful SSO login is recorded in the audit trail, and a successful-login email can be sent when that notification is enabled.
+Successful SSO login is recorded in the [audit trail](/system/events-audit), and a successful-login email can be sent when that notification is enabled.
 
 ## Provider administration
 
 Administrators can review whether each provider has been configured and manage saved provider settings.
 
+Each provider can be **connection-tested** before it is made active — the test validates the saved (or form-entered) configuration against the provider, including a directory search for LDAP, and reports the specific failure if the connection does not work.
+
 A configured provider can also be reset, except when that provider is the active SSO provider.
 
 Reset operations and changes to active-provider configuration are recorded in the audit trail.
+
+## Troubleshooting
+
+**"Redirect URI mismatch" from your identity provider.** This is the most common misconfiguration. The callback URL registered with Google or in the Entra application must match the redirect URL in KryptoVault exactly — scheme, host, port, and path. The exact value KryptoVault expects is shown in the provider's settings screen; copy it from there rather than typing it by hand.
+
+**"User not found" after successful IdP authentication.** SSO maps to pre-provisioned accounts only. Create the user in KryptoVault first (see [Users](/access/users)), make sure the identifier mapping is set to a field that matches — typically the user's email — and try again.
+
+**"Invalid or expired SSO state" immediately after authenticating.** The state value is single-use and expires quickly (10 minutes by default). Stale bookmarks, double-submitted callbacks, or significant clock skew between the browser and the instance can exhaust or expire it. Start the sign-in again from the login screen; if it recurs, check the instance server's clock.

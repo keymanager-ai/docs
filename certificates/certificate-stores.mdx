@@ -1,121 +1,123 @@
 ---
-title: "Certificate Stores"
+title: "Certificate stores"
+description: "Logical groupings that make certificates managed — store fields, membership scope, expiry notifications, and dynamic membership rules."
 ---
 
-KryptoVault Certificate Stores provide a structured way to organize and assign certificates according to application, environment, ownership, or operational context.
+A certificate store is a logical grouping of certificates — by application, environment, team, or criticality. Linking a certificate to a store is what makes it **managed**: store membership attaches owners, criticality, expiry notifications, and eligibility for [auto-renewal](/certificates/auto-renewal) and discovery auto-import. A certificate can belong to several stores at once; a certificate in none is unmanaged.
 
-They act as logical management containers within the certificate lifecycle, helping organizations keep certificate populations grouped in a way that reflects how infrastructure is actually managed.
+Stores never copy or move certificates. The inventory stays single (see [inventory & private keys](/certificates/inventory-private-keys)); a store is a link collection over it, like a label applied to many certificates at once.
 
-<Info>
-  A Certificate Store provides operational context for a certificate. It helps answer where the certificate belongs, who is responsible for it, and how it should be handled across lifecycle activities.
-</Info>
+## Store fields
 
-## Organizing certificates
+| Field | Description |
+|---|---|
+| Name | Required, unique among stores, up to 100 characters |
+| Description | Free text, up to 500 characters |
+| Tags | Free-form labels for filtering |
+| Criticality | Low, medium, or high — required |
+| Owners | Required — one or more users responsible for the store's certificates |
+| Delete lock | ON by default — blocks deletion of the store while enabled |
+| Membership scope | Client certificates ON by default, server certificates OFF by default, and an optional maximum certificate count |
+| Expiry notifications | Per-store policy — see below |
 
-Certificate Stores allow organizations to group certificates into meaningful operational boundaries.
+## Membership scope and EKU compatibility
 
-<CardGroup cols={2}>
-  <Card title="Application or Service" icon="apartment">
-    Group certificates that belong to a specific application, service, or platform.
-  </Card>
+The membership scope controls which certificates the store accepts, based on extended key usage:
 
-  <Card title="Environment" icon="layer-group">
-    Separate certificate populations across environments such as production, staging, or development.
-  </Card>
+- A certificate with the **clientAuth** EKU can only join a store with **client certificates** enabled.
+- A certificate with the **serverAuth** EKU can only join a store with **server certificates** enabled.
 
-  <Card title="Business or Team Ownership" icon="users">
-    Organize certificates according to the team, business unit, or operational owner responsible for them.
-  </Card>
+This rule is enforced everywhere a certificate can gain a store: manual linking, [CSR enrollment](/certificates/csr-issuance), discovery auto-import, dynamic membership rules, [Remote CA](/certificates/remote-ca) sync, [self-service](/certificates/self-service) fulfillment, and cloud connector imports. An incompatible assignment is rejected with the missing scope named, not silently skipped.
 
-  <Card title="Deployment Context" icon="server">
-    Associate certificates with the infrastructure or destination where they are managed or expected to be used.
-  </Card>
-</CardGroup>
-
-This model reduces fragmented certificate ownership and provides a consistent organizational structure across the certificate estate.
-
-## Assigning certificates to stores
-
-Certificates can be associated with a Certificate Store as they enter or move through the KryptoVault lifecycle.
-
-<Steps>
-  <Step title="Certificate enters KryptoVault">
-    A certificate may arrive through discovery, import, enrollment, issuance, or renewal.
-  </Step>
-  <Step title="Store context is applied">
-    The certificate is associated with the Certificate Store that represents its intended operational or ownership context.
-  </Step>
-  <Step title="Lifecycle continues within that context">
-    Renewal, reassignment, migration, and other lifecycle activities can retain the certificate's store relationship.
-  </Step>
-</Steps>
-
-This helps KryptoVault maintain continuity between the certificate asset and the environment where it belongs.
-
-## Store relationships
-
-A Certificate Store represents the operational side of the certificate relationship, while the issuer represents the certificate's source of trust and issuance.
-
-<CardGroup cols={2}>
-  <Card title="Issuer Relationship" icon="building-columns">
-    Identifies where the certificate was issued and which CA or issuer signed it.
-  </Card>
-
-  <Card title="Store Relationship" icon="folder-tree">
-    Identifies where the certificate is logically managed, grouped, or intended for use.
-  </Card>
-</CardGroup>
-
-Together, these relationships provide both **issuance context** and **operational context** for a managed certificate.
-
-## Multi-store certificate management
-
-A certificate can be associated with more than one Certificate Store where the same certificate is relevant across multiple operational locations.
-
-This is useful in environments such as high-availability services, clustered applications, redundant infrastructure, or multi-region deployments.
+A certificate with both EKUs needs both scope flags on. The maximum certificate count, when set, caps how many certificates the store will hold.
 
 <Note>
-  Multi-store relationships help teams understand the broader operational impact of a certificate change, renewal, or replacement.
+Default scope is client-certificates ON, server-certificates OFF. If you create stores for TLS server certificates — the common case — enable server certificates, or issuance and discovery auto-import will reject them.
 </Note>
 
-## Discovery integration
+## Expiry notifications
 
-Certificate Stores are directly integrated with KryptoVault Discovery.
+Each store carries its own expiry notification policy, enabled by default:
 
-When automatic import is enabled, certificates identified through discovery can be associated with a selected Certificate Store as they enter the managed inventory.
+| Setting | Default | Meaning |
+|---|---|---|
+| Lead window | 7 days | Notify on certificates expiring exactly this many days ahead |
+| Post-expiry | 30 days | Notify on certificates expired exactly this many days ago |
+| Renewed | Excluded | Whether renewed certificates are included in the digest |
+| Revoked | Excluded | Whether revoked certificates are included in the digest |
+| Email recipients | Store owners | Store owners, plus any additional addresses |
+| Webhook | Off | One URL, with optional custom headers |
 
-This gives newly discovered certificates an immediate organizational context rather than leaving them as isolated inventory records.
+Notifications are consolidated: one digest email and/or webhook per store per day, sent at 02:00 UTC, listing every matching certificate. Store owners receive it by default; add extra addresses or a webhook (with custom headers) as needed. Renewed and revoked certificates are excluded by default — enable the flags to include them, and a digest shows only live risk.
 
-<Card title="Discovery to Store" icon="radar">
-  Discovery identifies the certificate, onboarding brings it into inventory, and the Certificate Store associates it with the correct operational context.
-</Card>
+<Info>
+Expiry notifications are per store, so a certificate in two stores is watched under both policies. Owners on the certificate itself get a separate daily expiry summary — see [inventory & private keys](/certificates/inventory-private-keys).
+</Info>
 
-## CSR and issuance integration
+## Linking and unlinking
 
-Certificates generated through CSR and issuance workflows can also be associated with the appropriate Certificate Store.
+Link a certificate to a store from its detail page, in bulk from the inventory, or automatically through any of the paths above. Unlinking removes the reference only — the certificate stays in the inventory, its private key, tags, and locations untouched.
 
-This ensures that newly issued certificates enter the managed lifecycle with a clear destination or ownership context from the beginning.
+What a link affects:
 
-Certificate Stores therefore provide a common organizational model across certificates originating from discovery, import, enrollment, issuance, and renewal.
+- **Expiry notifications** — the store's policy now covers the certificate
+- **Dashboard filters** — analytics can be scoped to one store
+- **Auto-renewal targeting** — renewal rules select certificates through their stores
+- **Discovery auto-import** — jobs with auto-import place discovered certificates into their linked stores
 
-## Traceability
+What it never affects: the certificate itself, which exists once in the inventory regardless of how many stores reference it.
 
-KryptoVault can maintain the relationship between certificates and their stores as certificate ownership or operational placement changes over time.
+## Dynamic membership rules
 
-This traceability is useful during certificate renewal, infrastructure migration, ownership changes, compliance review, incident investigation, and environment decommissioning.
+Dynamic rules assign stores automatically. Instead of linking certificates one at a time, define criteria and let a daily evaluation (03:00 UTC) add matching certificates to the rule's stores.
 
-## How Certificate Stores fit into Certificate Management
+| Criterion | Matches |
+|---|---|
+| Subject CN / SAN regex | Common name or any subject alternative name (DNS, IP, email, URI) |
+| Location regex | Certificate locations (for example, every certificate found on `10.0.4.*`) |
+| Key usage flags | Certificates with specific key usage bits set |
+| Remote CA | Certificates issued through a specific Remote CA connection |
+| Lifecycle stage | Certificates at a given stage (discovered, enrolled, renewed, …) |
 
-<CardGroup cols={3}>
-  <Card title="Discovery" icon="radar">
-    Discovered certificates can be assigned to a store during onboarding.
+Criteria combine with **OR** semantics: a certificate matches when *any* criterion matches. An empty rule matches nothing.
+
+Three rules govern evaluation:
+
+- Rules only **add** certificates — a certificate that stops matching is never removed from a store.
+- Scope compatibility still applies — a rule whose key usage requires serverAuth cannot add to a store with server certificates off.
+- The store's maximum certificate count is respected — once a store is full, the rule skips it.
+
+<Warning>
+Rules add silently, every day. If a regex matches too broadly, a store's population grows without anyone noticing — check a rule's matched-certificate count after you widen its criteria.
+</Warning>
+
+## Deleting stores and rules
+
+Stores and dynamic rules are **hard-deleted** — there is no recycle bin for either. Deleting a store:
+
+1. Requires delete lock to be turned off first.
+2. Unlinks every certificate from the store.
+3. Removes the store from dynamic rules and from discovery jobs' auto-import configuration.
+4. Deletes the store document and its notification policy permanently.
+
+Certificates themselves are untouched: unlinking never deletes a certificate, and a certificate's own deletion is governed by the [inventory](/certificates/inventory-private-keys), not by its stores.
+
+## Where stores are used
+
+<CardGroup cols={2}>
+  <Card title="Discovery" icon="radar" href="/certificates/discovery">
+    Jobs with auto-import link discovered certificates to their stores, subject to scope compatibility.
   </Card>
 
-  <Card title="Certificate Inventory" icon="certificate">
-    Store relationships provide organizational and operational context for managed certificates.
+  <Card title="Auto-renewal" icon="rotate" href="/certificates/auto-renewal">
+    Renewal rules target certificates through store membership.
   </Card>
 
-  <Card title="CSR & Issuance" icon="file-signature">
-    Newly issued certificates can be associated with the appropriate store as part of the managed lifecycle.
+  <Card title="Inventory" icon="key" href="/certificates/inventory-private-keys">
+    Store membership is the inventory's "managed" filter and a first-class filter in lists.
+  </Card>
+
+  <Card title="Monitoring" icon="calendar-clock" href="/certificates/monitoring">
+    Expiry notifications fire per store; the calendar shows every certificate regardless.
   </Card>
 </CardGroup>

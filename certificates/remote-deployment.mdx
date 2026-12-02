@@ -1,0 +1,72 @@
+---
+title: "Remote Deployment"
+description: "Push certificates and private keys to SSH/SFTP targets with pre- and post-command control, timestamped backups, and per-target run logs."
+---
+
+KryptoVault **Remote Deployment** pushes a certificate — and its private key, when KryptoVault holds it — from the inventory to your servers over SSH/SFTP. A deployment is a named set of targets; a run deploys the certificate to every target in that set and records the outcome for each one.
+
+<Info>
+Remote Deployment uses SSH/SFTP connections. Targets can sit anywhere your instance can reach them — directly, or through an assigned [gateway](/system/gateways) when they live on an isolated network.
+</Info>
+
+## Deployment targets
+
+Each target describes one server:
+
+| Field | Description |
+|---|---|
+| Host and port | SSH endpoint of the target; the port defaults to 22. |
+| Authentication | Username with a password, or an SSH private key (optionally protected with a passphrase). |
+| Assigned gateway | Optional [gateway](/system/gateways) — a SOCKS or HTTP proxy the connection is routed through. |
+| Operating system | Linux or Windows. Controls file-path validation and how permissions are applied. |
+| Server type | A label — Apache, NGINX, Caddy, or HAProxy. It records what runs on the host; your pre- and post-commands do the actual service control. |
+| Certificate path | Full file path where the certificate (leaf PEM) is written. Required. |
+| Private key path | Full file path where the private key is written. Required to deploy a key. |
+| Pre-commands | Up to 3 commands, run before any file is touched. Each command is a single line of up to 500 characters. |
+| Post-commands | Up to 3 commands, run after the files are written. Same limits. |
+
+Both file paths must be full, valid file paths for the target's operating system — a bare directory or trailing slash is rejected.
+
+## Deployment flow
+
+A run is triggered for one certificate against one deployment, and the certificate is pushed to every target of that deployment.
+
+<Steps>
+  <Step title="Run is queued">
+    A PENDING entry appears immediately on the certificate's deployment history, and the run executes as a background task. A new run for the same certificate is rejected (409) while another is still pending.
+  </Step>
+  <Step title="Pre-commands run first">
+    Commands run in their stored order, one per SSH channel, and stop at the first failure. A pre-command failure aborts the target before any file is touched — nothing is changed on the host.
+  </Step>
+  <Step title="Existing files are backed up">
+    Any existing file at the certificate or key path is renamed to `<path>.bak-<timestamp>` before the new file is written.
+  </Step>
+  <Step title="New files are written">
+    The certificate is written to its path, and the private key is written when KryptoVault holds one and the target has a key path. Key files are written with 0600 permissions on Linux targets.
+  </Step>
+  <Step title="Post-commands run">
+    Post-commands run with the new files already in place. A post-command failure is downgraded to a warning — the certificate did land on the target, and rerunning the deployment would not fix a broken restart command.
+  </Step>
+</Steps>
+
+The run is marked `success` only if every target succeeded. Each target contributes its own log entries — SUCCESS, WARNING (one per failed post-command or key-path gap), or FAILED — so a run against several targets stays attributable per target.
+
+A certificate KryptoVault holds no private key for still deploys: the certificate file is pushed alone, the target's existing key file is left untouched, and the run's logs explain what was written and why.
+
+## Connection test
+
+The connection test validates a target end to end. It connects — through the assigned gateway when one is set — runs the pre-commands, then the post-commands, and reports each command's outcome: success, failure with its exit code, or skipped. It can be run against a saved target or as a dry run before saving.
+
+## Status, deactivation, and deletion
+
+A status endpoint returns a certificate's latest deployment run — status, deployment, timestamps, and logs — optionally scoped to one deployment, so a run can be polled to completion.
+
+<Warning>
+A deployment cannot be deactivated while a certificate still depends on it — that is, while any certificate has a pending or successful run against it.
+</Warning>
+
+Deleting a deployment is a soft delete. It also strips that deployment's entries from every certificate's deployment history.
+
+## Renewal and deployment
+
+Renewal and deployment are separate steps: renewals never deploy automatically, and deployment runs are always triggered per certificate. When a certificate is renewed, start a deployment run to push the replacement to its targets — [auto-renewal](/certificates/auto-renewal) issues the certificate, and Remote Deployment delivers it.

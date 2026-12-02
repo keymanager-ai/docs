@@ -1,93 +1,101 @@
 ---
 title: "Users"
-description: "Creating and managing user accounts."
+description: "The interactive user model, and how administrators create, edit, deactivate, and delete user accounts."
 ---
 
-KryptoVault **Users** provides centralized management of user accounts that can access the KeyManager platform.
+Every person who signs in to your KryptoVault instance does so with a **user account**. Administrators create and manage these accounts under Settings → Access Management → Users: they set the username, email, roles, and initial password, and they control the account's status for its whole lifecycle.
 
-KryptoVault supports two user types: **Interactive** and **Service**. Both are created and managed by administrators, with role assignment, account status, authentication behavior, and profile information maintained as part of the user record.
-
-<Info>
-  User access is controlled through assigned Roles and the account's Active or Blocked status.
-</Info>
-
-## User types
+KryptoVault distinguishes two account types. This page covers **interactive users** — humans who sign in with local credentials or [SSO](/access/sso). Non-human identities that authenticate to the [Agent API](/api-reference/introduction) are [service accounts](/access/service-accounts), managed separately.
 
 <CardGroup cols={2}>
-  <Card title="Interactive Users" icon="user">
-    Interactive users can access KeyManager through local authentication and can also be enabled for Single Sign-On.
+  <Card title="Interactive users" icon="user">
+    People. They sign in with a username and password, with [SSO](/access/sso), and complete [MFA](/access/mfa) when required.
   </Card>
 
-  <Card title="Service Users" icon="robot">
-    Service users are created as non-interactive operational accounts and use local authentication.
+  <Card title="Service accounts" icon="robot">
+    Machine identities for the Agent API. They hold client credentials, not passwords, and never sign in to the UI. See [Service accounts](/access/service-accounts).
   </Card>
 </CardGroup>
 
-## User creation
+## The user record
 
-User creation connects identity, authentication, and authorization in one flow.
+A user record carries identity, authorization, and authentication state in one place:
+
+| Field | Purpose |
+|---|---|
+| Username | Unique sign-in name. Letters, numbers, underscores, hyphens, and periods; unique across the instance |
+| Email | Contact address, used for notifications and commonly as the SSO matching identifier |
+| Name | Display name shown on records and in the audit trail |
+| Roles | One or more [roles](/access/roles-permissions) whose combined permissions define what the user can do |
+| Status | `Active` or `Blocked`. Blocked users cannot authenticate |
+| MFA state | Enrollment status, visible to admins in the user list (see [MFA](/access/mfa)) |
+| SSO identity | Resolved at sign-in by matching the identifier returned by your identity provider (typically email or username) |
+| Reset-on-next-login | Forces the user to set a new password at the next successful login |
+| Tags, description | Free-form labels and notes for organizing accounts |
+
+## Creating a user
 
 <Steps>
-  <Step title="Select user type">
-    The administrator creates either an Interactive or Service user.
+  <Step title="Define the account">
+    Provide a unique username, a valid email, a display name, and any tags or description.
   </Step>
-  <Step title="Create account identity">
-    The user is created with profile information and a unique username.
+  <Step title="Assign roles">
+    Select one or more roles. Roles are optional at creation — a user with no roles can sign in but sees nothing until a role is granted.
   </Step>
-  <Step title="Assign role access">
-    One or more applicable Roles are assigned according to the user's access requirements.
+  <Step title="Set the initial password">
+    Provide a password that satisfies the [password policy](/access/password-policy), or use a generated temporary password. `require_reset_on_next_login` defaults to **on**, so the user must set their own password after first login.
   </Step>
-  <Step title="Configure authentication">
-    The account is configured with local password behavior and, for Interactive users, optional SSO access.
-  </Step>
-  <Step title="Activate account">
-    New users are created as Active by default and can later be changed to Blocked.
+  <Step title="Optionally send a welcome email">
+    The welcome email contains the username, a sign-in link, and the temporary password. It requires a configured [email provider](/system/notifications).
   </Step>
 </Steps>
 
-## Interactive user access
+<Note>
+  MFA can be pre-provisioned at creation: an administrator can set the enrollment status, supply a TOTP secret, and provide recovery codes, which are hashed before storage. This is typically done only when migrating accounts.
+</Note>
 
-Interactive users are intended for people who sign in to the KeyManager portal.
+## Editing users
 
-An Interactive user can be associated with multiple Roles. Role selection is based on the Roles configured in the platform, allowing one user to receive access across the applicable Role Targets.
+Administrators can update a user's profile fields, role assignments, password, and account status. Two guards apply:
 
-When **Allow SSO** is enabled, the user can authenticate using SSO in addition to local login.
+- You cannot deactivate your own account.
+- You cannot deactivate a **protected user** — accounts flagged as non-deletable, such as the `root` account created at install.
 
-## Service user access
+<Warning>
+  Deactivating a user takes effect immediately: every live [session](/access/session-management) the user holds is revoked at the moment of deactivation. The user does not get to finish a session already in progress.
+</Warning>
 
-Service users are managed separately from Interactive users.
+## Bulk status operations
 
-They use local authentication and maintain their own Role Target, Role Name, password, tags, status, and descriptive information.
+Multiple users can be activated or blocked in a single operation. The same guards apply: a bulk deactivation that includes your own account or any protected user is rejected, and every deactivated user's sessions are revoked immediately.
 
-## Account status
+## Deleting users
 
-<Tabs>
-  <Tab title="Active">
-    The account is enabled. New users are created as Active by default.
-  </Tab>
-  <Tab title="Blocked">
-    The account is inactive and cannot successfully authenticate.
-  </Tab>
-</Tabs>
+Deletion is soft: the account moves to the [recycle bin](/system/recycle-bin) with its deletion time and actor recorded, and its live sessions are revoked. The same guards apply — you cannot delete your own account or a protected user.
 
-## First-login password setup
+A soft-deleted user can be restored from the recycle bin. When it is **permanently purged**, KryptoVault first strips every dangling reference to it:
 
-Administrators can require a user to set a new password after the first successful login.
+- Membership in the [breakglass](/access/sso) user list
+- [MFA enforcement exclusions](/access/mfa)
+- [Vault user ACLs](/secrets/vault-access-control) that name the user
+- Ownership of [certificate stores](/certificates/certificate-stores), certificates, and CSRs
 
-When this option is enabled, the user is taken through the Set Password flow before continuing into the application.
+Purged accounts cannot be recovered.
 
-<Card title="Password Reset on First Login" icon="key">
-  A newly created account can be required to establish its own password after first login.
-</Card>
+## Listing and filters
 
-## User profile and access visibility
+The Users screen lists every non-deleted account and provides summary counters covering total, active, deactivated, unused (never signed in), breakglass, and MFA-enrolled users, alongside authentication-method counts for local, SSO, and MFA.
 
-User records provide visibility into account identity and access context, including assigned Roles, authentication mode, recent activity, status, tags, and record metadata.
+The list itself can be narrowed by:
 
-The user profile also exposes the assigned Role Target, Role Name, and Permissions as read-only access context for the logged-in user.
+- Free-text search across name, username, email, and tags
+- Role name, role type, or [role target](/access/roles-permissions)
+- Last-active date
+- Status (active/inactive)
+- Drill-downs for unused, breakglass, and MFA-enrolled users
 
-## User lifecycle
+Each row shows the user's roles, status, active session count, last active time, and who created and last modified the record. User creation, updates, and deletions are recorded in the [audit trail](/system/events-audit).
 
-Administrators can create, view, update, and manage user status through the Users capability.
+## Users and SSO
 
-User updates can include profile information, Role assignment, password-related settings, tags, and account status.
+KryptoVault does not provision users from an identity provider. Accounts must exist locally **before** they can sign in with SSO — SSO maps the identifier returned by your IdP to an existing account, typically by email or username. There is no just-in-time provisioning. See [SSO](/access/sso) for provider setup and the sign-in flow.

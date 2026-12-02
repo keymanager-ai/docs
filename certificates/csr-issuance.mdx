@@ -1,95 +1,130 @@
 ---
-title: "Certificate Signing Request (CSR)"
+title: "CSR issuance"
+description: "Generate, upload, sign, and import certificate signing requests, and track each CSR through its state machine from created to imported."
 ---
 
-KryptoVault Certificate Signing Request (CSR) provides a centralized capability for creating certificate requests, tracking their processing state, and maintaining continuity into the managed certificate lifecycle.
+A certificate signing request (CSR) is the path by which a certificate is **issued from KryptoVault**: you create or upload a CSR, sign it — self-signed or through a [Remote CA](/certificates/remote-ca) — and import the resulting certificate into the [certificate inventory](/certificates/overview).
 
-CSR activity can originate directly within Certificate Management or through **Self Service**, allowing certificate requests from different entry points to be tracked within the same CSR capability.
+Every CSR carries a status log: each state transition is recorded with the actor, timestamp, and remarks, so the full processing history of a request stays visible on the CSR detail view. CSRs created through the [self-service portal](/certificates/self-service) enter this same workflow after an administrator approves the request.
 
-## CSR entry points
+## The CSR state machine
 
-<CardGroup cols={2}>
-  <Card title="Direct CSR" icon="file-circle-plus">
-    Certificate requests can be created directly within the CSR capability and tracked through their processing lifecycle.
-  </Card>
+The CSR status is the single source of truth for where a request stands. Transitions run left to right through the issuing path; `rejected` and `cancelled` are terminal alternatives.
 
-  <Card title="Self-Service CSR" icon="user-check">
-    Certificate requests initiated through Self Service are also connected with CSR management, providing a common request lifecycle.
-  </Card>
-</CardGroup>
+```text
+created → submitted → validating → signed → imported
+             ↘            ↘
+         cancelled     rejected
+```
 
-<Info>
-  Direct and self-service certificate requests are brought into the same CSR management model rather than being maintained as separate request inventories.
-</Info>
+`cancelled` is reachable while the CSR is unsigned (created or submitted); `rejected` is reachable once the order is being driven (validating).
 
-## CSR lifecycle
-
-KryptoVault represents certificate requests through a defined lifecycle.
-
-<Steps>
-  <Step title="Created">
-    The CSR has been created and is available within the request lifecycle.
-  </Step>
-  <Step title="Validating">
-    The CSR is currently in the validation stage.
-  </Step>
-  <Step title="Submitted">
-    The CSR has moved into the submitted stage of processing.
-  </Step>
-  <Step title="Signed">
-    The CSR has reached the signed stage.
-  </Step>
-  <Step title="Imported">
-    The CSR has reached the imported stage and the resulting certificate can become part of Certificate Management.
-  </Step>
-</Steps>
-
-A CSR can also reach **Rejected** or **Cancelled** depending on its processing outcome.
+| Status | Meaning |
+|---|---|
+| `created` | The CSR exists in KryptoVault (generated and saved, or uploaded). No order has been placed. |
+| `submitted` | An order was placed with a Remote CA. The CA returned the challenges that must be answered. |
+| `validating` | The challenge has been answered and finalize was requested. A background worker drives the order to completion with up to 3 retries. |
+| `signed` | The CA issued the certificate. The certificate PEM is stored on the CSR, ready to import. |
+| `imported` | The certificate was upserted into the inventory and linked to the CSR. |
+| `rejected` | Terminal. The CA rejected the order, the order reached an invalid state, or the 3 retries were exhausted. |
+| `cancelled` | Terminal. A user cancelled the CSR; any active order moves to the CSR's past orders. |
 
 <Note>
-  The CSR lifecycle represents the state of the certificate request. Once the resulting certificate is available, the certificate itself is managed through Certificate Inventory and its own lifecycle.
+A CSR can only be signed once. A signed CSR cannot be cancelled, and a CSR in `validating` cannot be deleted while the worker is driving its order.
 </Note>
 
-## Self Service and CSR
+## Generate a CSR
 
-Self Service provides an additional entry point for certificate requests.
+KryptoVault generates a fresh key pair and CSR from the values you supply, and returns the CSR PEM together with the matching **unencrypted PKCS#8 private key**. When the certificate settings' `csr_auto_save` option is enabled, the generated CSR and key are also saved as a CSR record owned by the requesting user.
 
-A request initiated through Self Service becomes part of the CSR management process so that certificate-request activity remains centralized within KryptoVault.
+**Subject DN** — a common name (CN) is required; country, state, locality, organization, organization unit, and email are optional. Country must be a two-letter code.
+
+**Subject alternative names** — DNS names or IP addresses. DNS entries are IDNA-normalized, and a common name that is itself a valid DNS name is merged into the DNS SAN list.
+
+**Key and signature** — choose the key type and parameters:
+
+| Option | Values |
+|---|---|
+| RSA key size | 2048, 3072, or 4096 bits |
+| EC curve | P-256 (`secp256r1`), P-384 (`secp384r1`), P-521 (`secp521r1`), or `secp256k1` |
+| Hash algorithm | SHA-256, SHA-384, or SHA-512 |
+
+**Extensions** — key usage (with a critical flag, on by default), extended key usage (with a critical flag, off by default), and basic constraints (CA flag plus optional path length). Key usages cover digital signature, content commitment, key encipherment, data encipherment, key agreement, certificate signing, CRL signing, and encipher/decipher only; encipher-only and decipher-only require key agreement.
+
+## Upload an external CSR
+
+A CSR generated outside KryptoVault — by OpenSSL, a load balancer, or another tool — can be imported directly. The PEM is parsed and its self-signature is verified, and the subject, SANs, and extensions are extracted into the CSR record. A common name is required.
+
+An optional private key can be attached at upload, with password support. The key is accepted only if its public key matches the CSR's — for both RSA and EC keys.
+
+<Warning>
+Only **RSA and EC** keys are accepted. CSRs carrying Ed25519, Ed448, or DSA keys are rejected at upload.
+</Warning>
+
+## Sign the CSR
+
+Signing offers two paths, selected when the order is created:
+
+| Path | Behavior |
+|---|---|
+| **Self-signed** | KryptoVault issues the certificate immediately using the CSR's stored private key, which must be present. You choose the validity in days. The resulting certificate copies the CSR's subject, SANs, and extensions (adding defaults for basic constraints, key usage, and subject key identifier when absent). The CSR moves straight to `signed`. |
+| **Remote CA order** | An order is placed with a [Remote CA](/certificates/remote-ca): ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI. ACME providers return challenges and the CSR moves to `submitted`; HashiCorp Vault PKI signs synchronously and the CSR moves directly to `signed`. |
+
+Only one active order can exist per CSR at a time. Attempting to place a new order while one is active — or to sign an already-signed CSR — is rejected.
+
+## Complete the ACME challenge
+
+For ACME orders, the returned challenges must be answered before the order is finalized:
+
+<Tabs>
+  <Tab title="DNS-01">
+    KryptoVault gives you the `_acme-challenge` TXT record name and value to create in your DNS. Two ways to satisfy it:
+
+    - **Manual** — create the TXT record yourself in your DNS provider, then validate from KryptoVault. Validation looks up the TXT record through the instance's configured DNS resolver and compares it with the expected value.
+    - **DNS push** — pick a [Remote DNS](/certificates/remote-dns) connection whose selected domains cover the challenge domain (KryptoVault recommends the matching connections). KryptoVault upserts the `_acme-challenge` TXT record with a 300-second TTL, then validates it via the configured DNS resolver.
+  </Tab>
+  <Tab title="HTTP-01">
+    Serve the key authorization at `http://<domain>/.well-known/acme-challenge/<token>`. KryptoVault validates by fetching that URL and comparing the response body.
+  </Tab>
+</Tabs>
+
+**Finalize** moves the CSR to `validating` and queues the validation worker. The worker also runs on a schedule every 45 minutes, so a pending order keeps making progress even if the finalize request is interrupted. On each pass the worker triggers the challenge at the CA, polls the authorizations until they are valid, finalizes the order with the CSR, and downloads the issued certificate:
+
+- Order still pending → the attempt is logged and the CSR stays `validating` (up to 3 attempts).
+- Order finalized → the certificate is stored on the CSR and the status becomes `signed`.
+- Order invalid, CA rejection, or retries exhausted → the status becomes `rejected`, and the order moves to past orders.
+
+## Import the signed certificate
+
+Importing turns the signed CSR into a managed certificate:
 
 <Steps>
-  <Step title="Request initiated">
-    An authorized user initiates a certificate request through Self Service.
+  <Step title="Parse and verify">
+    The certificate chain is parsed, and when the CSR carries a private key, the key pair is checked against the certificate before anything is written.
   </Step>
-  <Step title="CSR created">
-    The request becomes part of CSR management.
+  <Step title="Upsert into inventory">
+    The certificate is created or updated in the inventory with the `generate` lifecycle entry, recording the signing source.
   </Step>
-  <Step title="CSR state tracked">
-    The request is tracked through the same CSR states represented within Certificate Management.
+  <Step title="Apply management context">
+    Certificate stores, tags, owners, and (when present) the private key are attached, and the signing Remote CA is linked to the certificate.
+  </Step>
+  <Step title="Link and close">
+    The certificate is linked back to the CSR, its ID is stored on the CSR, and the CSR moves to `imported`. If the CSR was a renewal, the replaced certificate is marked renewed.
   </Step>
 </Steps>
 
-This approach provides a common request lifecycle regardless of whether the CSR originates directly from Certificate Management or through Self Service.
+## Housekeeping
 
-## CSR visibility
+**Templates** — reusable default values for subject, SANs, key, hash, and extensions, configured under certificate settings. A new template can be prefilled from an existing certificate's values. Templates are immutable: delete and recreate a template to change it (deleting unlinks it from any CSR that references it).
 
-KryptoVault provides centralized visibility into certificate-request activity.
+**Tags and owner** — a CSR supports tags and at most one owner, recorded on the CSR and carried into inventory defaults at import.
 
-<CardGroup cols={2}>
-  <Card title="Processing Visibility" icon="diagram-project">
-    Provides visibility into requests currently moving through the CSR lifecycle.
-  </Card>
+**Soft delete and restore** — deleting a CSR moves it to the [recycle bin](/system/recycle-bin), where it can be restored. Deletion is refused while the status is `validating`.
 
-  <Card title="Outcome Visibility" icon="chart-pie">
-    Provides visibility into CSR outcomes such as Signed, Imported, Rejected, and Cancelled.
-  </Card>
-</CardGroup>
+**Daily reconciliation** — at 03:45 UTC each day, a reconciliation resets CSRs stuck in `imported` back to `signed` when their linked certificate no longer exists, so a CSR never reports a certificate that is gone.
 
-This gives certificate-management teams a consolidated view of direct and self-service certificate requests.
+**CSR validation settings** — an administrator can restrict which RSA key sizes, EC curves, and signature algorithms are accepted, for both generated and uploaded CSRs. The rules are off by default; when enabled, a CSR that falls outside the allowed lists is rejected with the valid options listed.
 
-## Certificate lifecycle continuity
-
-CSR activity connects certificate request processing with Certificate Inventory.
-
-When a CSR results in a certificate, the resulting certificate can become part of the centralized certificate inventory and continue through the certificate lifecycle managed by KryptoVault.
-
-The CSR record therefore represents the **request lifecycle**, while Certificate Inventory represents the **resulting certificate lifecycle**.
+<Note>
+The CSR record is the **request lifecycle**. Once imported, the certificate itself is managed through the inventory and its own lifecycle — see [inventory and private keys](/certificates/inventory-private-keys).
+</Note>

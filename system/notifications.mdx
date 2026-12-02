@@ -1,186 +1,124 @@
 ---
 title: "Notifications"
+description: "Configure email and Slack delivery, subscribe recipients to event codes, and control the system emails your instance sends."
 ---
 
-KryptoVault **Notifications** centralizes platform email delivery, event-based alerts, built-in system emails, and certificate expiry reminders.
+KryptoVault **Notifications** controls how your instance tells people what is happening: which email provider delivers mail, whether Slack is connected, which events trigger a notification, and which built-in system emails go out.
 
-It gives administrators a single place to control when emails are sent, who receives them, and which delivery provider is used.
+Everything on this page is configured once for the whole instance. The delivery channels are **email and Slack only** — there is no per-user notification inbox.
 
 <Info>
-  Email delivery depends on the platform-wide email setting and an active delivery provider. When email is switched off, no email is sent.
+Email delivery requires an active email provider. When no provider is active, no email is sent — not event alerts, and not system emails. Slack delivery requires a saved bot token and the channel to be enabled.
 </Info>
-
-## Notification capabilities
-
-<CardGroup cols={2}>
-  <Card title="Event Alert Policies" icon="bell">
-    Send email alerts to selected recipients when eligible authentication, activity, system, or audit events occur.
-  </Card>
-
-  <Card title="Email Delivery" icon="envelope">
-    Configure and activate the provider used for outgoing platform email.
-  </Card>
-
-  <Card title="System Emails" icon="paper-plane">
-    Control standard emails such as password reset, welcome, account lock, successful login, MFA, and certificate renewal reminders.
-  </Card>
-
-  <Card title="Certificate Expiry Reminders" icon="certificate">
-    Notify certificate-store owners and configured recipients about certificate expiry through email or webhook delivery.
-  </Card>
-</CardGroup>
-
-## Event alert policies
-
-Event Alert Policies connect eligible platform events with email recipients.
-
-Events are organized into four categories:
-
-- Authentication
-- Activity
-- System
-- Audit
-
-A policy can be created for an eligible event within its category and can be enabled or disabled independently.
-
-<Steps>
-  <Step title="Select an eligible event">
-    Choose the event that should generate an email alert.
-  </Step>
-  <Step title="Define recipients">
-    Add the email recipients who should receive the notification.
-  </Step>
-  <Step title="Enable the policy">
-    Keep the policy enabled when the event should trigger outgoing email.
-  </Step>
-  <Step title="Send alert">
-    When the event occurs, KryptoVault sends the alert if email delivery is available and the policy is enabled.
-  </Step>
-</Steps>
-
-Shared CC and BCC addresses configured in email preferences are also applied to event alert emails.
-
-## Policy visibility
-
-Alert policies are grouped by event category and can be reviewed by status and event type.
-
-Each policy retains its name, description, status, event context, and recipient list.
-
-<Card title="Policy Status" icon="toggle-on">
-  Disabling a policy stops email delivery for that event without removing the policy configuration.
-</Card>
-
-Policy creation, updates, status changes, and deletion are recorded in the audit trail.
 
 ## Email delivery
 
-KryptoVault supports multiple email delivery providers.
+One of three providers is active at a time and handles all outgoing platform email:
 
-<Tabs>
-  <Tab title="SMTP">
-    Supports SMTP-based email delivery, including secure connection options. TLS and SSL cannot both be enabled at the same time.
-  </Tab>
-  <Tab title="Azure Communication Services">
-    Supports outgoing email through Azure Communication Services.
-  </Tab>
-  <Tab title="AWS SES">
-    Supports outgoing email through Amazon Simple Email Service.
-  </Tab>
-</Tabs>
+| Provider | Configuration | Notes |
+|---|---|---|
+| SMTP | Server, port, username, password, optional TLS or SSL | TLS and SSL cannot both be enabled at once |
+| Azure Communication Services | Connection string | — |
+| AWS SES | Region, access key ID, secret access key, sender address | — |
 
-One configured provider is active at a time and is used for outgoing platform email.
+Activating a provider requires its connection details to be saved and a from-address to be set in email preferences. Activating one provider switches delivery to it; clearing the active provider switches email off until another is activated.
 
-## Provider validation
-
-Administrators can test a delivery provider before making it active.
-
-A test sends a real email using the selected provider and can use either saved configuration or unsaved values being evaluated.
-
-<Steps>
-  <Step title="Select provider">
-    Choose the email provider to test.
-  </Step>
-  <Step title="Provide sender and recipient">
-    A sender address and at least one recipient are required.
-  </Step>
-  <Step title="Send test email">
-    KryptoVault attempts delivery using the supplied provider configuration.
-  </Step>
-  <Step title="Review result">
-    The successful or failed test outcome is recorded in the audit trail.
-  </Step>
-</Steps>
-
-## Active provider
-
-Activating a provider makes it the delivery provider for outgoing platform email and switches email delivery on.
-
-The provider must have its required connection details configured and a sender address available in email preferences.
-
-Deactivating the active provider switches email delivery off until another provider is activated.
+Each provider has an optional retry setting: when enabled, a failed send is retried once after 30 seconds. Failures beyond that are logged server-side.
 
 ## Email preferences
 
-Email preferences define the shared settings applied to outgoing mail.
+Preferences apply to every outgoing email:
 
-<CardGroup cols={2}>
-  <Card title="Sender & Subject" icon="at">
-    Define the sender address and an optional subject prefix used by platform emails.
-  </Card>
+- **From address** (required to activate any provider)
+- **Subject prefix** — defaults to `[KryptoVault]` and is prepended to every subject line
+- **CC and BCC addresses** — shared addresses copied on event alert emails
 
-  <Card title="Shared Recipients" icon="users">
-    Configure shared CC and BCC addresses that are included in applicable notification emails.
-  </Card>
-</CardGroup>
+### Testing a provider
 
-Email preferences also control which built-in system emails are enabled.
+The test-connection action sends a real email through the provider to recipient addresses you supply. It can test either the saved configuration or values you are evaluating but have not saved yet. A successful test means the provider can connect, authenticate, and deliver; the outcome is recorded in the [event trail](/system/events-audit).
 
-## Built-in system emails
+<Steps>
+  <Step title="Select a provider">
+    Choose the provider to test.
+  </Step>
+  <Step title="Provide sender and recipients">
+    A from-address and at least one recipient are required. Optionally include provider connection fields to test unsaved values.
+  </Step>
+  <Step title="Send the test email">
+    KryptoVault delivers a test message through the provider.
+  </Step>
+  <Step title="Review the result">
+    A failed test returns the sanitized reason; the attempt is recorded as an activity event either way.
+  </Step>
+</Steps>
 
-KryptoVault includes standard platform emails that operate independently from event alert policies.
+## Slack delivery
 
-These include:
+Slack integration uses a **bot token only** (`xoxb-…`). Incoming webhooks are not supported — the bot token lets one integration post to many channels and read the channel list.
 
-- Password reset
-- Welcome email for new users
-- Account locked
-- Successful login
-- MFA enabled or disabled
-- Certificate renewal reminder
+<Steps>
+  <Step title="Create a Slack app and bot token">
+    In your Slack workspace, create an app with the `chat:write`, `channels:read`, and `groups:read` bot scopes, and invite the bot to the private channels it should post to. Copy the bot token.
+  </Step>
+  <Step title="Discover channels">
+    KryptoVault lists the workspace's public and private channels via `conversations.list` — up to 1,000 channels listed, of which up to 100 can be saved as the selectable set.
+  </Step>
+  <Step title="Test the connection">
+    The test posts a real message to up to 10 selected channels, proving both the token and the channel assignments before you save.
+  </Step>
+  <Step title="Save and enable">
+    Saving stores the token, the selected channels, and an optional message prefix. Slack is enabled or disabled in the same save.
+  </Step>
+</Steps>
 
-Each system email can be enabled or disabled independently.
+Notifications are posted as Block Kit messages: the event category, code, severity, and a short summary, with a link back to the event in the instance.
+
+## Notification policies
+
+A notification policy subscribes email recipients and Slack channels to a **specific event code**. KryptoVault registers 186 event codes, of which 106 are notifiable and can drive policies — the full catalog is browsable under [Events & audit](/system/events-audit).
+
+Policies are organized by event category:
+
+| Category | Covers |
+|---|---|
+| Auth | Logins, logouts, MFA, password events |
+| Audit | Configuration and settings changes |
+| Activity | Non-CRUD actions such as PEM views and report exports |
+| System | Background worker events |
+
+Each policy holds a name, an optional description, an enabled flag, a list of email recipients, and a list of Slack channels. When the event occurs and the policy is enabled, KryptoVault sends the email (subject to the shared CC/BCC preferences) and posts to the Slack channels. Policy creation, changes, and deletion are recorded in the audit trail.
+
+<Warning>
+Notification policies are **instantaneous subscriptions** — they fire when a matching event is recorded. They are not expiry lead-time rules: lead and post-expiry windows exist only on certificate-store and vault expiry digests and on auto-renewal triggers. See [where expiry alerts are configured](#where-expiry-alerts-are-configured).
+</Warning>
+
+## System emails
+
+KryptoVault sends a set of built-in system emails that operate **independently of notification policies**. When the email provider is active and a system email's switch is on, it is sent regardless of any policy.
+
+| System email | Default | Covers |
+|---|---|---|
+| Reset password | Off | Password reset links |
+| Welcome new user | Off | Sent when a user account is created |
+| Account locked | Off | Sent when a user's account is locked out |
+| Successful user login | Off | Confirmation of each successful sign-in |
+| MFA enabled/disabled | Off | MFA setup and removal on an account |
+| Certificate renewal reminder | Off | The certificate-store expiry digest (see below) |
+| Secret expiry notification | On | The vault secret expiry digest |
+| Certificate owner expiry notification | On | A per-owner digest of expired certificates |
 
 <Note>
-  Built-in system emails are sent only when email delivery is available and the specific system email is enabled.
+System email templates are built in and render as HTML with the product's branding. Administrators control the sender address, subject prefix, shared CC/BCC, and per-type enablement — not the template bodies.
 </Note>
 
-## Certificate expiry reminders
+## Where expiry alerts are configured
 
-Certificate Stores can use scheduled expiry notifications to alert owners and additional recipients about certificate expiry.
+Expiry digests use lead and post-expiry windows, which live **on the resource**, not in notification policies:
 
-A daily job checks stores with expiry notifications enabled and evaluates certificates against the reminder and follow-up days configured for that store.
+| Digest | Configured on | More |
+|---|---|---|
+| Certificate-store expiry digest | Each [certificate store](/certificates/certificate-stores) | Lead/follow-up windows, store owners, and additional recipients; the renewal-reminder system email must be enabled for the email to go out, and a store can also post its digest to a webhook configured on the store |
+| Vault secret expiry digest | Each [vault](/secrets/vaults) | Lead/post-expiry windows and recipients per vault |
+| Auto-renewal triggers | Each auto-renewal rule | Lead windows that start renewal — see [auto renewal](/certificates/auto-renewal) |
 
-By default:
-
-- Reminder: **7 days before expiry**
-- Follow-up: **30 days after expiry**
-
-Both values are configured per Certificate Store.
-
-## Expiry notification delivery
-
-Matching certificates for a Certificate Store are combined into a single report.
-
-<CardGroup cols={2}>
-  <Card title="Email" icon="envelope">
-    Sends the report to active store owners and any additional configured email recipients. The certificate renewal reminder email must be enabled.
-  </Card>
-
-  <Card title="Webhook" icon="webhook">
-    Posts the report to the webhook configured for the Certificate Store, with optional custom headers.
-  </Card>
-</CardGroup>
-
-Webhook delivery operates independently from the platform email switch.
-
-A store is skipped when there are no matching certificates or no applicable recipients. If webhook delivery fails for one store, processing continues for the remaining stores.
+This page controls the delivery layer those digests depend on: the active email provider, the preferences, and the system-email switches.

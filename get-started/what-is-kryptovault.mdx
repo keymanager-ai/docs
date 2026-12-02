@@ -19,7 +19,7 @@ KryptoVault is organized into two live modules and a shared platform layer, with
   </Card>
 
   <Card title="Secrets Management (Key Vault)" icon="key" href="/secrets/overview">
-    Store secrets in access-controlled vaults, versioned and typed, encrypted under protection keys you choose — local, AWS KMS, or HashiCorp Vault Transit.
+    Store secrets in access-controlled vaults, versioned and typed, encrypted under protection keys you choose — local, AWS KMS, or Azure Key Vault.
   </Card>
 </CardGroup>
 
@@ -29,8 +29,8 @@ KryptoVault is organized into two live modules and a shared platform layer, with
 
 ### What runs across both modules
 
-- **Access Management** — users, role-based access control, MFA, SSO (LDAP, Microsoft Entra, Google), session policy, and password policy. [Service accounts](/access/service-accounts) issue machine credentials for calling the KryptoVault API.
-- **Events & audit** — every meaningful action raises an event with a type and severity, queryable as an audit trail and [forwardable](/system/remote-forwarding) to webhook, syslog, or Azure Queue.
+- **Access Management** — users, role-based access control, MFA, SSO (LDAP, Microsoft Entra, Google), session policy, and password policy. [Service accounts](/access/service-accounts) authenticate third-party apps and automation to the [Agent API](/api-reference/authentication).
+- **Events & audit** — every meaningful action raises an event with a type and severity, queryable as an audit trail and [forwardable](/system/remote-forwarding) to Azure Queue Storage or AWS S3.
 - **Notifications, Gateways, Recycle Bin, Diagnostics** — email and policy-based alerts, connectivity to on-prem CAs and infrastructure, soft-delete with retention, and system health.
 
 ## Certificate lifecycle, end to end
@@ -39,11 +39,11 @@ KryptoVault tracks each certificate through a defined lifecycle — **Discovered
 
 ## Secrets, built for a credential store
 
-Secrets live in [vaults](/secrets/vaults) and are **versioned**, **typed** (token, API key, password, encryption key, SSH key, generic, OAuth), and **environment-scoped** (dev through production). Each vault binds to a [protection key](/secrets/protection-keys-encryption) at creation and enforces its own [network and user access controls](/secrets/vault-access-control).
+Secrets live in [vaults](/secrets/vaults) and are **versioned**, **typed** (token, API key, password, `.env`, encryption key, SSH key, OAuth, license key, generic), and **environment-scoped** (dev through production). Each vault binds to a [protection key](/secrets/protection-keys-encryption) at creation and enforces its own [network and user access controls](/secrets/vault-access-control).
 
 ## Deployment
 
-KryptoVault runs as a fully containerized, stateless application — every component (API, UI, workers) holds no local state, with all state in MongoDB and Redis. Run it as a managed [SaaS](/deployment/saas) or [self-hosted](/deployment/self-hosted) in your own environment, with or without an orchestrator.
+KryptoVault is **single-tenant**: every customer gets a dedicated instance — either a [KryptoVault-managed deployment](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted) in your own environment. The instance is fully containerized and stateless: the API, UI, and workers hold no local state, and all state lives in your MongoDB and Redis. Nothing is shared with other customers — not the application, not the databases, not the network.
 
 ## Next steps
 

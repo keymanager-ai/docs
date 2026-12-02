@@ -1,8 +1,25 @@
 ---
 title: "Non-Human Identity"
-description: "Coming soon. NHI lifecycle and risk management is on the roadmap."
+description: "Where machine identities are heading in KryptoVault — what exists today and what's on the roadmap."
 ---
 
+Non-Human Identity (NHI) is the discipline of managing identities that belong to machines — service accounts, API keys, workload identities, automation tokens — with the same lifecycle rigor as human identities. KryptoVault's direction is to bring NHIs into the same governed inventory as certificates and secrets: discovered, inventoried, access-controlled, rotated, and audited.
+
+## What exists today
+
+Two NHI primitives are already in the product:
+
+- **[Service accounts](/access/service-accounts)** — non-human identities with client credentials, scoped permissions, and expiring secrets, used to authenticate third-party apps to the [Agent API](/api-reference/introduction). Their lifecycle is governed: credentials are hashed at rest, secrets expire, and disabling the account revokes its tokens immediately.
+- **Secrets as NHI evidence** — API keys, tokens, OAuth credentials, and SSH keys stored in [vaults](/secrets/vaults) with access logging, versioning, and expiry notifications give you inventory and rotation control over the credentials your machines use.
+
+Both are auditable: every login, read, and write is attributed to the specific service account, with its own [event trail](/system/events-audit).
+
+## What's on the roadmap
+
+The planned NHI module extends this foundation with discovery and risk management for machine identities across your estate — finding NHIs in use, flagging over-privileged or stale credentials, and driving rotation — in the same single-tenant deployment model as everything else in KryptoVault.
+
 <Note>
-This page is a scaffold stub. Content coming soon.
+This module is under active design and not yet available. The pages above describe shipped, supported capabilities — everything else on this site documents the product as it exists today.
 </Note>
+
+If NHI governance is on your roadmap, tell your account contact — roadmap priorities are shaped by customer demand.

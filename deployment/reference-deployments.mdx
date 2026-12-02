@@ -1,8 +1,65 @@
 ---
 title: "Reference deployments"
-description: "Single-node, HA with load balancer, and orchestrated topologies."
+description: "Single-node, standard production, and high-availability topologies for a KryptoVault instance."
 ---
 
-<Note>
-This page is a scaffold stub. Content coming soon.
-</Note>
+Every KryptoVault instance is built from the same components — frontend, API, workers, MongoDB, and Redis/Valkey — but how you arrange them depends on your scale and availability goals. This page shows three reference topologies, from a single evaluation host to a highly available multi-replica deployment.
+
+The topologies share one property that makes them all safe: the API and workers are **stateless**. They hold no local state — all durable data lives in MongoDB and all ephemeral data in Redis/Valkey — so any component can be restarted, replaced, or scaled without migrating anything. The frontend is a pure static nginx server and is even simpler to replace.
+
+## Single node
+
+Everything on one Docker host. Fine for evaluation, labs, and small certificate estates.
+
+| Component | Placement | Notes |
+|---|---|---|
+| Frontend (nginx, `:8080`) | Docker host | Static SPA |
+| API (gunicorn, `:8443`) | Docker host | One container |
+| Primary worker | Docker host | Handles tasks and periodic schedules |
+| MongoDB | Co-located on the host, or a small managed instance | Authoritative state |
+| Redis / Valkey | Co-located on the host | Sessions, queue, caches |
+| TLS | Load balancer or reverse proxy on the host | Terminates TLS for `:8443` and `:8080` |
+
+A host at roughly 1 vCPU / 2 GB RAM / 50 GB disk (see [system requirements](/deployment/system-requirements)) runs this comfortably. The trade-off is availability: the whole instance moves together, and a host failure takes it offline until the host returns. A MongoDB backup cadence and an off-host copy of the env file are the minimum protection at this scale — see [backup and restore](/deployment/backup-restore).
+
+## Standard production
+
+The default production shape: stateless components on compute you operate, data stores as managed services, TLS at your edge.
+
+| Component | Placement | Notes |
+|---|---|---|
+| API container(s) | Compute host(s) behind your TLS load balancer | One or more containers publishing `:8443` |
+| Primary worker | Worker host (separate from the API host) | Tasks and periodic schedules |
+| Secondary worker (optional) | Same or another worker host | Extra task throughput when discovery and renewal load warrants it |
+| Frontend (nginx, `:8080`) | Behind the same TLS edge | Static SPA |
+| MongoDB | Managed database service | 2 GB RAM / 34 GiB SSD reference size |
+| Redis / Valkey | Managed cache service | 1 GB reference size |
+| Sentry | Optional, your project | Error monitoring — see [configuration parameters](/deployment/config-parameters) |
+| Region | Your choice | All components stay in one region or geolocation — see [data residency](/security/data-residency) |
+
+Keep MongoDB and Redis/Valkey on private networking reachable only from the API and worker hosts. Point the load balancer's health check at `GET /api/ready` — an unauthenticated readiness probe designed for exactly this purpose.
+
+## High availability
+
+For instances where downtime is unacceptable, remove every single point of failure.
+
+| Component | Placement | Notes |
+|---|---|---|
+| API replicas | Multiple containers across hosts behind the TLS load balancer | Any replica serves any request; the LB health-checks `/api/ready` and pulls unhealthy replicas |
+| Workers | Scaled horizontally across hosts | One primary worker (owns periodic schedules and startup lock cleanup) plus secondary workers for throughput |
+| Frontend replicas | Multiple containers behind the edge | Identical static content — any replica is interchangeable |
+| MongoDB | Replica set or Atlas | Availability plus automatic failover |
+| Redis / Valkey | Highly available configuration (replicated or managed with failover) | The task queue must survive a node loss for scheduled work to continue |
+| Region | Your choice, consistent across all components | See [data residency](/security/data-residency) |
+
+<Info>
+  The task queue is what makes horizontal worker scaling work: Huey's queue lives in Redis database 3, shared by every worker. All workers — primary and secondary, on any host — consume from the same queue, so adding a worker adds capacity without any reconfiguration.
+</Info>
+
+Because the API and workers are stateless, scaling them is only a matter of starting another container with the same environment file. Sessions are shared through Redis, so users are not tied to a specific API replica. The remaining availability considerations are external: the load balancer, MongoDB, and Redis/Valkey themselves.
+
+## Choosing and evolving
+
+Start with the topology that matches today's scale, and move up when a concrete need appears — single node to standard production when the estate or team grows, standard production to high availability when the instance becomes business-critical. The component-level commands in [self-hosted deployment](/deployment/self-hosted) apply unchanged at every scale; only the number of hosts and the data-store choices change.
+
+For the full model comparison — including the KryptoVault-managed alternative to running these yourself — see [deployment models](/deployment/deployment-models).
