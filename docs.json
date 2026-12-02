@@ -7,7 +7,7 @@
     "light": "#7C3AED",
     "dark": "#3A1370"
   },
-  "favicon": "/favicon.ico",
+  "favicon": "/favicon.svg",
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
@@ -27,12 +27,11 @@
             ]
           },
           {
-            "group": "Platform Concepts",
+            "group": "Platform",
             "pages": [
-              "platform/tenancy-namespaces",
-              "platform/encryption-key-hierarchy",
-              "platform/gateway-model",
-              "platform/identities-certs-secrets"
+              "platform/single-tenancy",
+              "platform/identities-certs-secrets",
+              "platform/encryption-key-hierarchy"
             ]
           },
           {
@@ -43,16 +42,17 @@
               "certificates/certificate-stores",
               "certificates/inventory-private-keys",
               "certificates/csr-issuance",
-              "certificates/issuers-remote-ca",
-              "untitled-page-3",
-              "untitled-page",
-              "untitled-page-2",
-              "untitled-page-4",
-              "certificates/self-service"
+              "certificates/self-service",
+              "certificates/issuers",
+              "certificates/remote-ca",
+              "certificates/remote-dns",
+              "certificates/remote-deployment",
+              "certificates/auto-renewal",
+              "certificates/monitoring"
             ]
           },
           {
-            "group": "Secrets Management (Key Vault)",
+            "group": "Secrets Management",
             "pages": [
               "secrets/overview",
               "secrets/vaults",
@@ -86,6 +86,7 @@
               "system/events-audit",
               "system/remote-forwarding",
               "system/gateways",
+              "system/ai-gateway",
               "system/recycle-bin",
               "system/diagnostics"
             ]
@@ -101,19 +102,32 @@
             ]
           },
           {
-            "group": "Deployment",
+            "group": "Deployment & Operations",
             "pages": [
-              "deployment/saas-vs-self-hosted",
-              "deployment/saas",
+              "deployment/deployment-models",
+              "deployment/managed",
               "deployment/self-hosted",
-              "deployment/reference-deployments",
-              "deployment/config-parameters"
+              "deployment/system-requirements",
+              "deployment/config-parameters",
+              "deployment/upgrades",
+              "deployment/backup-restore",
+              "deployment/reference-deployments"
             ]
           },
           {
             "group": "How-To Guides",
             "pages": [
-              "guides/overview"
+              "guides/overview",
+              "guides/import-certificates",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/glossary",
+              "help/support"
             ]
           }
         ]
@@ -122,9 +136,38 @@
         "tab": "API Reference",
         "groups": [
           {
-            "group": "API Reference",
+            "group": "Agent API",
             "pages": [
-              "api-reference/introduction"
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/conventions",
+              "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Authentication",
+            "pages": [
+              "api-reference/auth/oauth2-token"
+            ]
+          },
+          {
+            "group": "Certificates",
+            "pages": [
+              "api-reference/certificates/list-certificates",
+              "api-reference/certificates/get-certificate",
+              "api-reference/certificates/discover-certificates"
+            ]
+          },
+          {
+            "group": "Secrets",
+            "pages": [
+              "api-reference/secrets/list-vaults",
+              "api-reference/secrets/list-secrets",
+              "api-reference/secrets/get-secret",
+              "api-reference/secrets/unwrap",
+              "api-reference/secrets/create-secret",
+              "api-reference/secrets/create-secret-version",
+              "api-reference/secrets/delete-secret"
             ]
           }
         ]

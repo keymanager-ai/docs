@@ -1,8 +1,54 @@
 ---
-title: "API Reference"
-description: "Authentication, conventions, and how to wire your OpenAPI spec here."
+title: "Agent API"
+description: "The integration API for third-party apps and automation on your KryptoVault instance — certificates and secrets over HTTPS."
 ---
 
+The Agent API is how external systems talk to a KryptoVault instance. Scripts, CI pipelines, deployment tooling, and monitoring agents authenticate with a **service account**, receive a Bearer token, and work with the same certificate inventory and secret vaults the KryptoVault UI uses — through a dedicated, deliberately narrow API surface.
+
+Because every KryptoVault deployment is single-tenant, the Agent API is served by **your instance**, under your domain, with your data. There is no shared gateway and no shared credentials.
+
+<Check>You only need an HTTPS client and a service account credential to integrate.</Check>
+
+## What the Agent API covers
+
+| Resource | Capabilities |
+|---|---|
+| [Authentication](/api-reference/authentication) | OAuth2 client-credentials token exchange |
+| [Certificates](/api-reference/certificates/list-certificates) | List and filter inventory, fetch certificate detail, enroll certificates found on your hosts |
+| [Secrets](/api-reference/secrets/list-vaults) | List vaults and secrets, read secret values (with optional response wrapping), create secrets and new versions, delete secrets |
+
+Vault-level access controls (network ACLs and user ACLs), audit events, versioning, and encryption behave identically whether a secret is touched from the UI or the Agent API.
+
+## Base URL
+
+All endpoints live under your instance's API host:
+
+```text
+https://<your-api-host>/api/v1/agent
+```
+
+- **KryptoVault-managed instance:** the API domain assigned to your dedicated instance.
+- **Self-hosted:** the hostname you route to the backend container (port `8443`), typically behind your TLS-terminating load balancer.
+
+Every response includes an `X-API-Version` header with the backend version of your instance, and an `X-Trace-ID` header you can quote when working with support.
+
+## How it fits together
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    Provision a service account, exchange client credentials for a Bearer token, and scope what the token can do.
+  </Card>
+  <Card title="Conventions" icon="book" href="/api-reference/conventions">
+    The response envelope, pagination, request-body patterns, and headers every endpoint shares.
+  </Card>
+  <Card title="Errors" icon="circle-exclamation" href="/api-reference/errors">
+    Status codes, exact error messages, and how to recover from each one.
+  </Card>
+  <Card title="Certificates vs. secrets" icon="certificate" href="/api-reference/certificates/list-certificates">
+    Certificate endpoints read the shared inventory; secret endpoints operate on vaults and enforce vault ACLs.
+  </Card>
+</CardGroup>
+
 <Note>
-This page is a scaffold stub. Content coming soon.
+The Agent API is a read-heavy, integration-focused surface. Managing users, roles, discovery jobs, issuers, and other platform configuration is done through the KryptoVault UI by human users — not through the Agent API.
 </Note>

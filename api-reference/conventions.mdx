@@ -1,0 +1,109 @@
+---
+title: "Conventions"
+description: "The response envelope, pagination, request-body patterns, and shared headers of every Agent API endpoint."
+---
+
+Every Agent API endpoint follows the same response shape, pagination model, and parameter passing conventions. Learn them once here, and the per-endpoint pages only need to describe their own fields.
+
+## Response envelope
+
+All responses — success and error — are JSON with this structure:
+
+```json
+{
+  "success": true,
+  "message": "Certificates listed successfully",
+  "data": { "...": "payload, or [] when there is nothing to return" },
+  "meta": {
+    "timestamp": "2026-12-02T10:15:30.123456",
+    "trace_id": "9f8a7b6c-5d4e-3f21-a1b2-c3d4e5f6a7b8"
+  }
+}
+```
+
+- `data` holds the payload. When an endpoint returns nothing (for example a delete), `data` is an empty array `[]`.
+- `meta.trace_id` identifies the request end-to-end; quote it when contacting support.
+- Successful create, update, and delete operations all return **HTTP 200** — there are no 201/204 responses.
+
+Every response also carries three headers:
+
+| Header | Meaning |
+|---|---|
+| `X-API-Version` | Backend version of your instance (for example `1.14`) |
+| `X-API-Process-Time` | Server-side processing time, for example `0.0412s` |
+| `X-Trace-ID` | Same trace id as `meta.trace_id` |
+
+## Content types
+
+- The token endpoint takes `application/x-www-form-urlencoded`.
+- Everything else takes `application/json` request bodies.
+- Filter parameters for list endpoints travel in the query string — as a single JSON object (next section).
+
+## The `request_body` query parameter
+
+List and filter endpoints accept their parameters inside **one URL-encoded JSON object** passed as the `request_body` query parameter. This keeps filters structured and consistent across endpoints:
+
+```bash
+curl -G "https://<your-api-host>/api/v1/agent/certificate" \
+  -H "Authorization: Bearer st.<TOKEN>" \
+  --data-urlencode 'request_body={"page":1,"limit":10,"search":"api.example.com"}'
+```
+
+Rules enforced by every endpoint that uses this pattern:
+
+- `request_body` must be valid JSON — otherwise `400 Query parameter 'request_body' must be valid JSON`.
+- It must decode to a JSON object, not an array or scalar.
+- Unknown fields are ignored. Wrong-typed fields return `400`.
+- `curl -G --data-urlencode` (as above) handles the encoding for you.
+
+## Resource IDs go in the request body
+
+Endpoints that operate on one resource take its identifier **in the JSON body, not the URL path** — including reads, which use `POST`:
+
+```bash
+curl -X POST "https://<your-api-host>/api/v1/agent/certificate" \
+  -H "Authorization: Bearer st.<TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"certificate_id": "6a689aad31ce947e13c24925"}'
+```
+
+Ids are strings (MongoDB ObjectIds for certificates, vaults, and stores; `s-`-prefixed ids for secrets). A missing, non-string, or blank id returns `400` with a message like:
+
+```text
+'certificate_id' is required in the request body and must be a non-empty string
+```
+
+## Pagination
+
+All list endpoints paginate with `page` and `limit` inside the `request_body` object:
+
+| Parameter | Default | Constraints |
+|---|---|---|
+| `page` | `1` | Integer ≥ 1 (max 1,000,000) |
+| `limit` | `10` | Integer ≥ 1; values above 100 are clamped to 100 |
+
+Non-integer or out-of-range values return `400`. Paginated responses return a standard block:
+
+```json
+"pagination": {
+  "page": 1,
+  "limit": 10,
+  "total_records": 50,
+  "total_pages": 5
+}
+```
+
+List responses also include counters computed over the whole, unfiltered collection — useful for dashboards that need both a page and totals.
+
+## Dates and booleans
+
+- Dates in filters and payloads are `YYYY-MM-DD` strings; endpoints validate them and return `400` on malformed input.
+- Booleans inside the `request_body` query object arrive as the strings `"true"` / `"false"` after JSON round-tripping in a query string; both forms are accepted.
+
+## Rate limits
+
+The Agent API applies no rate limiting today. Integrate responsibly: cache tokens until they expire (they last `expires_in` seconds), prefer `limit` values up to 100 over tight loops, and back off on `500` responses.
+
+## Client IP resolution
+
+KryptoVault resolves your client IP for audit events and vault network-ACL checks. If your instance sits behind a proxy or CDN, its administrator configures which header carries the real client IP — make sure your egress IP is what the vault NACL expects.

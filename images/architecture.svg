@@ -1,0 +1,131 @@
+<svg width="1000" height="500" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KryptoVault single-tenant architecture diagram">
+  <style>
+    .boundary { fill: #7C3AED; fill-opacity: 0.04; stroke: #7C3AED; stroke-opacity: 0.45; stroke-width: 1.5; stroke-dasharray: none; }
+    .boundary-label { fill: #6D28D9; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+    .app-box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .db-box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .ext-box { fill: #F7F5FB; stroke: #D6CDEB; stroke-width: 1.2; stroke-dasharray: 5 3; }
+    .cp-box { fill: #F7F5FB; stroke: #B9AED6; stroke-width: 1.2; stroke-dasharray: 5 3; }
+    .title { fill: #1A1523; font-size: 13px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .arrow { stroke: #8B7BB8; stroke-width: 1.6; fill: none; }
+    .arrow-head { fill: #8B7BB8; }
+    .arrow-label { fill: #6D5A9C; font-size: 10px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .accent-mongo { stroke: #12805C; }
+    .accent-redis { stroke: #DC382D; }
+    .port { fill: #8B7BB8; font-size: 9.5px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media (prefers-color-scheme: dark) {
+      .boundary { fill: #7C3AED; fill-opacity: 0.10; stroke: #9F7AEA; stroke-opacity: 0.55; }
+      .boundary-label { fill: #B794F4; }
+      .app-box { fill: #201C2E; stroke: #5C4A8E; }
+      .db-box { fill: #201C2E; stroke: #5C4A8E; }
+      .ext-box { fill: #171422; stroke: #3E3560; }
+      .cp-box { fill: #171422; stroke: #4A4070; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .arrow { stroke: #8F84B3; }
+      .arrow-head { fill: #8F84B3; }
+      .arrow-label { fill: #A79BD0; }
+      .port { fill: #9F94C7; }
+    }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
+    </marker>
+  </defs>
+
+  <!-- Instance boundary -->
+  <rect class="boundary" x="250" y="40" width="460" height="430" rx="14"/>
+  <text class="boundary-label" x="480" y="62" text-anchor="middle">KRYPTOVAULT INSTANCE · SINGLE TENANT</text>
+
+  <!-- Frontend -->
+  <rect class="app-box" x="290" y="90" width="160" height="70" rx="10"/>
+  <text class="title" x="370" y="115" text-anchor="middle">Frontend</text>
+  <text class="sub" x="370" y="131" text-anchor="middle">nginx · React SPA</text>
+  <text class="port" x="370" y="148" text-anchor="middle">:8080</text>
+
+  <!-- API -->
+  <rect class="app-box" x="290" y="200" width="160" height="100" rx="10"/>
+  <text class="title" x="370" y="227" text-anchor="middle">API</text>
+  <text class="sub" x="370" y="243" text-anchor="middle">Flask · gunicorn</text>
+  <text class="port" x="370" y="260" text-anchor="middle">:8443 · /api/v1</text>
+  <text class="sub" x="370" y="280" text-anchor="middle">REST + Agent API</text>
+
+  <!-- Workers -->
+  <rect class="app-box" x="290" y="350" width="160" height="90" rx="10"/>
+  <text class="title" x="370" y="378" text-anchor="middle">Workers</text>
+  <text class="sub" x="370" y="394" text-anchor="middle">Huey consumers</text>
+  <text class="sub" x="370" y="410" text-anchor="middle">primary + secondary</text>
+  <text class="sub" x="370" y="426" text-anchor="middle">scheduled jobs &amp; tasks</text>
+
+  <!-- MongoDB -->
+  <rect class="db-box" x="530" y="90" width="140" height="70" rx="10"/>
+  <rect class="accent-mongo" x="530" y="90" width="5" height="70" rx="2.5" fill="#12805C" stroke="none"/>
+  <text class="title" x="607" y="115" text-anchor="middle">MongoDB</text>
+  <text class="sub" x="607" y="131" text-anchor="middle">all persistent state</text>
+  <text class="sub" x="607" y="147" text-anchor="middle">22 collections</text>
+
+  <!-- Redis -->
+  <rect class="db-box" x="530" y="200" width="140" height="100" rx="10"/>
+  <rect class="accent-redis" x="530" y="200" width="5" height="100" rx="2.5" fill="#DC382D" stroke="none"/>
+  <text class="title" x="607" y="227" text-anchor="middle">Redis / Valkey</text>
+  <text class="sub" x="607" y="243" text-anchor="middle">sessions · locks · cache</text>
+  <text class="sub" x="607" y="259" text-anchor="middle">task queue (DB 3)</text>
+  <text class="port" x="607" y="280" text-anchor="middle">DBs 0–8</text>
+
+  <!-- External: Browser -->
+  <rect class="ext-box" x="30" y="90" width="160" height="70" rx="10"/>
+  <text class="title" x="110" y="118" text-anchor="middle">Browser</text>
+  <text class="sub" x="110" y="136" text-anchor="middle">your users</text>
+
+  <!-- External: third-party apps -->
+  <rect class="ext-box" x="30" y="350" width="160" height="90" rx="10"/>
+  <text class="title" x="110" y="378" text-anchor="middle">Third-party apps</text>
+  <text class="sub" x="110" y="394" text-anchor="middle">scripts · CI · services</text>
+  <text class="sub" x="110" y="410" text-anchor="middle">service-account keys</text>
+
+  <!-- External: control plane -->
+  <rect class="cp-box" x="770" y="90" width="190" height="80" rx="10"/>
+  <text class="title" x="865" y="117" text-anchor="middle">Control plane</text>
+  <text class="sub" x="865" y="133" text-anchor="middle">vendor-operated</text>
+  <text class="sub" x="865" y="149" text-anchor="middle">license · feedback</text>
+
+  <!-- External: your infrastructure -->
+  <rect class="ext-box" x="770" y="350" width="190" height="90" rx="10"/>
+  <text class="title" x="865" y="378" text-anchor="middle">Your infrastructure</text>
+  <text class="sub" x="865" y="394" text-anchor="middle">networks · CAs · DNS · cloud</text>
+  <text class="sub" x="865" y="410" text-anchor="middle">reached via gateways</text>
+
+  <!-- Arrows -->
+  <!-- Browser -> Frontend -->
+  <line class="arrow" x1="190" y1="125" x2="288" y2="125" marker-end="url(#ah)"/>
+  <text class="arrow-label" x="240" y="115" text-anchor="middle">HTTPS</text>
+  <text class="arrow-label" x="240" y="140" text-anchor="middle">TLS at your proxy</text>
+
+  <!-- Frontend -> API -->
+  <line class="arrow" x1="370" y1="160" x2="370" y2="198" marker-end="url(#ah)"/>
+  <text class="arrow-label" x="378" y="184" text-anchor="start">REST calls</text>
+
+  <!-- Third-party -> API (Agent API) -->
+  <line class="arrow" x1="190" y1="390" x2="288" y2="272" marker-end="url(#ah)"/>
+  <text class="arrow-label" x="228" y="318" text-anchor="middle">Agent API</text>
+
+  <!-- API -> MongoDB -->
+  <line class="arrow" x1="450" y1="230" x2="528" y2="140" marker-end="url(#ah)"/>
+  <!-- API -> Redis -->
+  <line class="arrow" x1="450" y1="252" x2="528" y2="252" marker-end="url(#ah)"/>
+
+  <!-- Workers <-> Redis -->
+  <line class="arrow" x1="450" y1="385" x2="528" y2="292" marker-end="url(#ah)"/>
+  <!-- Workers -> MongoDB -->
+  <line class="arrow" x1="450" y1="358" x2="528" y2="158" marker-end="url(#ah)"/>
+
+  <!-- API -> Control plane (outbound, dashed elbow) -->
+  <path class="arrow" d="M 450 214 L 470 214 L 470 76 L 800 76 L 800 88" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text class="arrow-label" x="620" y="70" text-anchor="middle">outbound · license check · feedback</text>
+
+  <!-- Workers/boundary -> Your infrastructure -->
+  <line class="arrow" x1="710" y1="395" x2="768" y2="395" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text class="arrow-label" x="712" y="382" text-anchor="end">discovery · signing · deployment</text>
+</svg>
