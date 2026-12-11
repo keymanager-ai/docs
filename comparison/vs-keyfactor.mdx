@@ -43,19 +43,24 @@ KeyFactor capabilities reflect publicly available positioning as of December 202
 
 ## Features
 
-★ marks capabilities KeyFactor does not offer.
+No equivalent of any of these exists in KeyFactor:
+
+| Capability | What you get |
+|---|---|
+| Single-tenant isolation | A dedicated instance with your own databases. KeyFactor's management platform is multi-tenant SaaS. |
+| Browser policy dashboards | Google 90-day and Apple 47-day scores, bucketed, with drill-down. KeyFactor's dashboards are built around PKI operations: CA health and issuance rates. |
+| AI-assisted certificate summaries | A 0-100 health score and remediation roadmap on any certificate, on demand. |
+| Agentless discovery | Scans networks, domains, Cloudflare, Route 53, cloud accounts, and CT logs. KeyFactor reports through deployed agents. |
+| Native secrets management | Vaulted, versioned secrets with ACLs and response wrapping, not third-party tooling. |
+
+Where the platforms overlap, the differences are in the details:
 
 | Capability | KryptoVault | KeyFactor |
 |---|---|---|
-| ★ Single-tenant isolation | Yes | No (multi-tenant manager) |
-| ★ Browser policy dashboards | Yes | No |
-| ★ AI-assisted certificate summaries | Yes | No |
-| ★ Agentless discovery | Network, domain, cloud, CT logs | Partial (agent-based) |
-| ★ Native secrets management | Vaults with versioning and response wrapping | No |
 | Self-hosted deployment | Yes, air-gap capable | Partial (CA in your cloud, manager is SaaS) |
 | Automated ACME DNS-01 renewal | Yes | Yes |
-| SSH deployment automation | Native, with pre and post commands | Partial (via agents) |
-| Scoped integration API | Service accounts, 7 permissions | Yes |
+| Deployment automation | Native SSH with pre and post commands | Via agents |
+| Integration API | Scoped service accounts, 7 permissions | Yes |
 | Post-quantum readiness | Per-certificate detection, coverage report | Partial (CA and issuance layer) |
 
 ## Architecture

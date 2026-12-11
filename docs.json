@@ -76,12 +76,12 @@
             "group": "Access Management",
             "pages": [
               "access/users",
+              "access/service-accounts",
               "access/roles-permissions",
               "access/password-policy",
               "access/mfa",
-              "access/session-management",
               "access/sso",
-              "access/service-accounts"
+              "access/session-management"
             ]
           },
           {

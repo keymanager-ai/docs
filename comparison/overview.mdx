@@ -32,22 +32,29 @@ Competitor capabilities reflect publicly available positioning as of December 20
   </Card>
 </CardGroup>
 
-## Capability snapshot
+## Only KryptoVault
 
-★ marks capabilities that no other platform in this comparison offers.
+No platform in this comparison offers an equivalent of any of these:
+
+| Capability | What you get |
+|---|---|
+| Single-tenant isolation | A dedicated instance per customer, always. Your MongoDB, your network, no shared surface. |
+| Browser policy dashboards | Google 90-day and Apple 47-day compliance scored out of 10 and bucketed by validity span, with drill-down to the certificates behind every number. |
+| AI-assisted certificate summaries | A 0-100 health score, risk highlights, and a remediation roadmap for any certificate, on demand. |
+| Agentless discovery | Network, domain, Cloudflare, Route 53, cloud account, and CT log scans with no agents or sensors to deploy. |
+| Native secrets management | Vaulted, versioned secrets with per-vault ACLs and response wrapping in the same platform. |
+
+## Head to head
+
+Where the platforms overlap, the differences are in the details:
 
 | Capability | KryptoVault | KeyFactor | Sectigo | DigiCert |
 |---|---|---|---|---|
-| ★ Single-tenant isolation | Yes (always) | No | No | No |
-| ★ Browser policy dashboards (Google 90-day, Apple 47-day) | Yes | No | No | No |
-| ★ AI-assisted certificate summaries | Yes (health score 0-100) | No | No | No |
-| ★ Native secrets management | Yes | No | No | No |
-| ★ Agentless discovery | Yes (scan-based, no agents to deploy) | Partial (agents) | Partial (sensors) | Partial (sensors) |
-| Self-hosted deployment | Yes (air-gap capable) | Partial (CA only) | No | No |
-| Automated ACME DNS-01 renewal | Yes | Yes | Yes | Yes |
-| SSH deployment automation | Yes (native) | Partial (agents) | Partial (agents) | Partial (agents) |
-| Scoped integration API | Yes | Yes | Partial | Yes |
-| Post-quantum readiness | Per-certificate detection and reporting | Partial | Partial | Partial |
+| Self-hosted deployment | Yes, air-gap capable | Partial (CA only) | No | No |
+| Automated ACME DNS-01 renewal | Yes, with managed DNS challenge push | Yes | Yes | Yes |
+| Deployment automation | Native SSH with pre and post commands | Via agents | Via agents | Via integrations |
+| Integration API | Scoped service accounts, 7 permissions | Yes | Partial | Yes |
+| Post-quantum readiness | Per-certificate detection and coverage reporting | Partial (issuance layer) | Partial | Partial (issuance side) |
 
 ## Choose a comparison
 
