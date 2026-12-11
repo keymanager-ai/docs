@@ -28,6 +28,15 @@
             ]
           },
           {
+            "group": "Comparisons",
+            "pages": [
+              "comparison/overview",
+              "comparison/vs-keyfactor",
+              "comparison/vs-sectigo",
+              "comparison/vs-digicert"
+            ]
+          },
+          {
             "group": "Platform",
             "pages": [
               "platform/single-tenancy",

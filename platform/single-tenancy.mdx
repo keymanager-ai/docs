@@ -1,5 +1,5 @@
 ---
-title: "Single-tenancy & isolation"
+title: "Single-tenancy"
 description: "How a dedicated KryptoVault instance isolates your data, and how vault namespaces organize secrets inside it."
 ---
 
@@ -25,7 +25,7 @@ Two consequences worth stating plainly:
 
 An instance has one user directory, one certificate inventory, and one secrets estate. There are no "workspaces" or "organizations" inside a KryptoVault instance. If you need to separate teams or environments, you do it the way the product does it:
 
-- **Roles and permissions** scope what each user can touch; see [Roles & permissions](/access/roles-permissions).
+- **Roles and permissions** scope what each user can touch; see [roles and permissions](/access/roles-permissions).
 - **Vaults** are the isolation boundary for secrets: each vault has its own protection key, network ACL, user ACL, and version policy; see [Vaults](/secrets/vaults).
 - **Certificate stores** organize the certificate estate for ownership and notification routing; see [Certificate stores](/certificates/certificate-stores).
 - Separate environments (dev/staging/prod) are cleanly handled by running separate instances, each with its own data.

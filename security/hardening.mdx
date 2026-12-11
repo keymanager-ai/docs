@@ -35,7 +35,7 @@ Work through it top to bottom. Every item links to the page with the detail, and
 <Check>Give each [service account](/access/service-accounts) the narrowest permission set that works: one per integration, never one shared.</Check>
 <Check>Rotate service-account client secrets before they expire.</Check>
 <Check>Enable response wrapping on high-value vaults so secret reads return single-use tokens rather than plaintext.</Check>
-<Check>Review vault access logs regularly; default retention is 30 days, so review on a shorter cadence than the retention. See [audit & compliance](/security/audit-compliance).</Check>
+<Check>Review vault access logs regularly; default retention is 30 days, so review on a shorter cadence than the retention. See [audit and compliance](/security/audit-compliance).</Check>
 
 ## Configuration
 
@@ -45,7 +45,7 @@ Work through it top to bottom. Every item links to the page with the detail, and
 
 ## Operations
 
-<Check>Back up MongoDB on a schedule, and protect the backups with the same care as the live database. See [backup & restore](/deployment/backup-restore).</Check>
+<Check>Back up MongoDB on a schedule, and protect the backups with the same care as the live database. See [backup and restore](/deployment/backup-restore).</Check>
 <Check>Apply [upgrades](/deployment/upgrades) promptly; running the current release is itself a security control, and version currency is visible in Diagnostics.</Check>
 <Check>Monitor `GET /api/v1/health` and `GET /api/ready` so a degraded dependency becomes an alert, not a discovery.</Check>
 
@@ -58,7 +58,7 @@ Work through it top to bottom. Every item links to the page with the detail, and
   <Card title="Configuration parameters" icon="sliders" href="/deployment/config-parameters">
     Every variable behind this checklist, with defaults and boot validation.
   </Card>
-  <Card title="Security & threat model" icon="shield-halved" href="/security/security-model">
+  <Card title="Security model" icon="shield-halved" href="/security/security-model">
     The trust model this checklist hardens.
   </Card>
 </CardGroup>

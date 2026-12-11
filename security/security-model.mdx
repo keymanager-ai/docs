@@ -1,5 +1,5 @@
 ---
-title: "Security & threat model"
+title: "Security model"
 description: "The trust model on one page: the single-tenant isolation boundary, identity, authorization layers, encryption, audit, and the complete egress surface."
 ---
 
@@ -29,7 +29,7 @@ Every KryptoVault deployment is single-tenant: one customer, one instance, wheth
 | Credentials | Your user accounts, service accounts, and integration credentials |
 | Encryption | Your [protection keys](/secrets/protection-keys-encryption), including keys held in your own AWS KMS or Azure Key Vault |
 
-The practical consequence: an incident in another customer's deployment has no shared surface to reach yours, and vice versa. How to separate teams and environments *inside* one instance (with roles, vaults, and separate instances) is covered in [single-tenancy & isolation](/platform/single-tenancy).
+The practical consequence: an incident in another customer's deployment has no shared surface to reach yours, and vice versa. How to separate teams and environments *inside* one instance (with roles, vaults, and separate instances) is covered in [single-tenancy](/platform/single-tenancy).
 
 ## Identity
 
@@ -46,7 +46,7 @@ A request is checked at three layers before it touches data:
 
 | Layer | Scope | What it enforces |
 |---|---|---|
-| 1. RBAC | Instance-wide | 145 permissions across the Key Vault, Certificate, and Admin role targets; three seeded admin roles plus custom roles; see [roles & permissions](/access/roles-permissions) |
+| 1. RBAC | Instance-wide | 145 permissions across the Key Vault, Certificate, and Admin role targets; three seeded admin roles plus custom roles; see [roles and permissions](/access/roles-permissions) |
 | 2. Vault ACLs | Per vault | Network ACLs (IP/CIDR allowlists) and user ACLs (user or service-account allowlists); see [vault access control](/secrets/vault-access-control) |
 | 3. Login-scope IP restrictions | Per authentication path | Local, SSO, service-account, and break-glass logins succeed only from the networks you approve |
 
@@ -58,7 +58,7 @@ Every version of every secret is encrypted at rest with Fernet (AES-128-CBC plus
 
 ## Auditability
 
-Every meaningful action raises a structured event: four categories, 186 codes, severity-tagged, with before/after values on changes and sensitive fields redacted in the diffs. Vault operations additionally write dedicated access logs: vault, secret, version, operation, actor, timestamp. Every secret read (by a human in the UI or by an Agent API service account) is logged and attributable. See [audit & compliance](/security/audit-compliance).
+Every meaningful action raises a structured event: four categories, 186 codes, severity-tagged, with before/after values on changes and sensitive fields redacted in the diffs. Vault operations additionally write dedicated access logs: vault, secret, version, operation, actor, timestamp. Every secret read (by a human in the UI or by an Agent API service account) is logged and attributable. See [audit and compliance](/security/audit-compliance).
 
 ## The egress surface
 
@@ -77,7 +77,7 @@ The default configuration is safe to run, but the edges (TLS, firewalling, MFA e
   <Card title="How data is encrypted" icon="shield-halved" href="/security/encryption">
     Fernet per secret version, envelope-wrapped master keys, bcrypt, TLS.
   </Card>
-  <Card title="Audit & compliance" icon="clipboard-list" href="/security/audit-compliance">
+  <Card title="Audit and compliance" icon="clipboard-list" href="/security/audit-compliance">
     Events, vault access logs, attribution, exports, and the compliance mapping.
   </Card>
   <Card title="Hardening checklist" icon="screwdriver-wrench" href="/security/hardening">

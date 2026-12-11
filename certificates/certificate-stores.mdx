@@ -5,7 +5,7 @@ description: "Logical groupings that make certificates managed: store fields, me
 
 A certificate store is a logical grouping of certificates by application, environment, team, or criticality. Linking a certificate to a store is what makes it **managed**: store membership attaches owners, criticality, expiry notifications, and eligibility for [auto-renewal](/certificates/auto-renewal) and discovery auto-import. A certificate can belong to several stores at once; a certificate in none is unmanaged.
 
-Stores never copy or move certificates. The inventory stays single (see [inventory & private keys](/certificates/inventory-private-keys)); a store is a link collection over it, like a label applied to many certificates at once.
+Stores never copy or move certificates. The inventory stays single (see [inventory and private keys](/certificates/inventory-private-keys)); a store is a link collection over it, like a label applied to many certificates at once.
 
 ## Store fields
 
@@ -51,7 +51,7 @@ Each store carries its own expiry notification policy, enabled by default:
 Notifications are consolidated: one digest email and/or webhook per store per day, sent at 02:00 UTC, listing every matching certificate. Store owners receive it by default; add extra addresses or a webhook (with custom headers) as needed. Renewed and revoked certificates are excluded by default; enable the flags to include them, and a digest shows only live risk.
 
 <Info>
-Expiry notifications are per store, so a certificate in two stores is watched under both policies. Owners on the certificate itself get a separate daily expiry summary (see [inventory & private keys](/certificates/inventory-private-keys)).
+Expiry notifications are per store, so a certificate in two stores is watched under both policies. Owners on the certificate itself get a separate daily expiry summary (see [inventory and private keys](/certificates/inventory-private-keys)).
 </Info>
 
 ## Linking and unlinking

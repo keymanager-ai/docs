@@ -1,0 +1,57 @@
+---
+title: "Comparisons"
+description: "KryptoVault compared with KeyFactor, Sectigo, and DigiCert across experience, features, architecture, and cost."
+---
+
+These pages compare KryptoVault with the established certificate management platforms: [KeyFactor](/comparison/vs-keyfactor), [Sectigo](/comparison/vs-sectigo), and [DigiCert](/comparison/vs-digicert). Each comparison covers the same four sections: experience, features, architecture, and cost.
+
+<Note>
+Competitor capabilities reflect publicly available positioning as of December 2026. These products change quickly and most are quote-priced with optional modules, so verify details with each vendor before deciding.
+</Note>
+
+## Where KryptoVault is different
+
+KryptoVault was built after the browser vendors changed the rules: certificates get shorter, renewal gets more frequent, and the platform that tracks them has to keep up. Three decisions shape everything on these pages:
+
+- **A single-tenant instance, not a shared platform.** Every customer runs a dedicated instance on dedicated infrastructure or fully self-hosted. Your certificates, private keys, and secrets stay in your MongoDB, in a location you choose. See [single-tenancy](/platform/single-tenancy).
+- **A containerized, stateless architecture.** The application holds no data and ships as two signed container images. One version, deployed anywhere, upgraded in minutes. See [architecture](/get-started/architecture-advanced).
+- **Dashboards designed for the short-certificate era.** Google 90-day and Apple 47-day policy scores, post-quantum readiness per certificate, risk and non-standard tiles, and AI-assisted summaries on every certificate. Every tile drills into the filtered list behind the number.
+
+## Capability snapshot
+
+| Capability | KryptoVault | KeyFactor | Sectigo | DigiCert |
+|---|---|---|---|---|
+| Self-hosted deployment | Yes (signed containers, air-gap capable) | Partial (CA in your cloud, manager is SaaS) | No | No |
+| Single-tenant isolation | Yes (always) | No (multi-tenant manager) | No (multi-tenant manager) | No (multi-tenant manager) |
+| Browser policy dashboards (Google 90-day, Apple 47-day) | Yes | Partial | Partial | Partial |
+| Post-quantum readiness visibility | Yes (per certificate, with coverage report) | Partial | Partial | Partial |
+| AI-assisted certificate summaries | Yes (health score 0-100) | No | No | No |
+| Agentless discovery | Yes (network, domain, cloud, CT logs) | Partial (agents) | Partial (sensors) | Partial (sensors) |
+| Automated ACME DNS-01 renewal | Yes (via managed DNS connections) | Yes | Yes | Yes |
+| SSH deployment automation | Yes (native, with pre and post commands) | Partial (via agents) | Partial (via agents) | Partial (via agents) |
+| Scoped integration API | Yes (service accounts, 7 permissions) | Yes | Partial | Yes |
+| Native secrets management | Yes (vaults, versioning, response wrapping) | No | No | No |
+
+## Choose a comparison
+
+<CardGroup cols={3}>
+  <Card title="KryptoVault vs KeyFactor" icon="scale-balanced" href="/comparison/vs-keyfactor">
+    PKI-first enterprise platform against a certificate lifecycle platform built for the short-certificate era.
+  </Card>
+  <Card title="KryptoVault vs Sectigo" icon="scale-balanced" href="/comparison/vs-sectigo">
+    A volume CA's long-established SaaS manager against a single-tenant platform you can run yourself.
+  </Card>
+  <Card title="KryptoVault vs DigiCert" icon="scale-balanced" href="/comparison/vs-digicert">
+    A premium CA's trust platform against a stateless, self-hostable alternative.
+  </Card>
+</CardGroup>
+
+## When KryptoVault is not the answer
+
+For fairness, the cases where the established vendors fit better today:
+
+- You need a **public CA at massive TLS volume** with existing commercial terms. The incumbent CAs issue at a scale and price band KryptoVault does not compete with; KryptoVault manages certificates from any CA, including theirs.
+- You need **enterprise HSM and PKI hardware integration** at the CA layer with deep FIPS ecosystems. KryptoVault integrates cloud KMS and HSM-backed vaults for key protection, but it is not a CA.
+- You want a **fully vendor-operated shared platform** with zero infrastructure involvement of your own. That model exists; KryptoVault's managed option still gives you a dedicated instance, and self-hosting gives you everything.
+
+If those are your constraints, start with the incumbents. If control, isolation, and modern architecture matter more, read on.

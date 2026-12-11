@@ -47,7 +47,7 @@ Neither token type in KryptoVault is a JWT:
 
 Users, roles, events, job history, certificate metadata, and configuration live in your MongoDB as ordinary data. KryptoVault does not manage the database's storage encryption; enable your MongoDB deployment's encryption-at-rest for full-disk coverage. That is an operator choice in a [self-hosted](/deployment/self-hosted) deployment, and part of the infrastructure conversation for a [managed instance](/deployment/managed).
 
-Integration credentials (Remote CAs, Remote DNS providers, cloud connectors, notification providers) are stored as provided: access-controlled through the same RBAC as everything else and masked in the UI, but not covered by vault encryption. Treat your MongoDB and its backups as sensitive, and protect them accordingly ([backup & restore](/deployment/backup-restore)).
+Integration credentials (Remote CAs, Remote DNS providers, cloud connectors, notification providers) are stored as provided: access-controlled through the same RBAC as everything else and masked in the UI, but not covered by vault encryption. Treat your MongoDB and its backups as sensitive, and protect them accordingly ([backup and restore](/deployment/backup-restore)).
 
 ## Data in transit
 

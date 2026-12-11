@@ -1,5 +1,5 @@
 ---
-title: "Encryption & key hierarchy"
+title: "Encryption key hierarchy"
 description: "Why every secret value is Fernet-encrypted before it touches storage, and where the master key lives: stored locally, or envelope-wrapped by AWS KMS or Azure Key Vault."
 ---
 
@@ -71,7 +71,7 @@ The cloud-wrapped types exist so that the root of the hierarchy is a key **you**
 
 - **A vault's protection key is bound forever.** The binding is set at [vault](/secrets/vaults) creation and cannot be edited; there is no re-keying and no migration. To move secrets to a different key, create a new vault and write them there.
 - **Changing a protection key's type generates a new master key.** Secrets encrypted under the previous key stay sealed (there is no re-encryption), so treat a type change as destructive, not as an edit.
-- **Backups of MongoDB contain ciphertext by design.** Secret values are never stored in plaintext. For cloud-wrapped keys the backup holds only wrapped master keys. Without your cloud KMS, it yields no usable secrets. For `local` keys the master key lives in the database, so guard MongoDB backups with the same care as the secrets themselves. See [backup & restore](/deployment/backup-restore).
+- **Backups of MongoDB contain ciphertext by design.** Secret values are never stored in plaintext. For cloud-wrapped keys the backup holds only wrapped master keys. Without your cloud KMS, it yields no usable secrets. For `local` keys the master key lives in the database, so guard MongoDB backups with the same care as the secrets themselves. See [backup and restore](/deployment/backup-restore).
 - **Cloud-side key revocation takes effect within the cache window.** Until the cached master key expires (up to one hour by default), the instance keeps decrypting without calling the cloud.
 
 ## Related

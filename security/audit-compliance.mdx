@@ -1,5 +1,5 @@
 ---
-title: "Audit & compliance"
+title: "Audit and compliance"
 description: "The event trail and vault access logs: what every category records, how actions are attributed, how evidence is exported, and an honest compliance mapping."
 ---
 
@@ -20,7 +20,7 @@ Events are structured records with a category, a numeric code, and a severity. T
 
 Configuration changes are tracked with before/after diffs, and sensitive fields in those diffs are redacted; the fact that a value changed is recorded without recording the value itself.
 
-Retention is configured independently per category, and a scheduled cleanup job prunes events past their retention daily. Searching, filtering, and retention settings are covered in [events & audit trail](/system/events-audit).
+Retention is configured independently per category, and a scheduled cleanup job prunes events past their retention daily. Searching, filtering, and retention settings are covered in [events and audit](/system/events-audit).
 
 ## Vault access logs
 
@@ -65,7 +65,7 @@ This table states what the product provides. It is a capability mapping, not a c
 KryptoVault's own administration is not exempt from the trail. Actions your administrators take (role and permission changes, settings and policy changes, MFA enablement and disablement, even starting a recurring task from [Diagnostics](/system/diagnostics)) are raised as events like any other action. When a reviewer asks who held administrative power over the instance and how it was used, the answer is in the same event store they are already reading.
 
 <CardGroup cols={3}>
-  <Card title="Events & audit trail" icon="clipboard-list" href="/system/events-audit">
+  <Card title="Events and audit" icon="clipboard-list" href="/system/events-audit">
     Event types, filters, detail views, and retention settings.
   </Card>
   <Card title="Remote forwarding" icon="share-nodes" href="/system/remote-forwarding">

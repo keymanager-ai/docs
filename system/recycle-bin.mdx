@@ -91,7 +91,7 @@ These resources are hard-deleted on the spot, with no recovery window:
 | Discovery jobs | Job deletion |
 | Secret versions | Version deletion (the active version cannot be deleted) |
 | Vault access logs | Access-log deletion |
-| Events | Retention pruning and manual deletion (see [events & audit](/system/events-audit)) |
+| Events | Retention pruning and manual deletion (see [events and audit](/system/events-audit)) |
 
 <Warning>
 One purge reaches **into** the bin: when issuer blacklisting is enabled, the daily blacklist sweep hard-deletes matching issuers (including soft-deleted ones), so a blacklisted issuer cannot be restored. See [issuers](/certificates/issuers).

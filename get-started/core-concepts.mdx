@@ -1,5 +1,5 @@
 ---
-title: "Core concepts & glossary"
+title: "Core concepts"
 description: "Every object in a KryptoVault instance (users, service accounts, vaults, protection keys, issuers, gateways, events), each defined in a sentence or two."
 ---
 
@@ -7,7 +7,7 @@ Everything in KryptoVault is one of a handful of objects. This page is the vocab
 
 ## The instance
 
-An **instance** is your single-tenant KryptoVault deployment: [KryptoVault-managed](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted). It runs its own application containers, its own MongoDB and Redis, and its own user directory; nothing is shared with any other customer. Every object below lives inside exactly one instance. See [single-tenancy & isolation](/platform/single-tenancy).
+An **instance** is your single-tenant KryptoVault deployment: [KryptoVault-managed](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted). It runs its own application containers, its own MongoDB and Redis, and its own user directory; nothing is shared with any other customer. Every object below lives inside exactly one instance. See [single-tenancy](/platform/single-tenancy).
 
 ## People and machines
 
@@ -67,7 +67,7 @@ identities     users (roles) and service accounts (scopes) work both lanes.
                Every action lands in the event trail
 ```
 
-Certificates are found or issued into a single inventory, organized into stores, watched and renewed, and deployed. Secrets are placed deliberately: the protection key exists before the vault, the vault before the secret, and every value change adds a version. Both lanes converge on one event trail; see [identities, certificates & secrets](/platform/identities-certs-secrets) for the full relationship map.
+Certificates are found or issued into a single inventory, organized into stores, watched and renewed, and deployed. Secrets are placed deliberately: the protection key exists before the vault, the vault before the secret, and every value change adds a version. Both lanes converge on one event trail; see [the object model](/platform/identities-certs-secrets) for the full relationship map.
 
 ## Next steps
 
