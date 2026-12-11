@@ -43,19 +43,24 @@ Sectigo capabilities reflect publicly available positioning as of December 2026.
 
 ## Features
 
-★ marks capabilities Sectigo does not offer.
+No equivalent of any of these exists in Sectigo:
+
+| Capability | What you get |
+|---|---|
+| Self-hosted deployment | Signed containers in your datacenter, your cloud, or air-gapped. SCM is SaaS-only with no self-hosted option. |
+| Single-tenant isolation | A dedicated instance with your own databases and audit trail. SCM is multi-tenant SaaS. |
+| Browser policy dashboards | Policy scores, risk tiles, and drill-downs instead of report-centric inventory counts. |
+| AI-assisted certificate summaries | A 0-100 health score and remediation roadmap on any certificate, on demand. |
+| Agentless discovery | Scans networks, domains, Cloudflare, Route 53, cloud accounts, and CT logs. SCM discovers through deployed sensors. |
+| Native secrets management | Vaulted, versioned secrets with ACLs and response wrapping. |
+
+Where the platforms overlap, the differences are in the details:
 
 | Capability | KryptoVault | Sectigo |
 |---|---|---|
-| ★ Self-hosted deployment | Yes, air-gap capable | No (manager is SaaS-only) |
-| ★ Single-tenant isolation | Yes | No (multi-tenant SaaS) |
-| ★ Browser policy dashboards | Yes | No |
-| ★ AI-assisted certificate summaries | Yes | No |
-| ★ Agentless discovery | Network, domain, cloud, CT logs | Partial (sensor-based) |
-| ★ Native secrets management | Vaults with versioning and response wrapping | No |
 | Automated ACME DNS-01 renewal | Yes | Yes |
-| SSH deployment automation | Native, with pre and post commands | Partial (via agents) |
-| Scoped integration API | Service accounts, 7 permissions | Partial (tied to account plans) |
+| Deployment automation | Native SSH with pre and post commands | Via agents |
+| Integration API | Scoped service accounts, 7 permissions | Partial (tied to account plans) |
 | Post-quantum readiness | Per-certificate detection, coverage report | Partial |
 
 ## Architecture

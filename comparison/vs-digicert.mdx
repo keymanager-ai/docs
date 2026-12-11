@@ -43,19 +43,24 @@ DigiCert capabilities reflect publicly available positioning as of December 2026
 
 ## Features
 
-★ marks capabilities DigiCert does not offer.
+No equivalent of any of these exists in DigiCert:
+
+| Capability | What you get |
+|---|---|
+| Self-hosted deployment | Signed containers in your own environment or air-gapped. TLM is SaaS-only. |
+| Single-tenant isolation | A dedicated instance with your own databases. TLM is multi-tenant SaaS. |
+| Browser policy dashboards | Policy scores, risk tiles, and drill-downs. TLM presents inventory health well, but the deadlines your estate is racing get no scoring. |
+| AI-assisted certificate summaries | A 0-100 health score and remediation roadmap on any certificate, on demand. |
+| Agentless discovery | Scans networks, domains, Cloudflare, Route 53, cloud accounts, and CT logs. TLM discovers through deployed sensors. |
+| Native secrets management | Vaulted, versioned secrets with ACLs and response wrapping. |
+
+Where the platforms overlap, the differences are in the details:
 
 | Capability | KryptoVault | DigiCert |
 |---|---|---|
-| ★ Self-hosted deployment | Yes, air-gap capable | No (TLM is SaaS-only) |
-| ★ Single-tenant isolation | Yes | No (multi-tenant SaaS) |
-| ★ Browser policy dashboards | Yes | No |
-| ★ AI-assisted certificate summaries | Yes | No |
-| ★ Agentless discovery | Network, domain, cloud, CT logs | Partial (sensor-based) |
-| ★ Native secrets management | Vaults with versioning and response wrapping | No |
 | Automated ACME DNS-01 renewal | Yes | Yes |
-| SSH deployment automation | Native, with pre and post commands | Partial (via integrations) |
-| Scoped integration API | Service accounts, 7 permissions | Yes |
+| Deployment automation | Native SSH with pre and post commands | Via integrations |
+| Integration API | Scoped service accounts, 7 permissions | Yes |
 | Post-quantum readiness | Per-certificate detection, coverage report | Partial (issuance-side focus) |
 
 ## Architecture
