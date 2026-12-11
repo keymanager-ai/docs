@@ -1,0 +1,75 @@
+<svg width="940" height="320" viewBox="0 0 940 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A cloud-hosted KryptoVault instance scans on-prem networks through a gateway proxy while reaching internet services directly">
+  <style>
+    .boundary { fill: #7C3AED; fill-opacity: 0.04; stroke: #7C3AED; stroke-opacity: 0.45; stroke-width: 1.5; }
+    .boundary-label { fill: #6D28D9; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+    .box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .gw { fill: #F3EFFC; stroke: #7C3AED; stroke-width: 1.6; }
+    .ext { fill: #F7F5FB; stroke: #D6CDEB; stroke-width: 1.2; stroke-dasharray: 5 3; }
+    .title { fill: #1A1523; font-size: 13px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .arrow { stroke: #8B7BB8; stroke-width: 1.7; fill: none; }
+    .arrow-dim { stroke: #8B7BB8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .arrow-head { fill: #8B7BB8; }
+    .label { fill: #6D5A9C; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .boundary { fill: #7C3AED; fill-opacity: 0.10; stroke: #9F7AEA; stroke-opacity: 0.55; }
+      .boundary-label { fill: #B794F4; }
+      .box { fill: #201C2E; stroke: #5C4A8E; }
+      .gw { fill: #241E38; stroke: #9F7AEA; }
+      .ext { fill: #171422; stroke: #3E3560; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .arrow { stroke: #8F84B3; }
+      .arrow-dim { stroke: #8F84B3; }
+      .arrow-head { fill: #8F84B3; }
+      .label { fill: #A79BD0; }
+    }
+  </style>
+  <defs>
+    <marker id="ga1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
+    </marker>
+  </defs>
+
+  <!-- Cloud boundary -->
+  <rect class="boundary" x="20" y="40" width="260" height="240" rx="14"/>
+  <text class="boundary-label" x="150" y="62" text-anchor="middle">CLOUD · YOUR INSTANCE</text>
+  <rect class="box" x="50" y="100" width="200" height="120" rx="10"/>
+  <text class="title" x="150" y="132" text-anchor="middle">KryptoVault instance</text>
+  <text class="sub" x="150" y="150" text-anchor="middle">API + workers</text>
+  <text class="sub" x="150" y="166" text-anchor="middle">MongoDB + Redis</text>
+  <text class="sub" x="150" y="188" text-anchor="middle">one tenant, dedicated</text>
+
+  <!-- Internet -->
+  <rect class="ext" x="370" y="48" width="160" height="74" rx="10"/>
+  <text class="title" x="450" y="78" text-anchor="middle">Internet</text>
+  <text class="sub" x="450" y="96" text-anchor="middle">CAs · DNS · email · Slack</text>
+
+  <!-- Gateway -->
+  <rect class="gw" x="370" y="190" width="160" height="90" rx="10"/>
+  <text class="title" x="450" y="220" text-anchor="middle">Gateway</text>
+  <text class="sub" x="450" y="238" text-anchor="middle">SOCKS5 or HTTP CONNECT</text>
+  <text class="sub" x="450" y="254" text-anchor="middle">your existing proxy</text>
+
+  <!-- On-prem boundary -->
+  <rect class="boundary" x="660" y="40" width="260" height="240" rx="14"/>
+  <text class="boundary-label" x="790" y="62" text-anchor="middle">ON-PREM NETWORK</text>
+  <rect class="box" x="690" y="78" width="200" height="62" rx="10"/>
+  <text class="title" x="790" y="104" text-anchor="middle">Web tier</text>
+  <text class="sub" x="790" y="122" text-anchor="middle">scan targets host:port</text>
+  <rect class="box" x="690" y="160" width="200" height="62" rx="10"/>
+  <text class="title" x="790" y="186" text-anchor="middle">App segment</text>
+  <text class="sub" x="790" y="204" text-anchor="middle">internal CAs · SSH targets</text>
+
+  <!-- Arrows -->
+  <path class="arrow-dim" d="M 250 128 L 330 128 L 330 85 L 368 85" marker-end="url(#ga1)"/>
+  <text class="label" x="309" y="72" text-anchor="middle">direct HTTPS</text>
+  <text class="label" x="309" y="118" text-anchor="middle">where allowed</text>
+
+  <line class="arrow" x1="250" y1="230" x2="368" y2="232" marker-end="url(#ga1)"/>
+  <text class="label" x="309" y="222" text-anchor="middle">scan and</text>
+  <text class="label" x="309" y="252" text-anchor="middle">push traffic</text>
+
+  <line class="arrow" x1="530" y1="232" x2="658" y2="232" marker-end="url(#ga1)"/>
+  <text class="label" x="594" y="222" text-anchor="middle">through the proxy</text>
+</svg>

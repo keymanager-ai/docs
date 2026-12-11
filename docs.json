@@ -41,7 +41,8 @@
             "pages": [
               "platform/single-tenancy",
               "platform/identities-certs-secrets",
-              "platform/encryption-key-hierarchy"
+              "platform/encryption-key-hierarchy",
+              "platform/egress-http"
             ]
           },
           {

@@ -3,55 +3,76 @@ title: "Comparisons"
 description: "KryptoVault compared with KeyFactor, Sectigo, and DigiCert across experience, features, architecture, and cost."
 ---
 
-These pages compare KryptoVault with the established certificate management platforms: [KeyFactor](/comparison/vs-keyfactor), [Sectigo](/comparison/vs-sectigo), and [DigiCert](/comparison/vs-digicert). Each comparison covers the same four sections: experience, features, architecture, and cost.
+KryptoVault compared with the established platforms: [KeyFactor](/comparison/vs-keyfactor), [Sectigo](/comparison/vs-sectigo), and [DigiCert](/comparison/vs-digicert). Every page covers the same four sections: experience, features, architecture, and cost.
 
 <Note>
 Competitor capabilities reflect publicly available positioning as of December 2026. These products change quickly and most are quote-priced with optional modules, so verify details with each vendor before deciding.
 </Note>
 
-## Where KryptoVault is different
+## Why KryptoVault is different
 
-KryptoVault was built after the browser vendors changed the rules: certificates get shorter, renewal gets more frequent, and the platform that tracks them has to keep up. Three decisions shape everything on these pages:
-
-- **A single-tenant instance, not a shared platform.** Every customer runs a dedicated instance on dedicated infrastructure or fully self-hosted. Your certificates, private keys, and secrets stay in your MongoDB, in a location you choose. See [single-tenancy](/platform/single-tenancy).
-- **A containerized, stateless architecture.** The application holds no data and ships as two signed container images. One version, deployed anywhere, upgraded in minutes. See [architecture](/get-started/architecture-advanced).
-- **Dashboards designed for the short-certificate era.** Google 90-day and Apple 47-day policy scores, post-quantum readiness per certificate, risk and non-standard tiles, and AI-assisted summaries on every certificate. Every tile drills into the filtered list behind the number.
+<CardGroup cols={2}>
+  <Card title="Single-tenant, always" icon="shield-halved" href="/platform/single-tenancy">
+    A dedicated instance per customer. Your certificates, keys, and secrets stay in your MongoDB, in a location you choose.
+  </Card>
+  <Card title="Self-hosted, or managed dedicated" icon="server" href="/deployment/self-hosted">
+    Signed container images, air-gap capable. Or a dedicated instance we operate. Never a shared platform.
+  </Card>
+  <Card title="Built for short certificates" icon="gauge-high" href="/certificates/overview">
+    Google 90-day and Apple 47-day policy scores, risk tiles, and per-day expiry tracking, with drill-down to every number.
+  </Card>
+  <Card title="PQC visibility today" icon="atom" href="/certificates/monitoring">
+    Post-quantum detection on every certificate in the inventory, with a secure-versus-vulnerable coverage report.
+  </Card>
+  <Card title="AI on every certificate" icon="wand-magic-sparkles" href="/system/ai-gateway">
+    On-demand summaries with a 0-100 health score and remediation roadmap, using your own AI key.
+  </Card>
+  <Card title="Certificates and secrets, together" icon="key" href="/secrets/overview">
+    Vaulted, versioned secrets with ACLs and response wrapping in the same platform.
+  </Card>
+</CardGroup>
 
 ## Capability snapshot
 
+★ marks capabilities that no other platform in this comparison offers.
+
 | Capability | KryptoVault | KeyFactor | Sectigo | DigiCert |
 |---|---|---|---|---|
-| Self-hosted deployment | Yes (signed containers, air-gap capable) | Partial (CA in your cloud, manager is SaaS) | No | No |
-| Single-tenant isolation | Yes (always) | No (multi-tenant manager) | No (multi-tenant manager) | No (multi-tenant manager) |
-| Browser policy dashboards (Google 90-day, Apple 47-day) | Yes | Partial | Partial | Partial |
-| Post-quantum readiness visibility | Yes (per certificate, with coverage report) | Partial | Partial | Partial |
-| AI-assisted certificate summaries | Yes (health score 0-100) | No | No | No |
-| Agentless discovery | Yes (network, domain, cloud, CT logs) | Partial (agents) | Partial (sensors) | Partial (sensors) |
-| Automated ACME DNS-01 renewal | Yes (via managed DNS connections) | Yes | Yes | Yes |
-| SSH deployment automation | Yes (native, with pre and post commands) | Partial (via agents) | Partial (via agents) | Partial (via agents) |
-| Scoped integration API | Yes (service accounts, 7 permissions) | Yes | Partial | Yes |
-| Native secrets management | Yes (vaults, versioning, response wrapping) | No | No | No |
+| ★ Single-tenant isolation | Yes (always) | No | No | No |
+| ★ Browser policy dashboards (Google 90-day, Apple 47-day) | Yes | No | No | No |
+| ★ AI-assisted certificate summaries | Yes (health score 0-100) | No | No | No |
+| ★ Native secrets management | Yes | No | No | No |
+| ★ Agentless discovery | Yes (scan-based, no agents to deploy) | Partial (agents) | Partial (sensors) | Partial (sensors) |
+| Self-hosted deployment | Yes (air-gap capable) | Partial (CA only) | No | No |
+| Automated ACME DNS-01 renewal | Yes | Yes | Yes | Yes |
+| SSH deployment automation | Yes (native) | Partial (agents) | Partial (agents) | Partial (agents) |
+| Scoped integration API | Yes | Yes | Partial | Yes |
+| Post-quantum readiness | Per-certificate detection and reporting | Partial | Partial | Partial |
 
 ## Choose a comparison
 
 <CardGroup cols={3}>
-  <Card title="KryptoVault vs KeyFactor" icon="scale-balanced" href="/comparison/vs-keyfactor">
-    PKI-first enterprise platform against a certificate lifecycle platform built for the short-certificate era.
+  <Card title="vs KeyFactor" icon="scale-balanced" href="/comparison/vs-keyfactor">
+    PKI-first enterprise suite.
   </Card>
-  <Card title="KryptoVault vs Sectigo" icon="scale-balanced" href="/comparison/vs-sectigo">
-    A volume CA's long-established SaaS manager against a single-tenant platform you can run yourself.
+  <Card title="vs Sectigo" icon="scale-balanced" href="/comparison/vs-sectigo">
+    Volume CA certificate manager.
   </Card>
-  <Card title="KryptoVault vs DigiCert" icon="scale-balanced" href="/comparison/vs-digicert">
-    A premium CA's trust platform against a stateless, self-hostable alternative.
+  <Card title="vs DigiCert" icon="scale-balanced" href="/comparison/vs-digicert">
+    Premium CA trust platform.
   </Card>
 </CardGroup>
 
 ## When KryptoVault is not the answer
 
-For fairness, the cases where the established vendors fit better today:
-
-- You need a **public CA at massive TLS volume** with existing commercial terms. The incumbent CAs issue at a scale and price band KryptoVault does not compete with; KryptoVault manages certificates from any CA, including theirs.
-- You need **enterprise HSM and PKI hardware integration** at the CA layer with deep FIPS ecosystems. KryptoVault integrates cloud KMS and HSM-backed vaults for key protection, but it is not a CA.
-- You want a **fully vendor-operated shared platform** with zero infrastructure involvement of your own. That model exists; KryptoVault's managed option still gives you a dedicated instance, and self-hosting gives you everything.
-
-If those are your constraints, start with the incumbents. If control, isolation, and modern architecture matter more, read on.
+<CardGroup cols={3}>
+  <Card title="Massive public TLS volume" icon="certificate">
+    Incumbent CAs issue at a scale and price band KryptoVault does not compete with. KryptoVault manages certificates from any CA, including theirs.
+  </Card>
+  <Card title="Hardware PKI ecosystems" icon="microchip">
+    Deep FIPS and HSM integration at the CA layer. KryptoVault protects keys with cloud KMS and HSM-backed vaults, but it is not a CA.
+  </Card>
+  <Card title="Zero-infra shared SaaS" icon="cloud">
+    If you want a platform with no infrastructure of your own at all, that model exists. KryptoVault still gives you a dedicated instance.
+  </Card>
+</CardGroup>

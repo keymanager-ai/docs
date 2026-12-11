@@ -3,63 +3,91 @@ title: "KryptoVault vs Sectigo"
 description: "A single-tenant, self-hostable certificate and secrets platform compared with Sectigo Certificate Manager."
 ---
 
-Sectigo is one of the world's largest commercial CAs, and Sectigo Certificate Manager (SCM) is its long-established SaaS platform for issuing and managing certificates at volume. If you buy TLS certificates from Sectigo at scale, SCM is the natural place to manage them.
-
-KryptoVault does not issue public certificates itself. It is the layer above the CAs: it discovers and manages certificates from any issuer, including Sectigo's, and automates their renewal through the CA you choose. This page compares the two across experience, features, architecture, and cost.
+Sectigo is one of the world's largest commercial CAs, and Sectigo Certificate Manager (SCM) is its long-established SaaS platform for issuing and managing certificates at volume. KryptoVault does not issue public certificates itself. It is the layer above the CAs: it discovers and manages certificates from any issuer, including Sectigo's, and automates renewal through the CA you choose.
 
 <Note>
 Sectigo capabilities reflect publicly available positioning as of December 2026. Verify details with the vendor before deciding.
 </Note>
 
+## Where KryptoVault wins
+
+<CardGroup cols={2}>
+  <Card title="Estate dashboards" icon="gauge-high" href="/certificates/overview">
+    Policy scores, risk tiles, and drill-downs instead of report-centric inventory counts. The platform's interface was built for scanning your estate, not issuing from a catalog.
+  </Card>
+  <Card title="AI certificate summaries" icon="wand-magic-sparkles" href="/system/ai-gateway">
+    A 0-100 health score and remediation roadmap on any certificate, on demand. No equivalent in SCM.
+  </Card>
+  <Card title="Self-hosted" icon="server" href="/deployment/self-hosted">
+    Signed containers in your own datacenter, your cloud, or air-gapped. SCM is SaaS-only with no self-hosted option.
+  </Card>
+  <Card title="No sensors to deploy" icon="wifi" href="/certificates/discovery">
+    Agentless discovery scans networks, domains, Cloudflare, Route 53, cloud accounts, and CT logs. SCM discovers through deployed sensors.
+  </Card>
+  <Card title="Single-tenant by design" icon="shield-halved" href="/platform/single-tenancy">
+    A dedicated instance with your own databases and your own audit trail. SCM is multi-tenant SaaS.
+  </Card>
+  <Card title="Flat per-instance pricing" icon="tags" href="/deployment/deployment-models">
+    One license, no per-certificate volume tiers or module add-ons.
+  </Card>
+</CardGroup>
+
 ## Experience
 
-SCM is a mature, report-centric manager. Its screens are built around certificate inventories and issuance workflows, and its reporting is broad. The platform's age shows in the experience: dashboards summarize counts rather than surface risk, and the workflow depth that enterprise CA operations need comes with corresponding UI complexity.
-
-KryptoVault's interface was built for scanning your estate, not issuing from a catalog. Its dashboards lead with what changes your risk: Google 90-day and Apple 47-day policy compliance scored out of 10, post-quantum readiness per certificate, six risk categories and seven non-standard categories, and a 12-month expiry trend. Every tile is a click into the filtered list it counts, so what you see in the dashboard is always what you find in the inventory.
-
-The day-to-day automation views differ too. KryptoVault's expiry calendar is per-day across week, month, and year views, and every certificate can produce an on-demand AI summary with a 0-100 health score and remediation roadmap. SCM has no equivalent.
+| What you see daily | KryptoVault | Sectigo SCM |
+|---|---|---|
+| Policy compliance | Google 90-day and Apple 47-day scores, bucketed, drill-down | No equivalent scoring |
+| Risk surfacing | 6 risk and 7 non-standard categories, every tile clickable | Inventory counts and reports |
+| Certificate triage | AI summary with 0-100 health score and remediation roadmap | Manual review |
+| Expiry view | Calendar by day, week, month, year | Inventory reports |
 
 ## Features
 
+★ marks capabilities Sectigo does not offer.
+
 | Capability | KryptoVault | Sectigo |
 |---|---|---|
-| Self-hosted deployment | Yes. Signed container images, air-gap capable | No. The manager is SaaS-only |
-| Single-tenant isolation | Yes. Every deployment is a dedicated instance | No. Multi-tenant SaaS |
-| Browser policy dashboards (Google 90-day, Apple 47-day) | Yes, with score buckets and drill-down | No equivalent scoring |
-| Post-quantum readiness | Per-certificate PQ detection, coverage report, dashboard share | Partial. PQ messaging centered on issued certificates |
-| AI-assisted certificate summaries | Yes (health score, remediation roadmap) | No |
-| Agentless discovery | Network, domain, Cloudflare, Route 53, cloud connectors, CT logs | Partial. Sensor-based discovery |
-| Automated ACME DNS-01 renewal | Yes, including automatic challenge records via managed DNS connections | Yes, via ACME and agents |
-| SSH deployment automation | Native, with pre and post commands and automatic backups | Partial. Typically via agents |
-| Scoped integration API | Service accounts with 7 scoped permissions, OAuth2 client credentials | Partial. API access tied to account plans |
-| Native secrets management | Vaults with versioning, ACLs, and response wrapping | No |
-
-Sectigo's strength is its CA integration: issuance, validation levels, and volume terms that only the issuing CA can offer. KryptoVault's strength is everything that has to work no matter who issued the certificate: discovery across your whole estate, expiry monitoring, automated renewal, deployment, and secrets in one platform.
+| ★ Self-hosted deployment | Yes, air-gap capable | No (manager is SaaS-only) |
+| ★ Single-tenant isolation | Yes | No (multi-tenant SaaS) |
+| ★ Browser policy dashboards | Yes | No |
+| ★ AI-assisted certificate summaries | Yes | No |
+| ★ Agentless discovery | Network, domain, cloud, CT logs | Partial (sensor-based) |
+| ★ Native secrets management | Vaults with versioning and response wrapping | No |
+| Automated ACME DNS-01 renewal | Yes | Yes |
+| SSH deployment automation | Native, with pre and post commands | Partial (via agents) |
+| Scoped integration API | Service accounts, 7 permissions | Partial (tied to account plans) |
+| Post-quantum readiness | Per-certificate detection, coverage report | Partial |
 
 ## Architecture
 
-SCM is a multi-tenant SaaS application hosted by Sectigo. Your certificates and their metadata live in Sectigo's infrastructure, and discovery and automation run through deployed agents that phone home. There is no self-hosted option for the manager itself.
+| | KryptoVault | Sectigo SCM |
+|---|---|---|
+| Form | 2 signed container images, stateless | Multi-tenant SaaS application |
+| Tenancy | Single-tenant, always | Multi-tenant |
+| Data location | Your MongoDB, your network | Sectigo's infrastructure |
+| Footprint where certs live | None (scans reach out) | Deployed sensors |
+| Upgrade | Recreate containers | Vendor-managed |
 
-KryptoVault is a set of stateless containers plus your databases. You can run it in your own datacenter, in your own cloud account, or air-gapped, with GPG-verified image delivery and runtime-injected configuration. Every deployment is single-tenant: your own MongoDB, your own Redis, your own network. The workers and API scale horizontally with no local state. The [architecture](/get-started/architecture-advanced) page has the full component map.
-
-For regulated environments, the difference is concrete: with KryptoVault you can point an auditor at your own infrastructure and your own [event trail](/system/events-audit), and the only data that ever leaves is a license check you can inspect. See [data residency](/security/data-residency).
+For regulated environments the difference is concrete: with KryptoVault you can point an auditor at your own infrastructure and your own [event trail](/system/events-audit). See [data residency](/security/data-residency).
 
 ## Cost
 
-KryptoVault is licensed **per instance**: one fee covering discovery, dashboards, renewal, deployment automation, secrets, and the Agent API, with no per-certificate tiers. Your cost is flat as the estate grows.
+| | KryptoVault | Sectigo SCM |
+|---|---|---|
+| License model | Per instance | Per engagement |
+| Scales with | Nothing (flat as the estate grows) | Certificate volume and modules |
+| Typical shape | One fee covering the full platform | Volume tiers with discovery and automation as add-ons |
 
-SCM pricing is quoted per engagement and generally scales with certificate volume and selected modules, with discovery and automation positioned as add-ons.
-
-The rule of thumb: if you are already deep in Sectigo volume licensing, SCM bundles naturally with it. If you are managing certificates from mixed CAs, self-signed, and internal issuers, a per-instance platform that treats all of them equally tends to be simpler and cheaper to run.
+Rule of thumb: deep in Sectigo volume licensing, SCM bundles naturally with it. Managing mixed CAs, self-signed, and internal issuers, a flat per-instance platform is simpler and cheaper to run.
 
 <CardGroup cols={3}>
   <Card title="Architecture" icon="microscope" href="/get-started/architecture-advanced">
-    See the full component map behind the comparison.
+    The full component map.
   </Card>
   <Card title="Dashboards" icon="gauge-high" href="/certificates/overview">
-    The policy scores, risk tiles, and drill-downs in detail.
+    Policy scores and risk tiles in detail.
   </Card>
   <Card title="Self-hosting" icon="server" href="/deployment/self-hosted">
-    The install runbook, from artifact verification to first login.
+    The install runbook.
   </Card>
 </CardGroup>

@@ -3,67 +3,91 @@ title: "KryptoVault vs KeyFactor"
 description: "A single-tenant, self-hostable certificate and secrets platform compared with KeyFactor's PKI-first enterprise suite."
 ---
 
-KeyFactor is an enterprise PKI company best known for EJBCA, the open-source CA it maintains, and its Command certificate management platform. It is a strong fit for organizations whose center of gravity is operating certificate authorities: large enterprises and service providers running their own PKI at scale.
-
-KryptoVault approaches the problem from the other end: not the CA, but the estate. It finds every certificate you already have, tracks it, and renews it automatically, wherever it was issued. This page compares the two across experience, features, architecture, and cost.
+KeyFactor is an enterprise PKI company best known for EJBCA and its Command certificate management platform, and it fits organizations whose center of gravity is operating their own CAs. KryptoVault approaches from the other end: not the CA, but the estate. It finds every certificate you already have, tracks it, and renews it automatically, wherever it was issued.
 
 <Note>
 KeyFactor capabilities reflect publicly available positioning as of December 2026. Verify details with the vendor before deciding.
 </Note>
 
+## Where KryptoVault wins
+
+<CardGroup cols={2}>
+  <Card title="Estate dashboards" icon="gauge-high" href="/certificates/overview">
+    Google 90-day and Apple 47-day policy scores, six risk categories, and per-day expiry tracking. KeyFactor's dashboards are built around PKI operations: CA health and issuance rates.
+  </Card>
+  <Card title="AI certificate summaries" icon="wand-magic-sparkles" href="/system/ai-gateway">
+    A 0-100 health score and remediation roadmap on any certificate, on demand. No equivalent in KeyFactor.
+  </Card>
+  <Card title="No agents to deploy" icon="wifi" href="/certificates/discovery">
+    Agentless discovery scans networks, domains, Cloudflare, Route 53, cloud accounts, and CT logs. KeyFactor reports through deployed agents.
+  </Card>
+  <Card title="Secrets in the same platform" icon="key" href="/secrets/overview">
+    Vaulted, versioned secrets with ACLs and response wrapping, not third-party tooling.
+  </Card>
+  <Card title="Single-tenant by design" icon="shield-halved" href="/platform/single-tenancy">
+    A dedicated instance with your own databases. KeyFactor's management platform is multi-tenant SaaS.
+  </Card>
+  <Card title="Flat per-instance pricing" icon="tags" href="/deployment/deployment-models">
+    One license, no per-endpoint tiers as your estate grows.
+  </Card>
+</CardGroup>
+
 ## Experience
 
-What you look at every day differs sharply between the two.
-
-KryptoVault's dashboards were designed for the short-certificate era. The overview shows your Google 90-day and Apple 47-day policy compliance as scores out of 10, bucketed by validity span, alongside six risk categories (weak keys, insecure signatures, self-signed, reused certificates, and more) and seven non-standard categories (wildcards, IP SANs, root-issued, and more). Every tile drills into the exact filtered list behind the number, so the dashboard never disagrees with the inventory. A monitoring calendar shows expiry by day, week, month, or year.
-
-KeyFactor's dashboards are oriented toward PKI operations: CA health, issuance rates, and inventory counts. They answer "how is my PKI doing" more than "how exposed is my estate to the next browser policy change". Browser-lifetime policy scoring and AI-assisted certificate summaries are not part of the current offering.
-
-KryptoVault also generates an on-demand AI summary for any certificate: a health score from 0 to 100, risk highlights, and a remediation roadmap, using your own AI provider key. Nothing comparable exists in KeyFactor today.
+| What you see daily | KryptoVault | KeyFactor |
+|---|---|---|
+| Policy compliance | Google 90-day and Apple 47-day scores, bucketed, drill-down | No equivalent scoring |
+| Risk surfacing | 6 risk and 7 non-standard categories, every tile clickable | CA health and issuance metrics |
+| Certificate triage | AI summary with 0-100 health score and remediation roadmap | Manual review |
+| Expiry view | Calendar by day, week, month, year | Inventory reports |
 
 ## Features
 
+★ marks capabilities KeyFactor does not offer.
+
 | Capability | KryptoVault | KeyFactor |
 |---|---|---|
-| Self-hosted deployment | Yes. Signed container images, air-gap capable, runtime configuration | Partial. EJBCA runs in your environment; the management platform is SaaS |
-| Single-tenant isolation | Yes. Every deployment is a dedicated instance | No. The management platform is multi-tenant |
-| Browser policy dashboards (Google 90-day, Apple 47-day) | Yes, with score buckets and drill-down | No equivalent scoring |
-| Post-quantum readiness | Per-certificate PQ detection, coverage report, dashboard share | Partial. PQ support focused at the CA and issuance layer |
-| AI-assisted certificate summaries | Yes (health score, remediation roadmap) | No |
-| Agentless discovery | Network, domain, Cloudflare, Route 53, cloud connectors, CT logs | Partial. Primarily agent-based reporting |
-| Automated ACME DNS-01 renewal | Yes, including automatic challenge records via managed DNS connections | Yes, via ACME and enterprise integrations |
-| SSH deployment automation | Native, with pre and post commands and automatic backups | Partial. Typically via agents and integrations |
-| Scoped integration API | Service accounts with 7 scoped permissions, OAuth2 client credentials | Yes, API access with enterprise authentication |
-| Native secrets management | Vaults with versioning, ACLs, and response wrapping | No. Relies on third-party secrets tooling |
-
-Both platforms automate renewal well. The difference is what surrounds it: KryptoVault treats discovery, monitoring, deployment, and secrets as first-class capabilities of one product, while KeyFactor anchors on PKI operations and extends outward.
+| ★ Single-tenant isolation | Yes | No (multi-tenant manager) |
+| ★ Browser policy dashboards | Yes | No |
+| ★ AI-assisted certificate summaries | Yes | No |
+| ★ Agentless discovery | Network, domain, cloud, CT logs | Partial (agent-based) |
+| ★ Native secrets management | Vaults with versioning and response wrapping | No |
+| Self-hosted deployment | Yes, air-gap capable | Partial (CA in your cloud, manager is SaaS) |
+| Automated ACME DNS-01 renewal | Yes | Yes |
+| SSH deployment automation | Native, with pre and post commands | Partial (via agents) |
+| Scoped integration API | Service accounts, 7 permissions | Yes |
+| Post-quantum readiness | Per-certificate detection, coverage report | Partial (CA and issuance layer) |
 
 ## Architecture
 
-This is where the products are furthest apart.
+| | KryptoVault | KeyFactor |
+|---|---|---|
+| Form | 2 signed container images, stateless | SaaS manager plus EJBCA (Java, VMs, external database) |
+| Tenancy | Single-tenant, always | Multi-tenant manager |
+| Data location | Your MongoDB, your network | Vendor-hosted manager |
+| Footprint where certs live | None (scans reach out) | Deployed agents |
+| Upgrade | Recreate containers | Coordinated component upgrades |
 
-KryptoVault is a containerized application with no legacy stack: a stateless API, background workers, your MongoDB, and your Redis. Two signed Docker images carry the whole product. Configuration is injected at runtime, so one image runs in any environment. A deployment runs on a single node or scales horizontally, and upgrades are a container recreation. The [architecture](/get-started/architecture-advanced) page has the full component map.
-
-KeyFactor's platform combines a cloud-hosted SaaS manager with EJBCA, a Java enterprise application typically deployed in your own cloud on virtual machines with external databases. It is a proven, powerful stack, and it carries the operational profile of one: JVM tuning, database management, and upgrade planning across components. Agents are deployed wherever certificates live to report and act.
-
-The tenancy difference matters for security review: with KryptoVault there is no shared surface between you and any other customer, and you can run the entire platform inside your own network with no outbound access except what you configure. See [data residency](/security/data-residency).
+KryptoVault runs on one node or scales horizontally, and can run air-gapped with a license check as its only outbound call. See [architecture](/get-started/architecture-advanced) and [data residency](/security/data-residency).
 
 ## Cost
 
-KryptoVault is licensed **per instance**. One fee covers the platform and its capabilities: discovery, dashboards, renewal, deployment automation, secrets, and the Agent API. There are no per-certificate tiers and no separately priced modules, so the cost does not climb as your estate grows.
+| | KryptoVault | KeyFactor |
+|---|---|---|
+| License model | Per instance | Per engagement |
+| Scales with | Nothing (flat as the estate grows) | Managed endpoints and modules |
+| Typical shape | One fee covering the full platform | Annual platform subscription plus EJBCA support |
 
-KeyFactor is quoted per engagement and typically scales with managed endpoints and the modules you select. Annual subscriptions for the platform plus EJBCA support are the common shape.
-
-The rule of thumb: at a few thousand certificates with growing automation needs, a per-instance license is usually materially cheaper. At CA-operator scale, KeyFactor's PKI tooling is doing work KryptoVault does not attempt, and the comparison stops being apples to apples.
+Rule of thumb: at a few thousand certificates with growing automation, per-instance is usually materially cheaper. At CA-operator scale, KeyFactor is doing PKI work KryptoVault does not attempt.
 
 <CardGroup cols={3}>
   <Card title="Architecture" icon="microscope" href="/get-started/architecture-advanced">
-    See the full component map behind the comparison.
+    The full component map.
   </Card>
   <Card title="Dashboards" icon="gauge-high" href="/certificates/overview">
-    The policy scores, risk tiles, and drill-downs in detail.
+    Policy scores and risk tiles in detail.
   </Card>
   <Card title="Self-hosting" icon="server" href="/deployment/self-hosted">
-    The install runbook, from artifact verification to first login.
+    The install runbook.
   </Card>
 </CardGroup>

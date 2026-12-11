@@ -1,0 +1,81 @@
+---
+title: "Egress HTTP"
+description: "How the instance's outbound HTTP and HTTPS traffic behaves: proxy variables, timeouts, the user agent, and the TLS CA bundle trust fan-out."
+---
+
+A KryptoVault instance makes outbound HTTP and HTTPS calls of its own: Remote CA APIs (ACME, HashiCorp Vault), Remote DNS provider APIs, cloud connectors, Slack, event-forwarding destinations (Azure Queue, Amazon S3), the optional AI provider, Sentry if enabled, and the license check to the vendor control plane. This page covers how that traffic is proxied, timed, and trusted.
+
+<Warning>
+This is **not** the [gateways](/system/gateways) feature and is not related to it at all. Gateways are proxy connection objects that route discovery scans and SSH deployment pushes into networks the instance cannot reach. The egress HTTP proxy below routes the instance's own outbound API calls out through your corporate proxy. Different purpose, different configuration.
+</Warning>
+
+## Egress proxy
+
+Standard environment variables route outbound HTTP and HTTPS through your proxy:
+
+| Variable | Purpose |
+|---|---|
+| `HTTP_PROXY` | Proxy for all outbound HTTP and HTTPS calls |
+| `HTTPS_PROXY` | Same as `HTTP_PROXY`; set either form |
+| `NO_PROXY` | Comma-separated hosts and domains that bypass the proxy |
+
+Two conventions to know:
+
+- The variables are **mirrored between upper and lower case** at startup (`HTTP_PROXY` and `http_proxy` both work), with the lowercase spelling winning if both are set to different values.
+- Proxy URLs use the `http://` form even for proxying HTTPS traffic, which is the standard convention.
+
+This proxying applies to the instance's HTTP-based calls listed above. Certificate scans and SSH deployment use [gateways](/system/gateways) instead, and SMTP email delivery is direct TCP that these variables do not cover.
+
+## TLS trust fan-out
+
+![The TLS_CA_BUNDLE variable fans out to six trust-store variables](/images/egress-tls-fanout.svg)
+
+`TLS_CA_BUNDLE` is the one documented CA variable. Point it at a single PEM file containing the certificates your environment needs to trust, and KryptoVault validates it at boot: the file must exist, be readable, and contain at least one certificate, or the process exits with a clear error.
+
+The variable is then fanned out automatically to the trust stores of every outbound library the instance uses:
+
+| Target | Trusts traffic for |
+|---|---|
+| `REQUESTS_CA_BUNDLE` | The HTTP client used for Remote CA, Remote DNS, Slack, and control-plane calls |
+| `SSL_CERT_FILE` | Python's OpenSSL trust store (library defaults) |
+| `AWS_CA_BUNDLE` | The AWS SDK (cloud connectors, KMS protection keys, S3 event forwarding) |
+| `CURL_CA_BUNDLE` | curl-based tooling |
+| `MONGO_TLS_CA_FILE` | The MongoDB connection |
+| `REDIS_SSL_CA_FILE` | The Redis connection |
+
+The fan-out uses defaults only: if you set any of the six target variables explicitly, your value is used and `TLS_CA_BUNDLE` never overwrites it. That is what makes **split trust** work. Two common patterns:
+
+- An intercepting proxy inspects egress (its root CA goes in `TLS_CA_BUNDLE`), while the databases use your internal CA (set `MONGO_TLS_CA_FILE` and `REDIS_SSL_CA_FILE` explicitly).
+- MongoDB Atlas on the public CA chain while everything else is internal: set `MONGO_TLS_CA_FILE` to the Atlas CA and keep the bundle internal.
+
+## Behavior defaults
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `HTTP_TIMEOUT` | 30s | Read timeout on outbound calls |
+| `HTTP_CONNECT_TIMEOUT` | 5s | Connect timeout |
+| `HTTP_MAX_RETRIES` | 3 | Retries on failed connections and 5xx responses |
+| `HTTP_MAX_RETRY_AFTER` | 60s | Cap on server-controlled retry delays |
+| `HTTP_TLS_VERIFY` | true | Certificate verification on outbound calls |
+| `HTTP_USER_AGENT` | `KryptoVault/<version>` | Identifies the instance to services you allowlist |
+| `HTTP_POOL_CONNECTIONS` / `HTTP_POOL_MAXSIZE` | 10 / 10 | Connection pool sizing |
+
+<Warning>
+`HTTP_TLS_VERIFY=false` disables certificate verification on the instance's HTTP calls. It exists for lab environments only. The AWS SDK, MongoDB, and Redis connections keep verifying their certificates regardless.
+</Warning>
+
+The outbound user agent is stable and versioned (`KryptoVault/1.14`, for example), which makes allowlisting straightforward at your proxy or firewall.
+
+## Related
+
+<CardGroup cols={3}>
+  <Card title="Gateways" icon="network-wired" href="/system/gateways">
+    Proxy connections for scans and deployments into unreachable networks.
+  </Card>
+  <Card title="Configuration reference" icon="sliders" href="/deployment/config-parameters">
+    Every variable, its default, and what it controls.
+  </Card>
+  <Card title="Hardening" icon="screwdriver-wrench" href="/security/hardening">
+    TLS verification settings and the operator checklist.
+  </Card>
+</CardGroup>
