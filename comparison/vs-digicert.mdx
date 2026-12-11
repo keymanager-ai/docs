@@ -3,63 +3,91 @@ title: "KryptoVault vs DigiCert"
 description: "A single-tenant, self-hostable certificate and secrets platform compared with DigiCert Trust Lifecycle Manager."
 ---
 
-DigiCert is a premium public CA with a strong reputation in enterprise TLS, and Trust Lifecycle Manager (TLM) is its platform for discovering and managing certificates across an estate. DigiCert has also been one of the most visible voices on post-quantum readiness in the industry.
-
-KryptoVault does not compete with DigiCert the CA. It competes for the management layer: the platform that knows about every certificate you have, who issued it, whether it is compliant, and what happens when it expires. This page compares the two across experience, features, architecture, and cost.
+DigiCert is a premium public CA with a strong enterprise reputation, and Trust Lifecycle Manager (TLM) is its platform for discovering and managing certificates across an estate. DigiCert has also been one of the most visible voices on post-quantum readiness. KryptoVault does not compete with DigiCert the CA. It competes for the management layer: the platform that knows about every certificate you have, who issued it, and what happens when it expires.
 
 <Note>
 DigiCert capabilities reflect publicly available positioning as of December 2026. Verify details with the vendor before deciding.
 </Note>
 
+## Where KryptoVault wins
+
+<CardGroup cols={2}>
+  <Card title="Estate dashboards" icon="gauge-high" href="/certificates/overview">
+    Google 90-day and Apple 47-day policy scores, risk tiles, and drill-downs. TLM presents inventory health well, but the deadlines your estate is racing get no scoring.
+  </Card>
+  <Card title="PQC on the inventory, today" icon="atom" href="/certificates/monitoring">
+    KryptoVault detects PQ algorithms and ML-DSA and SLH-DSA key OIDs in your existing certificates and reports secure-versus-vulnerable coverage now. DigiCert's PQ strength is on the issuance side.
+  </Card>
+  <Card title="AI certificate summaries" icon="wand-magic-sparkles" href="/system/ai-gateway">
+    A 0-100 health score and remediation roadmap on any certificate, on demand. No equivalent in TLM.
+  </Card>
+  <Card title="Self-hosted" icon="server" href="/deployment/self-hosted">
+    Signed containers in your own environment or air-gapped. TLM is SaaS-only.
+  </Card>
+  <Card title="Single-tenant by design" icon="shield-halved" href="/platform/single-tenancy">
+    A dedicated instance with your own databases. TLM is multi-tenant SaaS.
+  </Card>
+  <Card title="Flat per-instance pricing" icon="tags" href="/deployment/deployment-models">
+    One license, no per-certificate tiers or separately priced modules.
+  </Card>
+</CardGroup>
+
 ## Experience
 
-TLM is one of the more polished enterprise CLM interfaces, and DigiCert's post-quantum messaging is genuinely ahead of most of the market. Its dashboards present inventory health and discovery coverage well.
-
-KryptoVault's dashboards push further on two fronts. First, policy scoring: Google 90-day and Apple 47-day compliance are scored out of 10 with bucketed spans, because those vendor policies are the deadline your estate is actually racing. Second, per-certificate AI summaries: a health score from 0 to 100, risk highlights, and a remediation roadmap generated on demand using your own AI provider key. Every dashboard tile drills into the filtered list behind the number.
-
-On post-quantum specifically, DigiCert's strength is issuance-side: preparing customers to issue PQ certificates and navigate the transition. KryptoVault's strength is inventory-side: it already detects post-quantum signature algorithms and ML-DSA and SLH-DSA key OIDs in your existing certificates, flags PQ-vulnerable keys and signatures, and reports secure-versus-vulnerable coverage across the estate today. Both matter; the second tells you the size of your problem before you issue anything.
+| What you see daily | KryptoVault | DigiCert TLM |
+|---|---|---|
+| Policy compliance | Google 90-day and Apple 47-day scores, bucketed, drill-down | No equivalent scoring |
+| Risk surfacing | 6 risk and 7 non-standard categories, every tile clickable | Inventory health and discovery coverage |
+| Certificate triage | AI summary with 0-100 health score and remediation roadmap | Manual review |
+| Expiry view | Calendar by day, week, month, year | Inventory reports |
 
 ## Features
 
+★ marks capabilities DigiCert does not offer.
+
 | Capability | KryptoVault | DigiCert |
 |---|---|---|
-| Self-hosted deployment | Yes. Signed container images, air-gap capable | No. TLM is SaaS-only |
-| Single-tenant isolation | Yes. Every deployment is a dedicated instance | No. Multi-tenant SaaS |
-| Browser policy dashboards (Google 90-day, Apple 47-day) | Yes, with score buckets and drill-down | No equivalent scoring |
-| Post-quantum readiness | Per-certificate PQ detection, coverage report, dashboard share | Partial. PQ focus on issuance and transition programs |
-| AI-assisted certificate summaries | Yes (health score, remediation roadmap) | No |
-| Agentless discovery | Network, domain, Cloudflare, Route 53, cloud connectors, CT logs | Partial. Sensor-based discovery |
-| Automated ACME DNS-01 renewal | Yes, including automatic challenge records via managed DNS connections | Yes, via ACME and integrations |
-| SSH deployment automation | Native, with pre and post commands and automatic backups | Partial. Typically via integrations |
-| Scoped integration API | Service accounts with 7 scoped permissions, OAuth2 client credentials | Yes |
-| Native secrets management | Vaults with versioning, ACLs, and response wrapping | No |
-
-Both platforms take automation seriously and both integrate well with the ACME ecosystem. The practical difference is scope: DigiCert's platform is centered on certificates it and other CAs issue, while KryptoVault treats self-signed, internal, and private-CA certificates as first-class citizens of the same inventory, and adds a full secrets manager alongside.
+| ★ Self-hosted deployment | Yes, air-gap capable | No (TLM is SaaS-only) |
+| ★ Single-tenant isolation | Yes | No (multi-tenant SaaS) |
+| ★ Browser policy dashboards | Yes | No |
+| ★ AI-assisted certificate summaries | Yes | No |
+| ★ Agentless discovery | Network, domain, cloud, CT logs | Partial (sensor-based) |
+| ★ Native secrets management | Vaults with versioning and response wrapping | No |
+| Automated ACME DNS-01 renewal | Yes | Yes |
+| SSH deployment automation | Native, with pre and post commands | Partial (via integrations) |
+| Scoped integration API | Service accounts, 7 permissions | Yes |
+| Post-quantum readiness | Per-certificate detection, coverage report | Partial (issuance-side focus) |
 
 ## Architecture
 
-TLM is a multi-tenant SaaS platform with deployed sensors for discovery and automation. Your certificate metadata is in DigiCert's infrastructure; the sensors act inside your network.
+| | KryptoVault | DigiCert TLM |
+|---|---|---|
+| Form | 2 signed container images, stateless | Multi-tenant SaaS platform |
+| Tenancy | Single-tenant, always | Multi-tenant |
+| Data location | Your MongoDB, your network | DigiCert's infrastructure |
+| Footprint where certs live | None (scans reach out) | Deployed sensors |
+| Upgrade | Recreate containers | Vendor-managed |
 
-KryptoVault runs as two signed, stateless container images with your MongoDB and your Redis. Self-hosted in your own environment or delivered as a managed dedicated instance, every deployment is single-tenant, with your data in your database and your [event trail](/system/events-audit) on your infrastructure. Background jobs run in horizontally scalable workers, upgrades are container recreations, and the whole thing can run air-gapped with a license check as the only outbound call. The [architecture](/get-started/architecture-advanced) page has the full component map.
-
-DigiCert's SaaS model is the right choice for teams that want zero operational footprint. The trade is architectural control: with KryptoVault, there is no shared surface, no shared database, and no question about where your private keys and secrets live. See [data residency](/security/data-residency).
+DigiCert's SaaS model suits teams that want zero operational footprint. The trade is architectural control: with KryptoVault there is no shared surface and no question about where your private keys and secrets live. See [data residency](/security/data-residency).
 
 ## Cost
 
-KryptoVault is licensed **per instance**: one fee covering discovery, dashboards, renewal, deployment automation, secrets, and the Agent API, with no per-certificate tiers.
+| | KryptoVault | DigiCert TLM |
+|---|---|---|
+| License model | Per instance | Per engagement |
+| Scales with | Nothing (flat as the estate grows) | Per certificate, with modules |
+| Typical shape | One fee covering the full platform | Premium per-cert pricing plus discovery and automation modules |
 
-DigiCert is a premium-priced CA, and TLM is typically licensed per certificate with modules for discovery and automation, quoted per engagement.
-
-The rule of thumb: with DigiCert you are paying CA prices for CA-grade assurance on issued certificates, and the management platform follows the certificates. With KryptoVault the platform is the product, the license is flat regardless of estate size, and certificates from any issuer (DigiCert included) are managed with the same first-class treatment.
+Rule of thumb: with DigiCert you pay CA prices for CA-grade assurance, and the platform follows the certificates. KryptoVault makes the platform the product, flat regardless of estate size, with certificates from any issuer (DigiCert included) managed equally.
 
 <CardGroup cols={3}>
   <Card title="Architecture" icon="microscope" href="/get-started/architecture-advanced">
-    See the full component map behind the comparison.
+    The full component map.
   </Card>
   <Card title="Dashboards" icon="gauge-high" href="/certificates/overview">
-    The policy scores, risk tiles, and drill-downs in detail.
+    Policy scores and risk tiles in detail.
   </Card>
   <Card title="Self-hosting" icon="server" href="/deployment/self-hosted">
-    The install runbook, from artifact verification to first login.
+    The install runbook.
   </Card>
 </CardGroup>
