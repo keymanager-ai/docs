@@ -3,7 +3,7 @@ title: "List certificates"
 description: "List and filter the shared certificate inventory with search, expiry, lifecycle, store, and key-algorithm filters."
 ---
 
-Returns a page of the certificate inventory — the same shared inventory the KryptoVault UI reads — with search, filtering, sorting, and summary counters. Use it to drive expiry dashboards, find a certificate by serial number or fingerprint, or locate the `certificate_id` you pass to [Get a certificate](/api-reference/certificates/get-certificate).
+Returns a page of the certificate inventory (the same shared inventory the KryptoVault UI reads) with search, filtering, sorting, and summary counters. Use it to drive expiry dashboards, find a certificate by serial number or fingerprint, or locate the `certificate_id` you pass to [Get a certificate](/api-reference/certificates/get-certificate).
 
 This endpoint is read-only: it never writes audit events or modifies certificate data.
 
@@ -11,7 +11,7 @@ This endpoint is read-only: it never writes audit events or modifies certificate
 GET /api/v1/agent/certificate
 ```
 
-**Auth:** `agent:certificate:read` — see [Authentication](/api-reference/authentication) for obtaining a token and the full scope list.
+**Auth:** `agent:certificate:read`. See [Authentication](/api-reference/authentication) for obtaining a token and the full scope list.
 
 ## Request
 
@@ -23,24 +23,24 @@ Filters (inside the [`request_body`](/api-reference/conventions) query object):
 |---|---|---|---|
 | `page` | integer | `1` | Page number, ≥ 1 |
 | `limit` | integer | `10` | Page size; values above 100 are clamped to 100 |
-| `search` | string | — | Case-insensitive search across issuer and subject names, SAN values, serial number (hex), SHA-256 fingerprint, tags, certificate store names, and the certificate's unique identifier |
-| `expiry_date` | string | — | `YYYY-MM-DD` — only certificates that expired on or before this date (inclusive) |
-| `expiry_date_start` | string | — | `YYYY-MM-DD` — inclusive lower bound of a Not After window |
-| `expiry_date_end` | string | — | `YYYY-MM-DD` — inclusive upper bound of a Not After window |
-| `issuer_types` | string or array | — | `public_ca`, `private_ca`, `self_signed` |
-| `certificate_levels` | string or array | — | `DV`, `OV`, `EV` |
-| `chain_validity` | string | — | `"true"` or `"false"` — the chain validation verdict |
-| `expiry` | string | — | `"true"` (already expired) or `"false"` (not expired) |
-| `private_key` | string | — | `"true"` or `"false"` — whether a private key is stored for the certificate |
-| `store` | string or array | — | Certificate store ids, comma-separated or as a JSON array |
-| `lifecycle` | string or array | — | Lifecycle stage: `discover`, `generate`, `enroll`, `renewal`, `revocation` |
-| `key_algorithm` | string or array | — | Public key algorithm, e.g. `RSA`, `EC` |
-| `key_size` | string or array | — | Key size in bits, e.g. `2048`, `3072` |
-| `signature_algorithm` | string or array | — | Signature algorithm, e.g. `SHA256` |
+| `search` | string | none | Case-insensitive search across issuer and subject names, SAN values, serial number (hex), SHA-256 fingerprint, tags, certificate store names, and the certificate's unique identifier |
+| `expiry_date` | string | none | `YYYY-MM-DD`: only certificates that expired on or before this date (inclusive) |
+| `expiry_date_start` | string | none | `YYYY-MM-DD`: inclusive lower bound of a Not After window |
+| `expiry_date_end` | string | none | `YYYY-MM-DD`: inclusive upper bound of a Not After window |
+| `issuer_types` | string or array | none | `public_ca`, `private_ca`, `self_signed` |
+| `certificate_levels` | string or array | none | `DV`, `OV`, `EV` |
+| `chain_validity` | string | none | `"true"` or `"false"`: the chain validation verdict |
+| `expiry` | string | none | `"true"` (already expired) or `"false"` (not expired) |
+| `private_key` | string | none | `"true"` or `"false"`: whether a private key is stored for the certificate |
+| `store` | string or array | none | Certificate store ids, comma-separated or as a JSON array |
+| `lifecycle` | string or array | none | Lifecycle stage: `discover`, `generate`, `enroll`, `renewal`, `revocation` |
+| `key_algorithm` | string or array | none | Public key algorithm, e.g. `RSA`, `EC` |
+| `key_size` | string or array | none | Key size in bits, e.g. `2048`, `3072` |
+| `signature_algorithm` | string or array | none | Signature algorithm, e.g. `SHA256` |
 | `sort_by` | string | `modified_at` | One of `issuer_common_name`, `issuer_organization`, `subject_common_name`, `subject_organization`, `created_at`, `modified_at` |
 | `sort_order` | string | `desc` | `asc` or `desc` |
 
-Multi-value filters accept a single value, a comma-separated string, or a JSON array — for example `{"issuer_types": ["public_ca", "private_ca"]}`. Boolean-valued filters take the strings `"true"` / `"false"` (see [Conventions](/api-reference/conventions)).
+Multi-value filters accept a single value, a comma-separated string, or a JSON array, for example `{"issuer_types": ["public_ca", "private_ca"]}`. Boolean-valued filters take the strings `"true"` / `"false"` (see [Conventions](/api-reference/conventions)).
 
 ## Response
 
@@ -143,7 +143,7 @@ Multi-value filters accept a single value, a comma-separated string, or a JSON a
 ```
 
 <ResponseField name="data.records" type="array">
-One entry per certificate on the current page. Each entry is the certificate document, serialized — see the record fields below.
+One entry per certificate on the current page. Each entry is the certificate document, serialized. See the record fields below.
 </ResponseField>
 
 <ResponseField name="data.records[]._id" type="string">
@@ -171,7 +171,7 @@ True once this certificate has been superseded by a renewal. `is_revoked` marks 
 </ResponseField>
 
 <ResponseField name="data.records[].metadata" type="object">
-`created_at` / `modified_at` timestamps with `created_by` / `modified_by` resolved to display names — the service account name for agent-discovered certificates.
+`created_at` / `modified_at` timestamps with `created_by` / `modified_by` resolved to display names (the service account name for agent-discovered certificates).
 </ResponseField>
 
 <ResponseField name="data.counters" type="object">
@@ -179,11 +179,11 @@ Inventory totals: `total_certificates`, `valid_certificates`, `expiring_in_30d_c
 </ResponseField>
 
 <ResponseField name="data.pagination" type="object">
-The standard pagination block — `page`, `limit`, `total_records`, `total_pages`.
+The standard pagination block: `page`, `limit`, `total_records`, `total_pages`.
 </ResponseField>
 
 <Note>
-`counters` are computed over **all** non-deleted certificates in the instance, ignoring `search` and every filter. A filtered query that matches 3 certificates can still report `total_certificates: 148` — that is by design, so dashboards can show totals and a filtered page in one call.
+`counters` are computed over **all** non-deleted certificates in the instance, ignoring `search` and every filter. A filtered query that matches 3 certificates can still report `total_certificates: 148`. That is by design, so dashboards can show totals and a filtered page in one call.
 </Note>
 
 ## Errors
@@ -193,7 +193,7 @@ The standard pagination block — `page`, `limit`, `total_records`, `total_pages
 | 400 | `request_body` is not valid JSON or not an object, `page`/`limit` is not an integer, or a date filter is malformed |
 | 401 | Missing, expired, or invalid token |
 | 403 | Token lacks `agent:certificate:read` |
-| 500 | `Error listing certificates: …` — retry with backoff and quote `meta.trace_id` if it persists |
+| 500 | `Error listing certificates: …`; retry with backoff and quote `meta.trace_id` if it persists |
 
 See [Errors](/api-reference/errors) for the common catalog.
 
@@ -245,4 +245,4 @@ curl -G "https://<your-api-host>/api/v1/agent/certificate" \
 }
 ```
 
-To filter to certificates your agent discovered, add `"lifecycle": "discover"` — those are the chains submitted through [Discover certificates](/api-reference/certificates/discover-certificates). For an expiry sweep, query with an `expiry_date_end` window 30 days out and track `counters.expiring_in_30d_certificates` between runs.
+To filter to certificates your agent discovered, add `"lifecycle": "discover"`; those are the chains submitted through [Discover certificates](/api-reference/certificates/discover-certificates). For an expiry sweep, query with an `expiry_date_end` window 30 days out and track `counters.expiring_in_30d_certificates` between runs.

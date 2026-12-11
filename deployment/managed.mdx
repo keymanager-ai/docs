@@ -3,9 +3,9 @@ title: "Managed dedicated instance"
 description: "How KryptoVault operates your dedicated instance, what you provide, and how upgrades and licensing work."
 ---
 
-With the managed model, KryptoVault operates your dedicated instance end to end: the API, background workers, frontend, MongoDB, and Redis/Valkey all run on dedicated infrastructure provisioned for your instance. Nothing is shared with other customers — no shared databases, no shared application instances, no shared caches. You choose where the instance runs, and you keep administrative control of the application itself.
+With the managed model, KryptoVault operates your dedicated instance end to end: the API, background workers, frontend, MongoDB, and Redis/Valkey all run on dedicated infrastructure provisioned for your instance. Nothing is shared with other customers: no shared databases, no shared application instances, no shared caches. You choose where the instance runs, and you keep administrative control of the application itself.
 
-Your responsibilities stay at the edges: the DNS domain, TLS termination, and network access for your users. Everything between those edges — provisioning, configuration, day-to-day operation, and coordinated upgrades — is handled by KryptoVault.
+Your responsibilities stay at the edges: the DNS domain, TLS termination, and network access for your users. Everything between those edges (provisioning, configuration, day-to-day operation, and coordinated upgrades) is handled by KryptoVault.
 
 <Note>
   This is a dedicated instance, not a slot on shared infrastructure. Unlike shared SaaS platforms, your MongoDB database and Redis/Valkey instance are provisioned per customer, and no other customer's workload can touch them.
@@ -15,9 +15,9 @@ Your responsibilities stay at the edges: the DNS domain, TLS termination, and ne
 
 Each managed instance runs on infrastructure dedicated to a single customer:
 
-- **Dedicated containers** — your API, worker, and frontend containers serve only your instance.
-- **Dedicated MongoDB** — your certificates, vaults, secrets, users, and settings live in a database no other instance can reach.
-- **Dedicated Redis/Valkey** — sessions, rate limits, and the task queue are isolated to your instance.
+- **Dedicated containers**: your API, worker, and frontend containers serve only your instance.
+- **Dedicated MongoDB**: your certificates, vaults, secrets, users, and settings live in a database no other instance can reach.
+- **Dedicated Redis/Valkey**: sessions, rate limits, and the task queue are isolated to your instance.
 
 You choose the region or geolocation for the infrastructure at provisioning time, and the databases stay in it. See [data residency](/security/data-residency) for how location commitments are handled.
 
@@ -30,7 +30,7 @@ You choose the region or geolocation for the infrastructure at provisioning time
 | Frontend | Runs the frontend container (nginx on port 8080) serving the static application |
 | MongoDB | Provisions and operates the dedicated database cluster |
 | Redis/Valkey | Provisions and operates the dedicated cache and task queue |
-| Monitoring | Optional error monitoring via Sentry — enabled only if you opt in and provide the Sentry project |
+| Monitoring | Optional error monitoring via Sentry (enabled only if you opt in and provide the Sentry project) |
 
 Your data stays in your chosen region. In-product activity by your own users and service accounts is recorded in the [audit trail](/system/events-audit).
 
@@ -38,9 +38,9 @@ Your data stays in your chosen region. In-product activity by your own users and
 
 Your instance is reachable by your users only through the edges you control:
 
-- **DNS records and domain** — you own the domain and create the records that point to your instance, for example `kv.example.com` for the frontend and `kv-api.example.com` for the API.
-- **TLS at the edge** — TLS is terminated in front of the API and frontend. If your security policy requires certificates from your own PKI, you provide them for the edge.
-- **Firewall access** — you decide which networks and users can reach your instance, and which outbound destinations the instance may contact.
+- **DNS records and domain**: you own the domain and create the records that point to your instance, for example `kv.example.com` for the frontend and `kv-api.example.com` for the API.
+- **TLS at the edge**: TLS is terminated in front of the API and frontend. If your security policy requires certificates from your own PKI, you provide them for the edge.
+- **Firewall access**: you decide which networks and users can reach your instance, and which outbound destinations the instance may contact.
 
 ## Upgrades
 
@@ -48,7 +48,7 @@ KryptoVault schedules and coordinates upgrades with you: releases are planned, c
 
 The in-product [Diagnostics](/system/diagnostics) page shows your current application versions next to the latest released versions, so you can confirm at any time whether your instance is aligned with the current release. That comparison data comes from the control plane license check described below.
 
-For what an upgrade involves technically — recreating containers against the same MongoDB and Redis/Valkey, and re-running the idempotent install steps — see [upgrades](/deployment/upgrades).
+For what an upgrade involves technically (recreating containers against the same MongoDB and Redis/Valkey, and re-running the idempotent install steps), see [upgrades](/deployment/upgrades).
 
 ## Licensing
 
@@ -56,7 +56,7 @@ Every instance, managed or self-hosted, validates a license key at startup and p
 
 - The instance makes an outbound `GET` request to the control plane with your license key and current version metadata. The result is cached in Redis for a configurable TTL (default 600 seconds).
 - The control plane is a stateless service used only for license validation and in-product bug reports. It collects no telemetry about your certificates, secrets, or usage.
-- If the control plane is unreachable, your instance keeps running — an unreachable control plane never blocks startup or normal operation. License data simply goes stale until connectivity returns.
+- If the control plane is unreachable, your instance keeps running: an unreachable control plane never blocks startup or normal operation. License data simply goes stale until connectivity returns.
 - License keys are masked in the UI and in logs.
 
 The full set of control-plane settings is documented in [configuration parameters](/deployment/config-parameters).

@@ -3,7 +3,7 @@ title: "CSR issuance"
 description: "Generate, upload, sign, and import certificate signing requests, and track each CSR through its state machine from created to imported."
 ---
 
-A certificate signing request (CSR) is the path by which a certificate is **issued from KryptoVault**: you create or upload a CSR, sign it — self-signed or through a [Remote CA](/certificates/remote-ca) — and import the resulting certificate into the [certificate inventory](/certificates/overview).
+A certificate signing request (CSR) is the path by which a certificate is **issued from KryptoVault**: you create or upload a CSR, sign it (self-signed or through a [Remote CA](/certificates/remote-ca)) and import the resulting certificate into the [certificate inventory](/certificates/overview).
 
 Every CSR carries a status log: each state transition is recorded with the actor, timestamp, and remarks, so the full processing history of a request stays visible on the CSR detail view. CSRs created through the [self-service portal](/certificates/self-service) enter this same workflow after an administrator approves the request.
 
@@ -37,11 +37,11 @@ A CSR can only be signed once. A signed CSR cannot be cancelled, and a CSR in `v
 
 KryptoVault generates a fresh key pair and CSR from the values you supply, and returns the CSR PEM together with the matching **unencrypted PKCS#8 private key**. When the certificate settings' `csr_auto_save` option is enabled, the generated CSR and key are also saved as a CSR record owned by the requesting user.
 
-**Subject DN** — a common name (CN) is required; country, state, locality, organization, organization unit, and email are optional. Country must be a two-letter code.
+**Subject DN**: a common name (CN) is required; country, state, locality, organization, organization unit, and email are optional. Country must be a two-letter code.
 
-**Subject alternative names** — DNS names or IP addresses. DNS entries are IDNA-normalized, and a common name that is itself a valid DNS name is merged into the DNS SAN list.
+**Subject alternative names**: DNS names or IP addresses. DNS entries are IDNA-normalized, and a common name that is itself a valid DNS name is merged into the DNS SAN list.
 
-**Key and signature** — choose the key type and parameters:
+For **key and signature**, choose the key type and parameters:
 
 | Option | Values |
 |---|---|
@@ -49,13 +49,13 @@ KryptoVault generates a fresh key pair and CSR from the values you supply, and r
 | EC curve | P-256 (`secp256r1`), P-384 (`secp384r1`), P-521 (`secp521r1`), or `secp256k1` |
 | Hash algorithm | SHA-256, SHA-384, or SHA-512 |
 
-**Extensions** — key usage (with a critical flag, on by default), extended key usage (with a critical flag, off by default), and basic constraints (CA flag plus optional path length). Key usages cover digital signature, content commitment, key encipherment, data encipherment, key agreement, certificate signing, CRL signing, and encipher/decipher only; encipher-only and decipher-only require key agreement.
+**Extensions**: key usage (with a critical flag, on by default), extended key usage (with a critical flag, off by default), and basic constraints (CA flag plus optional path length). Key usages cover digital signature, content commitment, key encipherment, data encipherment, key agreement, certificate signing, CRL signing, and encipher/decipher only; encipher-only and decipher-only require key agreement.
 
 ## Upload an external CSR
 
-A CSR generated outside KryptoVault — by OpenSSL, a load balancer, or another tool — can be imported directly. The PEM is parsed and its self-signature is verified, and the subject, SANs, and extensions are extracted into the CSR record. A common name is required.
+A CSR generated outside KryptoVault (by OpenSSL, a load balancer, or another tool) can be imported directly. The PEM is parsed and its self-signature is verified, and the subject, SANs, and extensions are extracted into the CSR record. A common name is required.
 
-An optional private key can be attached at upload, with password support. The key is accepted only if its public key matches the CSR's — for both RSA and EC keys.
+An optional private key can be attached at upload, with password support. The key is accepted only if its public key matches the CSR's, for both RSA and EC keys.
 
 <Warning>
 Only **RSA and EC** keys are accepted. CSRs carrying Ed25519, Ed448, or DSA keys are rejected at upload.
@@ -70,7 +70,7 @@ Signing offers two paths, selected when the order is created:
 | **Self-signed** | KryptoVault issues the certificate immediately using the CSR's stored private key, which must be present. You choose the validity in days. The resulting certificate copies the CSR's subject, SANs, and extensions (adding defaults for basic constraints, key usage, and subject key identifier when absent). The CSR moves straight to `signed`. |
 | **Remote CA order** | An order is placed with a [Remote CA](/certificates/remote-ca): ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI. ACME providers return challenges and the CSR moves to `submitted`; HashiCorp Vault PKI signs synchronously and the CSR moves directly to `signed`. |
 
-Only one active order can exist per CSR at a time. Attempting to place a new order while one is active — or to sign an already-signed CSR — is rejected.
+Only one active order can exist per CSR at a time. Attempting to place a new order while one is active (or to sign an already-signed CSR) is rejected.
 
 ## Complete the ACME challenge
 
@@ -80,8 +80,8 @@ For ACME orders, the returned challenges must be answered before the order is fi
   <Tab title="DNS-01">
     KryptoVault gives you the `_acme-challenge` TXT record name and value to create in your DNS. Two ways to satisfy it:
 
-    - **Manual** — create the TXT record yourself in your DNS provider, then validate from KryptoVault. Validation looks up the TXT record through the instance's configured DNS resolver and compares it with the expected value.
-    - **DNS push** — pick a [Remote DNS](/certificates/remote-dns) connection whose selected domains cover the challenge domain (KryptoVault recommends the matching connections). KryptoVault upserts the `_acme-challenge` TXT record with a 300-second TTL, then validates it via the configured DNS resolver.
+    - **Manual**: create the TXT record yourself in your DNS provider, then validate from KryptoVault. Validation looks up the TXT record through the instance's configured DNS resolver and compares it with the expected value.
+    - **DNS push**: pick a [Remote DNS](/certificates/remote-dns) connection whose selected domains cover the challenge domain (KryptoVault recommends the matching connections). KryptoVault upserts the `_acme-challenge` TXT record with a 300-second TTL, then validates it via the configured DNS resolver.
   </Tab>
   <Tab title="HTTP-01">
     Serve the key authorization at `http://<domain>/.well-known/acme-challenge/<token>`. KryptoVault validates by fetching that URL and comparing the response body.
@@ -115,16 +115,16 @@ Importing turns the signed CSR into a managed certificate:
 
 ## Housekeeping
 
-**Templates** — reusable default values for subject, SANs, key, hash, and extensions, configured under certificate settings. A new template can be prefilled from an existing certificate's values. Templates are immutable: delete and recreate a template to change it (deleting unlinks it from any CSR that references it).
+**Templates** are reusable default values for subject, SANs, key, hash, and extensions, configured under certificate settings. A new template can be prefilled from an existing certificate's values. Templates are immutable: delete and recreate a template to change it (deleting unlinks it from any CSR that references it).
 
-**Tags and owner** — a CSR supports tags and at most one owner, recorded on the CSR and carried into inventory defaults at import.
+**Tags and owner**: a CSR supports tags and at most one owner, recorded on the CSR and carried into inventory defaults at import.
 
-**Soft delete and restore** — deleting a CSR moves it to the [recycle bin](/system/recycle-bin), where it can be restored. Deletion is refused while the status is `validating`.
+**Soft delete and restore**: deleting a CSR moves it to the [recycle bin](/system/recycle-bin), where it can be restored. Deletion is refused while the status is `validating`.
 
-**Daily reconciliation** — at 03:45 UTC each day, a reconciliation resets CSRs stuck in `imported` back to `signed` when their linked certificate no longer exists, so a CSR never reports a certificate that is gone.
+**Daily reconciliation**: at 03:45 UTC each day, a reconciliation resets CSRs stuck in `imported` back to `signed` when their linked certificate no longer exists, so a CSR never reports a certificate that is gone.
 
-**CSR validation settings** — an administrator can restrict which RSA key sizes, EC curves, and signature algorithms are accepted, for both generated and uploaded CSRs. The rules are off by default; when enabled, a CSR that falls outside the allowed lists is rejected with the valid options listed.
+**CSR validation settings** let an administrator restrict which RSA key sizes, EC curves, and signature algorithms are accepted, for both generated and uploaded CSRs. The rules are off by default; when enabled, a CSR that falls outside the allowed lists is rejected with the valid options listed.
 
 <Note>
-The CSR record is the **request lifecycle**. Once imported, the certificate itself is managed through the inventory and its own lifecycle — see [inventory and private keys](/certificates/inventory-private-keys).
+The CSR record is the **request lifecycle**. Once imported, the certificate itself is managed through the inventory and its own lifecycle (see [inventory and private keys](/certificates/inventory-private-keys)).
 </Note>

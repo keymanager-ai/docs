@@ -1,9 +1,9 @@
 ---
-title: "Events & Audit Trail"
-description: "Browse, filter, and retain the event trail your instance records — 186 event codes across auth, audit, activity, and system categories."
+title: "Events and audit"
+description: "Browse, filter, and retain the event trail your instance records: 186 event codes across auth, audit, activity, and system categories."
 ---
 
-KryptoVault records an event for every meaningful action in the instance — sign-ins, configuration changes, certificate views, background job runs — into one searchable trail. **Events & Audit** is where you investigate that trail: filter it, drill into a single event, control how long events are kept, and forward them elsewhere.
+KryptoVault records an event for every meaningful action in the instance (sign-ins, configuration changes, certificate views, background job runs) into one searchable trail. **Events & Audit** is where you investigate that trail: filter it, drill into a single event, control how long events are kept, and forward them elsewhere.
 
 The instance registers **186 event codes** across four categories. **106 of them are notifiable**, meaning they can drive [notification policies](/system/notifications).
 
@@ -11,18 +11,18 @@ The instance registers **186 event codes** across four categories. **106 of them
 
 | Category | Records | Notable fields |
 |---|---|---|
-| `audit` | Configuration and settings changes — every change records a change type of create, update, delete, or read, plus a diff of what changed | Resource type, resource ID, change type, redacted change diff |
+| `audit` | Configuration and settings changes: every change records a change type of create, update, delete, or read, plus a diff of what changed | Resource type, resource ID, change type, redacted change diff |
 | `auth` | Logins, logouts, MFA, and password events | Action, status (success or failure), MFA usage, IP address |
 | `activity` | Non-CRUD actions: PEM views, report exports, DNS pushes, key fetches, connection tests | Resource, resource type, node context |
 | `system` | Background worker events: scheduled runs, health checks, task failures | Source, node context |
 
-Audit events carry a redacted diff of the changed fields — sensitive values are masked before the event is stored, so the trail shows *that* a credential changed without recording the new value.
+Audit events carry a redacted diff of the changed fields. Sensitive values are masked before the event is stored, so the trail shows *that* a credential changed without recording the new value.
 
 Every event carries a severity of `low`, `medium`, `high`, or `critical`, a UTC timestamp, and the actor (user or service account name, type, source IP, and user agent where applicable).
 
 ## The event catalog
 
-The full catalog of registered event codes — code, category, severity, and description for each — is browsable in-product from the Events area, so you can answer "what exactly does this code mean?" without leaving the instance. The same catalog feeds the event-code filter and the notifiable-code picker used by [notification policies](/system/notifications).
+The full catalog of registered event codes (code, category, severity, and description for each) is browsable in-product from the Events area, so you can answer "what exactly does this code mean?" without leaving the instance. The same catalog feeds the event-code filter and the notifiable-code picker used by [notification policies](/system/notifications).
 
 ## Listing and filtering
 
@@ -38,30 +38,30 @@ Results are paginated and sortable, defaulting to newest first.
 
 ## Event details
 
-Selecting an event opens its full record: code, severity, timestamp, category, source, actor, message, request ID, and the event-specific details — authentication status and IP for auth events, resource and change details for audit events.
+Selecting an event opens its full record: code, severity, timestamp, category, source, actor, message, request ID, and the event-specific details (authentication status and IP for auth events, resource and change details for audit events).
 
 ## Retention
 
 Retention is configured per category, in days, from the event settings. Retention is disabled by default; when enabled, events older than the configured window are permanently deleted.
 
-- **Changing retention applies immediately** — saving the settings prunes events that are already past the new window.
+- **Changing retention applies immediately**. Saving the settings prunes events that are already past the new window.
 - A daily sweep at **00:30 UTC** deletes events past each category's window.
 - Manual deletion of individual events is possible only when the event-deletion setting is enabled; when it is disabled, delete actions are hidden in the interface.
 
 <Warning>
-Event retention uses permanent deletion — there is no recycle bin for events. Pruned events are gone, and a category left without a retention value is never auto-pruned.
+Event retention uses permanent deletion; there is no recycle bin for events. Pruned events are gone, and a category left without a retention value is never auto-pruned.
 </Warning>
 
 ## Overview dashboard
 
 The events overview summarizes the trail at a glance:
 
-- **KPIs** — total events, per-category counts, and the timestamp of the most recent event
-- **Top event codes** — the most frequent audit, activity, and system codes
-- **Sign-in trend** — successful versus failed sign-ins per day, over a selectable 7-, 30-, or 90-day window
+- **KPIs**: total events, per-category counts, and the timestamp of the most recent event
+- **Top event codes**: the most frequent audit, activity, and system codes
+- **Sign-in trend**: successful versus failed sign-ins per day, over a selectable 7-, 30-, or 90-day window
 
 ## Getting events out of the instance
 
-There is no in-product event export. To land events in an external system — for long-term retention, a SIEM, or downstream automation — configure [remote forwarding](/system/remote-forwarding), which delivers events to Azure Queue Storage or Amazon S3 as they are recorded.
+There is no in-product event export. To land events in an external system (for long-term retention, a SIEM, or downstream automation), configure [remote forwarding](/system/remote-forwarding), which delivers events to Azure Queue Storage or Amazon S3 as they are recorded.
 
 Events can also drive [email and Slack notifications](/system/notifications) as they happen, using the 106 notifiable codes.

@@ -1,5 +1,5 @@
 ---
-title: "Audit & compliance"
+title: "Audit and compliance"
 description: "The event trail and vault access logs: what every category records, how actions are attributed, how evidence is exported, and an honest compliance mapping."
 ---
 
@@ -13,22 +13,22 @@ Events are structured records with a category, a numeric code, and a severity. T
 
 | Category | What it records |
 |---|---|
-| **Auth** | Sign-in attempts and authentication outcomes — action, status, MFA usage, user identity, IP address |
-| **Audit** | Auditable changes to resources — resource identity, change type, and before/after values |
+| **Auth** | Sign-in attempts and authentication outcomes: action, status, MFA usage, user identity, IP address |
+| **Audit** | Auditable changes to resources: resource identity, change type, and before/after values |
 | **Activity** | Platform activity tied to operational execution and node context |
 | **System** | System-level events with source and node context for monitoring and diagnostics |
 
-Configuration changes are tracked with before/after diffs, and sensitive fields in those diffs are redacted — the fact that a value changed is recorded without recording the value itself.
+Configuration changes are tracked with before/after diffs, and sensitive fields in those diffs are redacted; the fact that a value changed is recorded without recording the value itself.
 
-Retention is configured independently per category, and a scheduled cleanup job prunes events past their retention daily. Searching, filtering, and retention settings are covered in [events & audit trail](/system/events-audit).
+Retention is configured independently per category, and a scheduled cleanup job prunes events past their retention daily. Searching, filtering, and retention settings are covered in [events and audit](/system/events-audit).
 
 ## Vault access logs
 
-Vault operations get a second, dedicated log. Every secret read and write — from a human in the UI or from an Agent API service account — records the vault, secret, version, operation, actor, and timestamp. Retention defaults to 30 days.
+Vault operations get a second, dedicated log. Every secret read and write (from a human in the UI or from an Agent API service account) records the vault, secret, version, operation, actor, and timestamp. Retention defaults to 30 days.
 
-Because each entry names the version, the log answers not just "who read this secret" but "who read which value": reads of superseded versions are distinguishable from reads of the current one.
+Because each entry names the version, the log answers both "who read this secret" and "who read which value": reads of superseded versions are distinguishable from reads of the current one.
 
-Each vault also controls its own audit-event emission for successful and failed requests — see [vault access control](/secrets/vault-access-control).
+Each vault also controls its own audit-event emission for successful and failed requests. See [vault access control](/secrets/vault-access-control).
 
 ## Attribution
 
@@ -41,7 +41,7 @@ Three classes of actor, all distinguishable in the records:
 ## Exports and SIEM ingestion
 
 - The events view exports to CSV for evidence packs and offline analysis.
-- Selected event categories can be forwarded continuously to an external destination — Azure Queue or S3 — for SIEM ingestion and retention beyond the instance's own retention window. See [remote forwarding](/system/remote-forwarding).
+- Selected event categories can be forwarded continuously to an external destination (Azure Queue or S3) for SIEM ingestion and retention beyond the instance's own retention window. See [remote forwarding](/system/remote-forwarding).
 
 ## Compliance mapping
 
@@ -52,20 +52,20 @@ The table below maps what KryptoVault provides onto audit workstreams that revie
 | Access reviews | Role assignments per user; user, service-account, and role inventories; sign-in history |
 | Change management | Audit events with before/after values, sensitive fields redacted |
 | Certificate and key governance | The certificate inventory with lifecycle states, expiry monitoring, and CSV report exports |
-| Secret access evidence | Vault access logs — who read or wrote which version, when |
+| Secret access evidence | Vault access logs: who read or wrote which version, when |
 | Incident investigation | Event search and filtering by category, severity, actor, and date; exports; forwarding |
-| Privileged activity | Admin actions — role and permission changes, settings and policy changes — in the same trail as everyone else's |
+| Privileged activity | Admin actions (role and permission changes, settings and policy changes) in the same trail as everyone else's |
 
 <Note>
-This table states what the product provides. It is a capability mapping, not a certification of compliance with any framework — your compliance posture depends on how you configure and operate the instance.
+This table states what the product provides. It is a capability mapping, not a certification of compliance with any framework. Your compliance posture depends on how you configure and operate the instance.
 </Note>
 
 ## Auditing the auditors
 
-KryptoVault's own administration is not exempt from the trail. Actions your administrators take — role and permission changes, settings and policy changes, MFA enablement and disablement, even starting a recurring task from [Diagnostics](/system/diagnostics) — are raised as events like any other action. When a reviewer asks who held administrative power over the instance and how it was used, the answer is in the same event store they are already reading.
+KryptoVault's own administration is not exempt from the trail. Actions your administrators take (role and permission changes, settings and policy changes, MFA enablement and disablement, even starting a recurring task from [Diagnostics](/system/diagnostics)) are raised as events like any other action. When a reviewer asks who held administrative power over the instance and how it was used, the answer is in the same event store they are already reading.
 
 <CardGroup cols={3}>
-  <Card title="Events & audit trail" icon="clipboard-list" href="/system/events-audit">
+  <Card title="Events and audit" icon="clipboard-list" href="/system/events-audit">
     Event types, filters, detail views, and retention settings.
   </Card>
   <Card title="Remote forwarding" icon="share-nodes" href="/system/remote-forwarding">

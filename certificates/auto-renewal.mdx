@@ -3,29 +3,29 @@ title: "Auto-renewal"
 description: "Define rules that renew expiring certificates through their linked Remote CA each day, with DNS-01 challenges answered automatically and every attempt logged."
 ---
 
-**Auto-renewal rules** renew certificates before they expire, without an operator in the loop. A rule selects which certificates to renew (by common name, issuer, store, and Remote CA), picks the key policy for the replacement, and runs daily — placing a renewal order with each certificate's linked [Remote CA](/certificates/remote-ca) and driving it to issuance.
+**Auto-renewal rules** renew certificates before they expire, without an operator in the loop. A rule selects which certificates to renew (by common name, issuer, store, and Remote CA), picks the key policy for the replacement, and runs daily, placing a renewal order with each certificate's linked [Remote CA](/certificates/remote-ca) and driving it to issuance.
 
-Renewal is deliberately narrow: a certificate is only renewed through a Remote CA it is already linked to, and the replacement inherits the certificate's management context. What happens around the renewal — deployment, revocation of the predecessor — stays a separate concern.
+Renewal is narrow by design: a certificate is only renewed through a Remote CA it is already linked to, and the replacement inherits the certificate's management context. What happens around the renewal (deployment, revocation of the predecessor) stays a separate concern.
 
 ## Rule anatomy
 
 | Field | Constraint |
 |---|---|
-| Name | Required, unique, up to 100 characters — letters, numbers, `-`, `_`, `.`, and spaces. |
+| Name | Required, unique, up to 100 characters: letters, numbers, `-`, `_`, `.`, and spaces. |
 | Description | Optional, up to 500 characters. |
 | Enabled | Toggle; disabled rules are skipped by the daily run and cannot be run manually. |
 | Trigger | Days before expiry: **exactly 1, 7, or 30**. A certificate qualifies while it expires within that window. |
 
 ## Filters
 
-Filters select the candidate certificates, and are combined with **AND** — a certificate must match every configured filter:
+Filters select the candidate certificates, and are combined with **AND**. A certificate must match every configured filter:
 
 | Filter | Matches |
 |---|---|
 | Common name regex | Case-insensitive regex against the certificate's common name. |
 | Issuer regex | Case-insensitive regex against the issuer's common name. |
 | Certificate stores | Certificates in any of the selected [stores](/certificates/certificate-stores). |
-| Issuer types | At least one of: public CA, private CA, self-signed. Required — a rule cannot target all types implicitly. |
+| Issuer types | At least one of: public CA, private CA, self-signed. Required; a rule cannot target all types implicitly. |
 | Remote CAs | Certificates linked to any of the selected Remote CAs. |
 
 A candidate must also be expiring within the trigger window and not already marked renewed. Filters left empty simply don't constrain that dimension.
@@ -34,8 +34,8 @@ A candidate must also be expiring within the trigger window and not already mark
 
 The rule chooses how the replacement certificate gets its key:
 
-- **Reuse stored credentials** — the renewal reuses the CSR and key credentials already stored with the certificate. The certificate must have a stored private key, or it is skipped.
-- **Generate a new key** — a fresh key pair is created for the renewal: RSA 2048, 3072, or 4096 bits, or EC P-256/P-384/P-521, signed with SHA-256, SHA-384, or SHA-512.
+- **Reuse stored credentials**: the renewal reuses the CSR and key credentials already stored with the certificate. The certificate must have a stored private key, or it is skipped.
+- **Generate a new key**: a fresh key pair is created for the renewal (RSA 2048, 3072, or 4096 bits, or EC P-256/P-384/P-521, signed with SHA-256, SHA-384, or SHA-512).
 
 ## The renewal pipeline
 
@@ -50,7 +50,7 @@ The rule chooses how the replacement certificate gets its key:
     A renewal CSR named `Renewal - <common name>` is created from the certificate, and an order is placed with the certificate's linked Remote CA. Providers that sign synchronously (HashiCorp Vault PKI) return the certificate immediately.
   </Step>
   <Step title="DNS-01 challenge">
-    For ACME providers, the DNS-01 challenges are answered automatically: each challenge domain is resolved through a covering [Remote DNS](/certificates/remote-dns) connection and its `_acme-challenge` TXT record is pushed. The push is all-or-nothing per order — if any domain has no covering connection, nothing is pushed and the order is left for manual completion, recorded on the attempt log.
+    For ACME providers, the DNS-01 challenges are answered automatically: each challenge domain is resolved through a covering [Remote DNS](/certificates/remote-dns) connection and its `_acme-challenge` TXT record is pushed. The push is all-or-nothing per order: if any domain has no covering connection, nothing is pushed and the order is left for manual completion, recorded on the attempt log.
   </Step>
   <Step title="Finalize and issue">
     The order is finalized and the 45-minute CSR validation worker carries it to issuance, exactly as in the [CSR workflow](/certificates/csr-issuance).
@@ -69,15 +69,15 @@ Every attempt is logged per certificate: the rule, the certificate, a status of 
 - A renewal CSR is already pending for the certificate.
 - Credential reuse is enabled but no private key is stored for the certificate.
 
-Skips are deliberately not failures — a daily re-run does not report the same certificates as errors.
+Skips are not failures; a daily re-run does not report the same certificates as errors.
 
 ## Limitations
 
 <Warning>
-Auto-renewal renews and imports — nothing more. Plan for what happens around the replacement certificate.
+Auto-renewal renews and imports, nothing more. Plan for what happens around the replacement certificate.
 </Warning>
 
 - **A linked Remote CA is required.** Certificates with no linked Remote CA are skipped; link them first (see [Remote CA](/certificates/remote-ca)).
-- **DNS-01 only.** Automatic challenge answering covers DNS-01 through Remote DNS. Orders that need an HTTP-01 challenge — or whose DNS domains have no covering Remote DNS connection — wait for manual completion in the CSR workflow.
+- **DNS-01 only.** Automatic challenge answering covers DNS-01 through Remote DNS. Orders that need an HTTP-01 challenge (or whose DNS domains have no covering Remote DNS connection) wait for manual completion in the CSR workflow.
 - **The new certificate is not deployed.** Pair auto-renewal with [Remote Deployment](/certificates/remote-deployment) to push the renewed certificate to the endpoints that use it.
 - **The predecessor is not revoked.** Renewal never revokes the old certificate; its revocation status is confirmed passively by the daily OCSP/CRL check.

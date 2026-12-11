@@ -9,13 +9,13 @@ The questions below come up most often when teams start with KryptoVault. Each a
 
 <AccordionGroup>
   <Accordion title="Is KryptoVault multi-tenant?">
-    No. Every deployment is single-tenant: KryptoVault operates a dedicated instance for you, or you self-host the same containers — there is no shared application instance, database, or cache. See [single-tenancy and isolation](/platform/single-tenancy).
+    No. Every deployment is single-tenant: KryptoVault operates a dedicated instance for you, or you self-host the same containers; there is no shared application instance, database, or cache. See [single-tenancy and isolation](/platform/single-tenancy).
   </Accordion>
   <Accordion title="Where is my data stored?">
-    In your instance's own MongoDB database — certificates, vaults, encrypted secrets, users, settings, and events all stay with the instance. Where that database physically runs depends on your deployment model; see [data residency](/security/data-residency).
+    In your instance's own MongoDB database. Certificates, vaults, encrypted secrets, users, settings, and events all stay with the instance. Where that database physically runs depends on your deployment model; see [data residency](/security/data-residency).
   </Accordion>
   <Accordion title="Can I deploy KryptoVault on-premises?">
-    Yes. The self-hosted model runs the same signed container images inside your own environment, from artifact verification to first login — see [self-hosted deployment](/deployment/self-hosted).
+    Yes. The self-hosted model runs the same signed container images inside your own environment, from artifact verification to first login; see [self-hosted deployment](/deployment/self-hosted).
   </Accordion>
   <Accordion title="How is KryptoVault licensed?">
     Each instance carries a per-instance license key, validated at startup and checked periodically against the vendor control plane. An unreachable control plane never blocks startup or normal operation. See [managed instances](/deployment/managed).
@@ -35,13 +35,13 @@ The questions below come up most often when teams start with KryptoVault. Each a
     No. Renewal issues the replacement certificate into the inventory; pushing it to your servers is a separate step. Pair [auto-renewal](/certificates/auto-renewal) with [remote deployment](/certificates/remote-deployment).
   </Accordion>
   <Accordion title="What's the difference between Issuers and Remote CAs?">
-    An issuer is a private Root or Intermediate CA registered directly in KryptoVault; a Remote CA is a live connection to an external CA — ZeroSSL, Let's Encrypt, or HashiCorp Vault PKI — that signs, renews, and revokes. See [issuers](/certificates/issuers) and [Remote CA](/certificates/remote-ca).
+    An issuer is a private Root or Intermediate CA registered directly in KryptoVault; a Remote CA is a live connection to an external CA (ZeroSSL, Let's Encrypt, or HashiCorp Vault PKI) that signs, renews, and revokes. See [issuers](/certificates/issuers) and [Remote CA](/certificates/remote-ca).
   </Accordion>
   <Accordion title="How do I get my certificates out?">
-    Download them from the inventory — PFX among the supported formats — or export CSV reports such as expiration tracking and the full certificate report. See [inventory and private keys](/certificates/inventory-private-keys) and [monitoring and reports](/certificates/monitoring).
+    Download them from the inventory (PFX among the supported formats) or export CSV reports such as expiration tracking and the full certificate report. See [inventory and private keys](/certificates/inventory-private-keys) and [monitoring and reports](/certificates/monitoring).
   </Accordion>
   <Accordion title="Can I import certificates from Azure Key Vault or AWS?">
-    Yes — the Azure Key Vault and AWS (ACM + IAM) cloud connectors sync nightly and bring those certificates into the same inventory, tagged `cloud_connector`. See [import existing certificates](/guides/import-certificates).
+    Yes, the Azure Key Vault and AWS (ACM + IAM) cloud connectors sync nightly and bring those certificates into the same inventory, tagged `cloud_connector`. See [import existing certificates](/guides/import-certificates).
   </Accordion>
 </AccordionGroup>
 
@@ -49,13 +49,13 @@ The questions below come up most often when teams start with KryptoVault. Each a
 
 <AccordionGroup>
   <Accordion title="Can third parties read my secrets?">
-    Only through a [service account](/access/service-accounts) whose permissions and the target vault's ACLs both allow it — the network ACL and user ACL are enforced per vault. You can also enable response wrapping, so high-value reads return a single-use token instead of the value. See [vault access control](/secrets/vault-access-control).
+    Only through a [service account](/access/service-accounts) whose permissions and the target vault's ACLs both allow it; the network ACL and user ACL are enforced per vault. You can also enable response wrapping, so high-value reads return a single-use token instead of the value. See [vault access control](/secrets/vault-access-control).
   </Accordion>
   <Accordion title="Is there a REST API for everything?">
-    The [Agent API](/api-reference/introduction) covers certificates and secrets — inventory reads, agent discovery, and secret lifecycle operations. Administration — users, roles, discovery jobs, settings — is UI-first.
+    The [Agent API](/api-reference/introduction) covers certificates and secrets: inventory reads, agent discovery, and secret lifecycle operations. Administration (users, roles, discovery jobs, settings) is UI-first.
   </Accordion>
   <Accordion title="What's the difference between the Agent API and the UI?">
-    Both hit the same instance, the same business logic, and the same audit trail. The Agent API is the deliberately narrow surface for non-human clients; the UI is where humans administer the instance. See [Agent API](/api-reference/introduction).
+    Both hit the same instance, the same business logic, and the same audit trail. The Agent API is the narrow, scoped surface for non-human clients; the UI is where humans administer the instance. See [Agent API](/api-reference/introduction).
   </Accordion>
 </AccordionGroup>
 
@@ -65,7 +65,7 @@ The questions below come up most often when teams start with KryptoVault. Each a
   <Accordion title="Do you support SAML or OIDC?">
     No. SSO supports Google, Microsoft Entra, and LDAP. See [SSO](/access/sso).
   </Accordion>
-  <Accordion title="I lost my authenticator — what now?">
+  <Accordion title="I lost my authenticator. What now?">
     Use a one-time recovery code to complete sign-in, then re-enroll MFA. If all recovery codes are spent, an administrator can reset the user's MFA. See [MFA](/access/mfa).
   </Accordion>
   <Accordion title="Which browsers are supported?">
@@ -77,10 +77,10 @@ The questions below come up most often when teams start with KryptoVault. Each a
 
 <AccordionGroup>
   <Accordion title="What happens if Redis goes down?">
-    Sessions and queued tasks are lost, so users sign in again — but no data is lost, because all persistent state lives in MongoDB. See [architecture](/get-started/architecture).
+    Sessions and queued tasks are lost, so users sign in again, but no data is lost, because all persistent state lives in MongoDB. See [architecture](/get-started/architecture).
   </Accordion>
   <Accordion title="How do I get help?">
-    Use Report a Bug from the Diagnostics page — it reaches the KryptoVault team with your license attached, identified against your customer record. See [support](/help/support).
+    Use Report a Bug from the Diagnostics page; it reaches the KryptoVault team with your license attached, identified against your customer record. See [support](/help/support).
   </Accordion>
 </AccordionGroup>
 

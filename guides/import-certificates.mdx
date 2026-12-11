@@ -1,5 +1,5 @@
 ---
-title: "Import existing certificates"
+title: "Import certificates"
 description: "Pick the right way to get certificates you already have into KryptoVault, then follow worked examples for manual enrollment and the Agent API discover endpoint."
 ---
 
@@ -9,13 +9,13 @@ Certificates that already exist in your environment are the usual starting point
 
 | You have… | Best path |
 |---|---|
-| A few known certificates | **Manual enrollment** — paste or upload the PEM chain (worked example below) |
-| Certificates on live hosts or domains | [Discovery](/certificates/discovery) — network, domain, Cloudflare, or Route 53 scans |
-| Certificates in Azure Key Vault or AWS | **[Cloud connectors](/certificates/overview)** — the Azure Key Vault and AWS (ACM + IAM) connectors sync nightly and tag imported certificates `cloud_connector` |
-| Everything publicly issued for your domains | **[CT log search](/certificates/overview)** — search Certificate Transparency logs through the CertSpotter API and import what you find |
-| A script or agent running on your own hosts | [Agent API discover](/api-reference/certificates/discover-certificates) — submit PEM chains programmatically (worked example below) |
+| A few known certificates | **Manual enrollment**: paste or upload the PEM chain (worked example below) |
+| Certificates on live hosts or domains | [Discovery](/certificates/discovery): network, domain, Cloudflare, or Route 53 scans |
+| Certificates in Azure Key Vault or AWS | **[Cloud connectors](/certificates/overview)**: the Azure Key Vault and AWS (ACM + IAM) connectors sync nightly and tag imported certificates `cloud_connector` |
+| Everything publicly issued for your domains | **[CT log search](/certificates/overview)**: search Certificate Transparency logs through the CertSpotter API and import what you find |
+| A script or agent running on your own hosts | [Agent API discover](/api-reference/certificates/discover-certificates): submit PEM chains programmatically (worked example below) |
 
-Issuing new certificates — through a CSR, a Remote CA, or the [self-service portal](/certificates/self-service) — is a different workflow; see [CSR issuance](/certificates/csr-issuance).
+Issuing new certificates (through a CSR, a Remote CA, or the [self-service portal](/certificates/self-service)) is a different workflow; see [CSR issuance](/certificates/csr-issuance).
 
 <Note>
 Whichever path you take, the result is the same inventory record: the certificate picks up chain validation, validation verdicts, and expiry monitoring, and you can assign stores, tags, and owners to it.
@@ -23,11 +23,11 @@ Whichever path you take, the result is the same inventory record: the certificat
 
 ## Worked example: manual enrollment
 
-Manual enrollment suits the certificate you can already put your hands on — a PEM file in a repository, one attached to an email, one exported from a server.
+Manual enrollment suits the certificate you can already put your hands on: a PEM file in a repository, one attached to an email, one exported from a server.
 
 <Steps>
   <Step title="Prepare the PEM chain">
-    Concatenate the certificate chain into one PEM block: **leaf certificate first**, then the intermediates. KryptoVault imports PEM only — there is no JKS or PFX import (PFX is a download format, not an import format).
+    Concatenate the certificate chain into one PEM block: **leaf certificate first**, then the intermediates. KryptoVault imports PEM only; there is no JKS or PFX import (PFX is a download format, not an import format).
   </Step>
   <Step title="Add the private key (optional)">
     Paste or upload the private key if you have it. An encrypted key needs its password, and the key is accepted only if it matches the leaf certificate's public key. Imported keys are stored normalized as unencrypted PKCS#8 PEM.
@@ -36,10 +36,10 @@ Manual enrollment suits the certificate you can already put your hands on — a 
     Submit the chain from the certificate enrollment flow. KryptoVault parses it, validates it, and upserts it into the inventory.
   </Step>
   <Step title="Verify in the inventory">
-    Open the certificate in the [inventory](/certificates/inventory-private-keys) and read the chain status and validation verdicts — chain validity, expiration, validation level, and cryptographic posture. An incomplete chain or untrusted issuer shows up here, not later.
+    Open the certificate in the [inventory](/certificates/inventory-private-keys) and read the chain status and validation verdicts: chain validity, expiration, validation level, and cryptographic posture. An incomplete chain or untrusted issuer shows up here, not later.
   </Step>
   <Step title="Make it managed">
-    Link the certificate to a [certificate store](/certificates/certificate-stores), add tags and owners, and attach a location. Store membership is what attaches operational context — including eligibility for auto-renewal rules.
+    Link the certificate to a [certificate store](/certificates/certificate-stores), add tags and owners, and attach a location. Store membership is what attaches operational context, including eligibility for auto-renewal rules.
   </Step>
 </Steps>
 
@@ -47,7 +47,7 @@ Manual enrollment suits the certificate you can already put your hands on — a 
 
 When your own agent or script already walks your hosts, it can hand what it finds to KryptoVault directly. The [discover certificates endpoint](/api-reference/certificates/discover-certificates) is an upsert keyed on the certificate's unique identifier: a new chain is inserted, a chain the instance already knows is updated. Re-running the same sweep is safe, and it is the intended way to keep discovered certificates current.
 
-You need a [service account](/access/service-accounts) with the `agent:certificate:create` permission and a token — see [authentication](/api-reference/authentication).
+You need a [service account](/access/service-accounts) with the `agent:certificate:create` permission and a token; see [authentication](/api-reference/authentication).
 
 ```bash
 curl -X POST "https://<your-api-host>/api/v1/agent/certificate/discover" \
@@ -63,13 +63,13 @@ curl -X POST "https://<your-api-host>/api/v1/agent/certificate/discover" \
   }'
 ```
 
-PEM is multi-line, so escape the newlines as `\n` inside the JSON string — the endpoint reference shows a complete submission with a real response.
+PEM is multi-line, so escape the newlines as `\n` inside the JSON string; the endpoint reference shows a complete submission with a real response.
 
-The call returns 200 with one result per submitted entry: `success` (inserted or updated), `failed`, or `skipped`. Check each entry's status — partial failure is normal, and only a request where **every** entry fails returns 400. Certificates submitted this way carry the `discover` lifecycle stage stamped to the calling service account, so they are indistinguishable from certificates found by KryptoVault's own network discovery.
+The call returns 200 with one result per submitted entry: `success` (inserted or updated), `failed`, or `skipped`. Check each entry's status: partial failure is normal, and only a request where **every** entry fails returns 400. Certificates submitted this way carry the `discover` lifecycle stage stamped to the calling service account, so they are indistinguishable from certificates found by KryptoVault's own network discovery.
 
 ## What to expect
 
-- **Re-enrollment updates, it doesn't duplicate.** Deduplication is on the certificate's unique identifier — the same chain submitted twice, by any path, is one inventory record.
+- **Re-enrollment updates, it doesn't duplicate.** Deduplication is on the certificate's unique identifier: the same chain submitted twice, by any path, is one inventory record.
 - **Private keys are normalized.** Keys are stored as unencrypted PKCS#8 PEM regardless of the format they arrived in.
 - **PEM only.** Import accepts PEM chains; there is no JKS import and no bulk file import beyond PEM chains.
 

@@ -3,17 +3,17 @@ title: "Configuration parameters"
 description: "Every environment variable the instance reads, with loading semantics, defaults, and boot validation rules."
 ---
 
-All KryptoVault configuration is environment-driven — there is no config file shipped with the product. The backend reads every variable once, at process start, and misconfiguration fails loudly at boot rather than silently at runtime. The frontend resolves a small set of variables at runtime from a generated config file, so one image serves any environment.
+All KryptoVault configuration is environment-driven; there is no config file shipped with the product. The backend reads every variable once, at process start, and misconfiguration fails loudly at boot rather than silently at runtime. The frontend resolves a small set of variables at runtime from a generated config file, so one image serves any environment.
 
 This page is the operator reference: how values are loaded, every key with its default and purpose, the `TLS_CA_BUNDLE` trust model, and what boot validation enforces.
 
 ## Loading semantics
 
-Configuration is read **once, at process start**. Changing any variable requires restarting the process (API container, worker, or CLI) — there is no reload.
+Configuration is read **once, at process start**. Changing any variable requires restarting the process (API container, worker, or CLI). There is no reload.
 
-- **Source and precedence**: a `.env` file in the working directory (for the backend, `/app/.env` in the container) is loaded before the application imports; variables already present in the real process environment always win. Inject secrets either way — container env or mounted file — but container env overrides the file.
+- **Source and precedence**: a `.env` file in the working directory (for the backend, `/app/.env` in the container) is loaded before the application imports; variables already present in the real process environment always win. Inject secrets either way (container env or mounted file), but container env overrides the file.
 - **Booleans** accept `1`/`true`/`yes`/`y`/`on` and `0`/`false`/`no`/`n`/`off`, in any case. Any other value, including an empty string, **crashes the process at import**.
-- **Empty string counts as unset** for string variables — the default applies. For numeric variables, an empty or non-numeric value also crashes at import.
+- **Empty string counts as unset** for string variables: the default applies. For numeric variables, an empty or non-numeric value also crashes at import.
 - **Invalid values fail fast**: an invalid `REDIS_SSL_CERT_REQS` value falls back to `optional` with a loud boot warning; everything else that cannot be parsed stops the process.
 
 <Info>
@@ -40,7 +40,7 @@ Flags tune operational behavior. The defaults are production-safe; the ones belo
 
 | Key | Default | Purpose |
 |---|---|---|
-| `FLAG_SWAGGER_ENABLE` | `false` | Expose the Swagger UI. Keep off in production — a boot warning fires if production and Swagger are combined |
+| `FLAG_SWAGGER_ENABLE` | `false` | Expose the Swagger UI. Keep off in production (a boot warning fires if production and Swagger are combined) |
 | `FLAG_SERVICE_ACCOUNT_TOKEN_TTL` | `7200` | Service account token TTL in seconds |
 | `FLAG_LOGIN_XSRF_TOKEN_ENABLED` | `false` | Enable XSRF token generation and validation for login |
 | `FLAG_LOGIN_XSRF_TOKEN_TTL` | `600` | Login XSRF token TTL in seconds |
@@ -72,7 +72,7 @@ AI Gateway flags (`FLAG_AI_GATEWAY_STRUCTURED_RESPONSE_TIMEOUT_SECONDS` `90`, `.
 | `REDIS_USERNAME` | empty | ACL username (leave empty for no-ACL or requirepass-only setups) |
 | `REDIS_PASSWORD` | empty | Redis password |
 | `REDIS_USE_SSL` | `false` | Enable TLS for the Redis connection |
-| `REDIS_SSL_CERT_REQS` | `none` | TLS verification mode: `required`, `optional`, or `none`. **Default is encrypted-but-unverified** — set `required` in production; invalid values fall back to `optional` with a boot warning |
+| `REDIS_SSL_CERT_REQS` | `none` | TLS verification mode: `required`, `optional`, or `none`. **Default is encrypted-but-unverified**: set `required` in production; invalid values fall back to `optional` with a boot warning |
 | `REDIS_SSL_CA_FILE` | empty | CA bundle for verifying the Redis server certificate (empty = certifi Mozilla bundle) |
 | `REDIS_MAX_CONNECTIONS` | `50` | Max connection pool size |
 | `REDIS_SOCKET_CONNECT_TIMEOUT` | `3` | Socket connect timeout in seconds |
@@ -92,12 +92,12 @@ AI Gateway flags (`FLAG_AI_GATEWAY_STRUCTURED_RESPONSE_TIMEOUT_SECONDS` `90`, `.
 | `MONGO_CONNECT_TIMEOUT_MS` | `2000` | Connect timeout in milliseconds |
 | `MONGO_SERVER_SELECTION_TIMEOUT_MS` | `3000` | Server selection timeout in milliseconds |
 | `MONGO_RETRY_WRITES` | `true` | Retryable writes. **Must be `false` for standalone `mongod` deployments** |
-| `MONGO_TLS_ALLOW_INVALID_CERTIFICATES` | `false` | Skip MongoDB TLS certificate verification — lab use only |
+| `MONGO_TLS_ALLOW_INVALID_CERTIFICATES` | `false` | Skip MongoDB TLS certificate verification (lab use only) |
 | `MONGO_TLS_CA_FILE` | empty | CA bundle for MongoDB TLS (empty = certifi Mozilla bundle) |
 
 ## Sentry
 
-Error monitoring is optional — an empty DSN disables it entirely.
+Error monitoring is optional: an empty DSN disables it entirely.
 
 | Key | Default | Purpose |
 |---|---|---|
@@ -125,7 +125,7 @@ Release tags are `api@<version>` and `worker@<version>`, and the Sentry environm
 | Key | Default | Purpose |
 |---|---|---|
 | `CONTROL_PLANE_URL` | empty (vendor-provided) | Control plane base URL for license checks and diagnostics |
-| `CONTROL_PLANE_LICENSE_KEY` | required | License key. Checked for presence at boot only — an unreachable control plane never blocks startup |
+| `CONTROL_PLANE_LICENSE_KEY` | required | License key. Checked for presence at boot only; an unreachable control plane never blocks startup |
 | `CONTROL_PLANE_LICENSE_DATA_TTL` | `600` | License info cache TTL in seconds (cached in Redis DB 7) |
 
 ## HTTP and egress
@@ -138,8 +138,8 @@ Release tags are `api@<version>` and `worker@<version>`, and the Sentry environm
 | `HTTP_MAX_RETRIES` | `3` | Default retry attempts for outbound sessions (and AWS KMS calls) |
 | `HTTP_TIMEOUT` | `30` | Default read timeout in seconds |
 | `HTTP_CONNECT_TIMEOUT` | `5` | Connect timeout in seconds |
-| `HTTP_TLS_VERIFY` | `true` | Verify server certificates on outbound sessions. `false` skips verification on outbound request sessions only — lab use |
-| `HTTP_USER_AGENT` | `KryptoVault/<version>` | User-Agent on every outbound request — use a fixed value to allowlist the instance in proxy logs |
+| `HTTP_TLS_VERIFY` | `true` | Verify server certificates on outbound sessions. `false` skips verification on outbound request sessions only; lab use |
+| `HTTP_USER_AGENT` | `KryptoVault/<version>` | User-Agent on every outbound request: use a fixed value to allowlist the instance in proxy logs |
 | `HTTP_MAX_RETRY_AFTER` | `60` | Cap in seconds on server-controlled `Retry-After` waits |
 | `HTTP_POOL_CONNECTIONS` | `10` | Connection pools per session (effectively one per unique host) |
 | `HTTP_POOL_MAXSIZE` | `10` | Max connections per pool |
@@ -148,13 +148,13 @@ Proxy variables are mirrored between upper- and lowercase spellings at boot, so 
 
 ## TLS_CA_BUNDLE
 
-`TLS_CA_BUNDLE` is the one documented CA variable. Set it to a single concatenated PEM file — public roots, your intercepting-proxy root, internal CAs — and the instance applies it to all outbound TLS.
+`TLS_CA_BUNDLE` is the one documented CA variable. Set it to a single concatenated PEM file (public roots, your intercepting-proxy root, internal CAs) and the instance applies it to all outbound TLS.
 
-- **Boot-validated**: the file must exist, be readable, and contain PEM certificates. If it does not, the process exits at startup with an error naming the file — instead of failing later with an opaque TLS error on the first integration call.
+- **Boot-validated**: the file must exist, be readable, and contain PEM certificates. If it does not, the process exits at startup with an error naming the file, instead of failing later with an opaque TLS error on the first integration call.
 - **Fanned out automatically** to the library-specific variables: `REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, `AWS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `MONGO_TLS_CA_FILE`, and `REDIS_SSL_CA_FILE`.
 - **Explicit targets are never overwritten**: any of the fan-out variables you set yourself is treated as a deliberate decision and left alone.
 
-This is the pattern for **split trust** — for example, an intercepting proxy for outbound internet traffic plus an internal CA for your databases. Concatenate both trust anchors into one PEM file and point `TLS_CA_BUNDLE` at it. If you need a *different* trust anchor for one specific target, set that target's variable explicitly (for example `MONGO_TLS_CA_FILE`) and it will not be touched by the fan-out.
+This is the pattern for **split trust**: for example, an intercepting proxy for outbound internet traffic plus an internal CA for your databases. Concatenate both trust anchors into one PEM file and point `TLS_CA_BUNDLE` at it. If you need a *different* trust anchor for one specific target, set that target's variable explicitly (for example `MONGO_TLS_CA_FILE`) and it will not be touched by the fan-out.
 
 When `TLS_CA_BUNDLE` is set in the container environment or `/app/.env`, it takes effect before any library import; unset, the instance uses the default certifi Mozilla bundle. Mount the bundle into the container read-only and point the variable at the in-container path:
 
@@ -182,7 +182,7 @@ Every entrypoint (API, worker, CLI) runs the same boot validation and exits earl
 
 - **Required keys non-empty**: `APP_FRONTEND_URL`, `APP_CORS_ALLOWED_ORIGINS`, `MONGO_URI`, `MONGO_DB_NAME`, `REDIS_HOST`, `REDIS_PORT`, `CONTROL_PLANE_LICENSE_KEY`
 - **`APP_FRONTEND_URL` is a valid `http(s)` URL**
-- **MongoDB**: cluster reachable (ping) and the configured database is accessible with the configured credentials (collection listing) — a permissions mistake surfaces at boot, not at first request
+- **MongoDB**: cluster reachable (ping) and the configured database is accessible with the configured credentials (collection listing); a permissions mistake surfaces at boot, not at first request
 - **Redis/Valkey**: `PING` on all databases 0–8
 - **Worker config sanity**: `WORKER_COUNT` greater than 0 and `WORKER_TYPE` is `process`, `thread`, or `greenlet`
 

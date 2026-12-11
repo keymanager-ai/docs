@@ -1,6 +1,6 @@
 ---
 title: "SSO"
-description: "Single sign-on with Google, Microsoft Entra, and LDAP — configuration, sign-in flow, enforcement, and troubleshooting."
+description: "Single sign-on with Google, Microsoft Entra, and LDAP: configuration, sign-in flow, enforcement, and troubleshooting."
 ---
 
 KryptoVault **Single Sign-On (SSO)** allows users to access the instance using their existing organizational identity instead of relying only on a locally stored password.
@@ -8,7 +8,7 @@ KryptoVault **Single Sign-On (SSO)** allows users to access the instance using t
 It connects KryptoVault with supported identity providers and brings external authentication, instance access, [MFA](/access/mfa), and session creation into a unified sign-in experience.
 
 <Info>
-  Supported identity providers are **Google** (OAuth2), **Microsoft Entra** (OAuth2), and **LDAP**. Only these three are supported — there is no SAML or generic OIDC integration.
+  Supported identity providers are **Google** (OAuth2), **Microsoft Entra** (OAuth2), and **LDAP**. Only these three are supported; there is no SAML or generic OIDC integration.
 </Info>
 
 ## Supported identity providers
@@ -38,7 +38,7 @@ When SSO is enabled, the active provider determines the external identity servic
 When the active provider is cleared, SSO and SSO enforcement are disabled and users return to local authentication.
 
 <Warning>
-  **Users must be pre-provisioned.** SSO maps the identity returned by your provider to an existing KryptoVault account — it does not create accounts. There is no just-in-time provisioning: a user who exists in your IdP but not in KryptoVault cannot sign in until an administrator creates the account. See [Users](/access/users).
+  **Users must be pre-provisioned.** SSO maps the identity returned by your provider to an existing KryptoVault account. It does not create accounts. There is no just-in-time provisioning: a user who exists in your IdP but not in KryptoVault cannot sign in until an administrator creates the account. See [Users](/access/users).
 </Warning>
 
 ## Provider configuration
@@ -59,7 +59,7 @@ Each provider maintains its own connection configuration, edited under Settings 
 
 The mapping between your IdP and KryptoVault accounts is configured as a pair of identifiers: the field KryptoVault reads from the provider's response (typically `email`) and the user field it matches against (typically `email` or `username`).
 
-Provider configuration is isolated so only settings applicable to the selected provider are used. A saved provider can be reset to clear its configuration — except the provider that is currently active.
+Provider configuration is isolated so only settings applicable to the selected provider are used. A saved provider can be reset to clear its configuration, except the provider that is currently active.
 
 ## Sign-in experience
 
@@ -103,7 +103,7 @@ Google and Microsoft Entra use an OAuth2 authorization-code flow.
   </Step>
 </Steps>
 
-The sign-in proof — the temporary authorization issued during the flow — is single-use and valid for **10 minutes** by default, after which the sign-in must be restarted.
+The sign-in proof (the temporary authorization issued during the flow) is single-use and valid for **10 minutes** by default, after which the sign-in must be restarted.
 
 ## LDAP sign-in
 
@@ -155,7 +155,7 @@ Successful SSO login is recorded in the [audit trail](/system/events-audit), and
 
 Administrators can review whether each provider has been configured and manage saved provider settings.
 
-Each provider can be **connection-tested** before it is made active — the test validates the saved (or form-entered) configuration against the provider, including a directory search for LDAP, and reports the specific failure if the connection does not work.
+Each provider can be **connection-tested** before it is made active: the test validates the saved (or form-entered) configuration against the provider, including a directory search for LDAP, and reports the specific failure if the connection does not work.
 
 A configured provider can also be reset, except when that provider is the active SSO provider.
 
@@ -163,8 +163,8 @@ Reset operations and changes to active-provider configuration are recorded in th
 
 ## Troubleshooting
 
-**"Redirect URI mismatch" from your identity provider.** This is the most common misconfiguration. The callback URL registered with Google or in the Entra application must match the redirect URL in KryptoVault exactly — scheme, host, port, and path. The exact value KryptoVault expects is shown in the provider's settings screen; copy it from there rather than typing it by hand.
+**"Redirect URI mismatch" from your identity provider.** This is the most common misconfiguration. The callback URL registered with Google or in the Entra application must match the redirect URL in KryptoVault exactly: scheme, host, port, and path. The exact value KryptoVault expects is shown in the provider's settings screen; copy it from there rather than typing it by hand.
 
-**"User not found" after successful IdP authentication.** SSO maps to pre-provisioned accounts only. Create the user in KryptoVault first (see [Users](/access/users)), make sure the identifier mapping is set to a field that matches — typically the user's email — and try again.
+**"User not found" after successful IdP authentication.** SSO maps to pre-provisioned accounts only. Create the user in KryptoVault first (see [Users](/access/users)), make sure the identifier mapping is set to a field that matches (typically the user's email) and try again.
 
 **"Invalid or expired SSO state" immediately after authenticating.** The state value is single-use and expires quickly (10 minutes by default). Stale bookmarks, double-submitted callbacks, or significant clock skew between the browser and the instance can exhaust or expire it. Start the sign-in again from the login screen; if it recurs, check the instance server's clock.

@@ -1,14 +1,14 @@
 ---
-title: "AI Gateway"
+title: "AI gateway"
 description: "Bring your own AI provider key to power built-in AI features, starting with on-demand certificate summaries."
 ---
 
 KryptoVault **AI Gateway** is a single instance-wide configuration that supplies a model provider to the product's AI features. You bring the key: choose a provider, point the instance at it, and the features that need a model use your account.
 
-One module uses the gateway today — **certificate summary**. Additional AI modules will appear under this same gateway configuration as they ship.
+One module uses the gateway today: **certificate summary**. Additional AI modules will appear under this same gateway configuration as they ship.
 
 <Info>
-Nothing is proxied through the vendor. Your instance calls the provider endpoint you configure, with your API key, and the data boundary is yours — see [data residency](/security/data-residency).
+Nothing is proxied through the vendor. Your instance calls the provider endpoint you configure, with your API key, and the data boundary is yours. See [data residency](/security/data-residency).
 </Info>
 
 ## Configuration
@@ -24,24 +24,24 @@ The gateway holds one provider configuration for the whole instance:
 
 Enable the gateway to activate its modules.
 
-A **test prompt** button validates the whole chain: it sends a short prompt (yours, or a fixed connectivity check) to the configured model and returns the response. Credentials can also be reset — deleted independently of the rest of the settings — which disables the gateway and clears the provider configuration.
+A **test prompt** button validates the whole chain: it sends a short prompt (yours, or a fixed connectivity check) to the configured model and returns the response. Credentials can also be reset (deleted independently of the rest of the settings), which disables the gateway and clears the provider configuration.
 
 ## Certificate summary
 
 From any certificate's detail view, generate an on-demand executive summary of that certificate. The summary covers:
 
 - **Health score** from 0 (critical failure) to 100 (optimal)
-- **Risk highlights** — expiry posture, trust status, algorithm and key size, compliance gaps
-- **Remediation roadmap** — prioritized actions with per-item icons
+- **Risk highlights**: expiry posture, trust status, algorithm and key size, compliance gaps
+- **Remediation roadmap**: prioritized actions with per-item icons
 
 Summaries are cached for roughly 20 minutes, so repeated views of the same certificate do not re-bill the provider; regenerate to force a fresh analysis.
 
 <Warning>
-Sensitive certificate material — the PEM and private key — is excluded from the certificate data sent to the model. The model receives certificate metadata and validation results only.
+Sensitive certificate material (the PEM and private key) is excluded from the certificate data sent to the model. The model receives certificate metadata and validation results only.
 </Warning>
 
 ## Security posture
 
-- **Your key** — the API key is stored in the instance's settings and never written into the [event trail](/system/events-audit); configuration changes record that the key changed, not its value, and connection tests record only the provider and model.
-- **Your provider** — any of the supported providers or your own OpenAI-compatible endpoint; nothing routes through KryptoVault infrastructure.
-- **Your data boundary** — requests go from your instance directly to the configured endpoint, which matters for self-hosted and regulated deployments. See [deployment models](/deployment/deployment-models).
+- **Your key**: the API key is stored in the instance's settings and never written into the [event trail](/system/events-audit); configuration changes record that the key changed, not its value, and connection tests record only the provider and model.
+- **Your provider**: any of the supported providers or your own OpenAI-compatible endpoint; nothing routes through KryptoVault infrastructure.
+- **Your data boundary**: requests go from your instance directly to the configured endpoint, which matters for self-hosted and regulated deployments. See [deployment models](/deployment/deployment-models).

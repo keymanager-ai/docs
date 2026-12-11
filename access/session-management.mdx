@@ -3,11 +3,11 @@ title: "Session management"
 description: "Session tokens and lifetimes, admin and self-service session control, login lockout, and IP restrictions."
 ---
 
-Every sign-in to your KryptoVault instance creates a **session**: a paired access and refresh token plus a server-side record of who holds it. Session management covers the whole picture — how long tokens live, how many sessions a user can hold, what admins and users can see and end, and which events revoke sessions automatically.
+Every sign-in to your KryptoVault instance creates a **session**: a paired access and refresh token plus a server-side record of who holds it. Session management covers the whole picture: how long tokens live, how many sessions a user can hold, what admins and users can see and end, and which events revoke sessions automatically.
 
 ## The session model
 
-KryptoVault issues **opaque tokens**, not JWTs. An access token is a random string prefixed `at.`, its refresh token is prefixed `rt.`, and both are validated server-side against Redis — the token itself carries no claims to inspect. Because validation is server-side, a session can be revoked instantly, without waiting for the token to expire.
+KryptoVault issues **opaque tokens**, not JWTs. An access token is a random string prefixed `at.`, its refresh token is prefixed `rt.`, and both are validated server-side against Redis; the token itself carries no claims to inspect. Because validation is server-side, a session can be revoked instantly, without waiting for the token to expire.
 
 Sessions are tracked in two places: the live token records in Redis, and an `active_sessions` list on the [user record](/access/users) that captures each session's IP, user agent, and timestamps. Admin views and self-service read from this list.
 
@@ -21,7 +21,7 @@ Default session settings:
 | Refresh token lifetime | 12 hours |
 | Maximum concurrent sessions per user | 3 |
 
-When a user signs in beyond the concurrent-session limit, the **oldest** session is evicted and its tokens revoked — the new login always succeeds, and the limit always holds.
+When a user signs in beyond the concurrent-session limit, the **oldest** session is evicted and its tokens revoked, so the new login always succeeds and the limit always holds.
 
 ## What admins see
 
@@ -34,9 +34,9 @@ Settings → Access Management → Sessions shows who is signed in:
 
 From the Sessions screen an administrator can:
 
-- **End one session** — a single device's tokens are revoked and the session removed from the user's record.
-- **End all of a user's sessions** — every device for that user.
-- **End every session in the instance** — a system-wide logout of all users, useful as an emergency measure or after a broad configuration change.
+- **End one session**: a single device's tokens are revoked and the session removed from the user's record.
+- **End all of a user's sessions**: every device for that user.
+- **End every session in the instance**: a system-wide logout of all users, useful as an emergency measure or after a broad configuration change.
 
 Signing out of your own session records a logout event in the [events](/system/events-audit) trail, as do the sign-ins themselves.
 
@@ -46,17 +46,17 @@ Users manage their own sessions from their profile, under Session Management:
 
 - List their own live sessions, with the same per-session detail.
 - Sign out of one session, or **sign out everywhere**.
-- Review their login history — the ten most recent sign-ins with timestamps, IP addresses, and user agents, including failed attempts.
+- Review their login history: the ten most recent sign-ins with timestamps, IP addresses, and user agents, including failed attempts.
 
 ## Automatic revocation
 
-Sessions do not only end by expiry or explicit logout. These events revoke sessions immediately:
+Besides expiry and explicit logout, these events revoke sessions immediately:
 
 | Trigger | Effect |
 |---|---|
 | User changes their password ([policy](/access/password-policy)) | All of that user's sessions end, including the current one |
 | User is deactivated or deleted ([users](/access/users)) | All of that user's sessions end |
-| A role the user holds is edited or deactivated ([roles](/access/roles-permissions)) | Sessions of every assignee end — new permissions require a fresh sign-in |
+| A role the user holds is edited or deactivated ([roles](/access/roles-permissions)) | Sessions of every assignee end: new permissions require a fresh sign-in |
 | Service account is disabled or deleted ([service accounts](/access/service-accounts)) | The account's live tokens are revoked |
 
 ## Configuring session settings
@@ -71,7 +71,7 @@ Failed local logins are counted per account in Redis. When account lockout is en
 - The lockout lasts for the configured duration (default **2 hours**), and the user is notified by email.
 - A successful login clears the counter; the counter also expires on its own after 24 hours.
 
-Lockout is **disabled by default** — enable it in the local authentication settings, next to the [password policy](/access/password-policy). LDAP sign-ins share the same failure counter as local password sign-ins.
+Lockout is **disabled by default**; enable it in the local authentication settings, next to the [password policy](/access/password-policy). LDAP sign-ins share the same failure counter as local password sign-ins.
 
 ## IP restrictions
 
@@ -86,4 +86,4 @@ Administrators can restrict where sign-ins are allowed from, with **separate all
 
 Each allowlist entry is an individual IP address or a CIDR range, and entries can be enabled or disabled individually. When a scope is enabled and the source IP is not on the list, the sign-in is rejected before a session is created. IP restrictions are disabled by default and configured under Settings → Access Management → Authentication.
 
-Together with lockout, [MFA](/access/mfa), and the [password policy](/access/password-policy), these settings form the instance's sign-in defenses — see [Hardening](/security/hardening) for a production checklist.
+Together with lockout, [MFA](/access/mfa), and the [password policy](/access/password-policy), these settings form the instance's sign-in defenses. See [Hardening](/security/hardening) for a production checklist.

@@ -23,7 +23,17 @@
               "get-started/what-is-kryptovault",
               "get-started/core-concepts",
               "get-started/architecture",
+              "get-started/architecture-advanced",
               "get-started/quickstart"
+            ]
+          },
+          {
+            "group": "Comparisons",
+            "pages": [
+              "comparison/overview",
+              "comparison/vs-keyfactor",
+              "comparison/vs-sectigo",
+              "comparison/vs-digicert"
             ]
           },
           {
@@ -39,15 +49,15 @@
             "pages": [
               "certificates/overview",
               "certificates/discovery",
-              "certificates/certificate-stores",
               "certificates/inventory-private-keys",
+              "certificates/certificate-stores",
               "certificates/csr-issuance",
               "certificates/self-service",
               "certificates/issuers",
               "certificates/remote-ca",
               "certificates/remote-dns",
-              "certificates/remote-deployment",
               "certificates/auto-renewal",
+              "certificates/remote-deployment",
               "certificates/monitoring"
             ]
           },
@@ -71,12 +81,6 @@
               "access/session-management",
               "access/sso",
               "access/service-accounts"
-            ]
-          },
-          {
-            "group": "Non-Human Identity",
-            "pages": [
-              "nhi/overview"
             ]
           },
           {
@@ -106,12 +110,12 @@
             "pages": [
               "deployment/deployment-models",
               "deployment/managed",
-              "deployment/self-hosted",
               "deployment/system-requirements",
+              "deployment/self-hosted",
               "deployment/config-parameters",
+              "deployment/reference-deployments",
               "deployment/upgrades",
-              "deployment/backup-restore",
-              "deployment/reference-deployments"
+              "deployment/backup-restore"
             ]
           },
           {
@@ -168,17 +172,6 @@
               "api-reference/secrets/create-secret",
               "api-reference/secrets/create-secret-version",
               "api-reference/secrets/delete-secret"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Changelog",
-        "groups": [
-          {
-            "group": "Changelog",
-            "pages": [
-              "changelog"
             ]
           }
         ]

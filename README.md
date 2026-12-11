@@ -1,7 +1,7 @@
 # KryptoVault Documentation
 
 This repo powers [docs.kryptovault.ai](https://docs.kryptovault.ai/) and is built with
-[Mintlify](https://mintlify.com). This file is a contributor guide — Mintlify ignores it
+[Mintlify](https://mintlify.com). This file is a contributor guide; Mintlify ignores it
 when building the site.
 
 - **Branch for active doc work:** `dev` (merged to `main` for release)
@@ -25,15 +25,33 @@ Mintlify automatically ignores: `.git`, `.claude`, `node_modules`, `README.md`,
 
 ### Voice and audience
 
-- Audience: **technical operators and integrators** — platform engineers, SREs, security
+- Audience: **technical operators and integrators**: platform engineers, SREs, security
   teams, and the developers who build against the Agent API. Not executives.
 - Precise, direct, active voice, present tense. "KryptoVault discovers certificates…"
 - No marketing language ("blazing fast", "world-class"). The product earns trust by being
   specific.
 - US English spelling (finalize, organization).
 - Every page must be **grounded in the product**. If a capability is planned but not
-  shipped, mark it clearly with a `<Note>` saying it's on the roadmap — never describe
+  shipped, mark it clearly with a `<Note>` saying it's on the roadmap. Never describe
   roadmap features in present tense.
+
+### Sounds human
+
+The docs should read like an experienced engineer wrote them, not a language model.
+Watch for these tells when writing or editing:
+
+- **No em-dashes (`—`)** anywhere in prose, tables, titles, or descriptions. Restructure
+  the sentence instead: colon, parentheses, comma, or two sentences. En-dashes for
+  numeric ranges (`0–8`, `A–Z`) are fine.
+- **No AI-vocabulary**: comprehensive, seamless, robust (as praise), leverage, utilize,
+  streamline, delve, crucial, pivotal, "It's important to note", "In summary",
+  "not just X but Y", unlock/harness/empower/elevate.
+- **Vary sentence rhythm.** Not every paragraph needs the same shape, and not every list
+  needs three perfectly parallel items. If three adjectives say the same thing, keep one.
+- **Some contractions are fine** ("doesn't", "you'll") where a colleague would use them
+  in a readme. Don't alternate erratically within a page.
+- **Let occasional specifics carry the writing** ("every 45 minutes", "capped at 100")
+  rather than stacked adjectives.
 
 ### Frontmatter
 
@@ -50,9 +68,9 @@ description: "Scan networks, gateways, and cloud connectors to build a complete 
 ### Page structure
 
 1. **Opening** (1–2 short paragraphs): what the feature does and why you'd use it. No
-   heading above it — Mintlify renders the page title.
+   heading above it; Mintlify renders the page title.
 2. **Body**: `##` sections in task order, `###` only when a section needs subsections.
-3. **Cross-links**: link to related pages inline (`[vaults](/secrets/vaults)`) — relative
+3. **Cross-links**: link to related pages inline (`[vaults](/secrets/vaults)`), relative
    to site root, with `.mdx` omitted.
 
 ### Mintlify components
@@ -63,7 +81,7 @@ Use the built-in components rather than ad-hoc HTML:
 |---|---|
 | `<CardGroup>` / `<Card>` | Related concepts, entry points to sub-topics |
 | `<Steps>` / `<Step>` | Sequential procedures (setup, flows) |
-| `<Note>` / `<Warning>` / `<Info>` / `<Tip>` | Callouts — sparingly, one idea each |
+| `<Note>` / `<Warning>` / `<Info>` / `<Tip>` | Callouts, sparingly, one idea each |
 | `<Tabs>` / `<Tab>` | Alternative instructions (e.g. per CA type) |
 | `<CodeGroup>` | Multiple language variants of one example |
 | `<Table>` or MD tables | Enumerations: supported providers, config keys, status values |
@@ -86,7 +104,7 @@ Use the built-in components rather than ad-hoc HTML:
 
 ### Framing rules (product positioning)
 
-- KryptoVault is **single-tenant**: each customer runs a dedicated instance — either
+- KryptoVault is **single-tenant**: each customer runs a dedicated instance, either
   KryptoVault-managed on dedicated infrastructure, or self-hosted. **Never call the
   product "SaaS"** or imply shared infrastructure.
 - Write "your KryptoVault instance" / "the instance", not "our platform".
@@ -96,7 +114,7 @@ Use the built-in components rather than ad-hoc HTML:
 
 - Always specify the language on fenced code blocks.
 - Shell examples use `curl` and are copy-pasteable against `https://your-instance` style
-  hosts. Never embed real credentials or real instance URLs — use placeholders like
+  hosts. Never embed real credentials or real instance URLs; use placeholders like
   `YOUR_AGENT_API_KEY`.
 - JSON bodies and responses must match the real API exactly.
 

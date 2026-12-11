@@ -3,13 +3,13 @@ title: "Get an access token"
 description: "Exchange service-account client credentials for a Bearer token using the OAuth2 client-credentials grant."
 ---
 
-Every Agent API integration starts here: exchange a service account's `client_id` and `client_secret` for an opaque `st.` Bearer token, then send that token on every other request. This is the only public endpoint in the Agent API — no `Authorization` header is needed to call it.
+Every Agent API integration starts here: exchange a service account's `client_id` and `client_secret` for an opaque `st.` Bearer token, then send that token on every other request. This is the only public endpoint in the Agent API: no `Authorization` header is needed to call it.
 
 ```http
 POST /api/v1/agent/auth/oauth2/token
 ```
 
-**Auth:** none — this is the endpoint that issues tokens. See [Authentication](/api-reference/authentication) for how service accounts are provisioned, scoped, and rotated.
+**Auth:** none. This is the endpoint that issues tokens. See [Authentication](/api-reference/authentication) for how service accounts are provisioned, scoped, and rotated.
 
 <Note>
 Two instance-level settings must be enabled by an administrator (Settings → Access Management → Authentication): service accounts, and OAuth authentication. If either is off, the endpoint returns `403 Service accounts or OAuth auth are not enabled`.
@@ -17,14 +17,14 @@ Two instance-level settings must be enabled by an administrator (Settings → Ac
 
 ## Request
 
-The body is `application/x-www-form-urlencoded` — **not JSON**. A JSON body is rejected with `400 Invalid Content-Type. Use application/x-www-form-urlencoded.`
+The body is `application/x-www-form-urlencoded`, **not JSON**. A JSON body is rejected with `400 Invalid Content-Type. Use application/x-www-form-urlencoded.`
 
 <ParamField body="grant_type" type="string">
 The OAuth2 grant type. Only `client_credentials` is supported.
 </ParamField>
 
 <ParamField body="client_id" type="string">
-The service account's client identifier — a 32-character hexadecimal string.
+The service account's client identifier: a 32-character hexadecimal string.
 </ParamField>
 
 <ParamField body="client_secret" type="string">
@@ -32,7 +32,7 @@ An active client secret for the service account. Every secret has an expiry date
 </ParamField>
 
 <ParamField body="scope" type="string">
-Optional. Accepted but currently ignored — the token always carries every permission assigned to the service account.
+Optional. Accepted but currently ignored; the token always carries every permission assigned to the service account.
 </ParamField>
 
 All of `grant_type`, `client_id`, and `client_secret` are required. Missing any of them (or requesting an unsupported grant type) returns `400 Missing parameters. This endpoint requires a valid grant_type, client_id and client_secret`.
@@ -62,7 +62,7 @@ All of `grant_type`, `client_id`, and `client_secret` are required. Missing any 
 ```
 
 <ResponseField name="data.access_token" type="string">
-The Bearer token — an opaque string beginning with `st.` — send it as `Authorization: Bearer st.<TOKEN>` on every other Agent API request.
+The Bearer token (an opaque string beginning with `st.`). Send it as `Authorization: Bearer st.<TOKEN>` on every other Agent API request.
 </ResponseField>
 
 <ResponseField name="data.token_type" type="string">
@@ -79,7 +79,7 @@ Every permission snapshotted into this token at issuance, including `default:aut
 
 ### The token model
 
-- **Opaque and server-side.** The `st.` token is not a JWT. KryptoVault validates it against a server-side session on every request, so a token can be revoked mid-flight — deactivating or deleting the service account takes effect immediately.
+- **Opaque and server-side.** The `st.` token is not a JWT. KryptoVault validates it against a server-side session on every request, so a token can be revoked mid-flight. Deactivating or deleting the service account takes effect immediately.
 - **Bounded lifetime.** The token expires after `expires_in` seconds. There is no refresh-token grant: when it expires, request a new one with client credentials.
 - **Permissions are snapshotted.** Permission changes to the service account take effect only on the *next* token, not on tokens already issued.
 

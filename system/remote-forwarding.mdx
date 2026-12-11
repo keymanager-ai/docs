@@ -1,9 +1,9 @@
 ---
-title: "Remote Forwarding"
+title: "Remote forwarding"
 description: "Forward auth, audit, activity, and system events to Azure Queue Storage or Amazon S3 as they happen."
 ---
 
-KryptoVault **Remote Forwarding** delivers events out of your instance to an external destination, as they are recorded. Use it to land your [event trail](/system/events-audit) in long-term storage, a SIEM, or downstream automation — the events stay queryable inside the instance and are copied out at the same time.
+KryptoVault **Remote Forwarding** delivers events out of your instance to an external destination, as they are recorded. Use it to land your [event trail](/system/events-audit) in long-term storage, a SIEM, or downstream automation. The events stay queryable inside the instance and are copied out at the same time.
 
 Two destination types are supported: **Azure Queue Storage** and **Amazon S3**. An instance can have up to **5 active destinations**.
 
@@ -14,7 +14,7 @@ Two destination types are supported: **Azure Queue Storage** and **Amazon S3**. 
     Give it a unique name and choose the type. Azure destinations need a storage-account connection string and a queue name; S3 destinations need a bucket name, region, access key ID, and secret access key.
   </Step>
   <Step title="Choose event categories">
-    Select which of the four categories — auth, audit, activity, system — this destination receives. At least one is required.
+    Select which of the four categories (auth, audit, activity, system) this destination receives. At least one is required.
   </Step>
   <Step title="Enable and verify">
     Enable the destination and confirm delivery on the next matching event: the destination's detail view lists the most recently forwarded events (the last 5).
@@ -37,11 +37,11 @@ S3 object keys are fixed per event: a retried delivery rewrites the same key ins
 - Each destination is scoped to the selected event categories; events outside the scope are never sent to it.
 - Up to 5 destinations may be enabled at once. Additional destinations can exist but must stay disabled.
 - A retry setting in the remote-forwarding settings: when enabled, a failed delivery is retried up to **2 attempts** with a **5-second backoff** that grows between attempts.
-- A global instance flag can switch remote forwarding off entirely. While it is off, events are still recorded locally — nothing is forwarded to any destination, regardless of individual destination settings.
+- A global instance flag can switch remote forwarding off entirely. While it is off, events are still recorded locally; nothing is forwarded to any destination, regardless of individual destination settings.
 
 ## What a forwarded event looks like
 
-Both destination types receive the same JSON document — the event as stored by the instance:
+Both destination types receive the same JSON document (the event as stored by the instance):
 
 ```json
 {
@@ -71,7 +71,7 @@ Both destination types receive the same JSON document — the event as stored by
 The envelope identifies the event (`_id`), its category (`event_type`), code, severity, actor, UTC timestamp, message, and the resource and change details.
 
 <Warning>
-Connection strings and access keys stored in a destination are sensitive — they grant write access to your storage. Rotate them following your provider's guidance, and restrict the credentials to the single queue or bucket the destination writes to.
+Connection strings and access keys stored in a destination are sensitive: they grant write access to your storage. Rotate them following your provider's guidance, and restrict the credentials to the single queue or bucket the destination writes to.
 </Warning>
 
 ## How forwarding relates to other event features

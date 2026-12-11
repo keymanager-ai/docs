@@ -5,10 +5,10 @@ description: "Configure email and Slack delivery, subscribe recipients to event 
 
 KryptoVault **Notifications** controls how your instance tells people what is happening: which email provider delivers mail, whether Slack is connected, which events trigger a notification, and which built-in system emails go out.
 
-Everything on this page is configured once for the whole instance. The delivery channels are **email and Slack only** — there is no per-user notification inbox.
+Everything on this page is configured once for the whole instance. The delivery channels are **email and Slack only**. There is no per-user notification inbox.
 
 <Info>
-Email delivery requires an active email provider. When no provider is active, no email is sent — not event alerts, and not system emails. Slack delivery requires a saved bot token and the channel to be enabled.
+Email delivery requires an active email provider. When no provider is active, no email is sent: not event alerts, and not system emails. Slack delivery requires a saved bot token and the channel to be enabled.
 </Info>
 
 ## Email delivery
@@ -18,8 +18,8 @@ One of three providers is active at a time and handles all outgoing platform ema
 | Provider | Configuration | Notes |
 |---|---|---|
 | SMTP | Server, port, username, password, optional TLS or SSL | TLS and SSL cannot both be enabled at once |
-| Azure Communication Services | Connection string | — |
-| AWS SES | Region, access key ID, secret access key, sender address | — |
+| Azure Communication Services | Connection string | None |
+| AWS SES | Region, access key ID, secret access key, sender address | None |
 
 Activating a provider requires its connection details to be saved and a from-address to be set in email preferences. Activating one provider switches delivery to it; clearing the active provider switches email off until another is activated.
 
@@ -30,8 +30,8 @@ Each provider has an optional retry setting: when enabled, a failed send is retr
 Preferences apply to every outgoing email:
 
 - **From address** (required to activate any provider)
-- **Subject prefix** — defaults to `[KryptoVault]` and is prepended to every subject line
-- **CC and BCC addresses** — shared addresses copied on event alert emails
+- **Subject prefix**: defaults to `[KryptoVault]` and is prepended to every subject line
+- **CC and BCC addresses** (shared addresses copied on event alert emails)
 
 ### Testing a provider
 
@@ -54,14 +54,14 @@ The test-connection action sends a real email through the provider to recipient 
 
 ## Slack delivery
 
-Slack integration uses a **bot token only** (`xoxb-…`). Incoming webhooks are not supported — the bot token lets one integration post to many channels and read the channel list.
+Slack integration uses a **bot token only** (`xoxb-…`). Incoming webhooks are not supported; the bot token lets one integration post to many channels and read the channel list.
 
 <Steps>
   <Step title="Create a Slack app and bot token">
     In your Slack workspace, create an app with the `chat:write`, `channels:read`, and `groups:read` bot scopes, and invite the bot to the private channels it should post to. Copy the bot token.
   </Step>
   <Step title="Discover channels">
-    KryptoVault lists the workspace's public and private channels via `conversations.list` — up to 1,000 channels listed, of which up to 100 can be saved as the selectable set.
+    KryptoVault lists the workspace's public and private channels via `conversations.list`. Up to 1,000 channels are listed, of which up to 100 can be saved as the selectable set.
   </Step>
   <Step title="Test the connection">
     The test posts a real message to up to 10 selected channels, proving both the token and the channel assignments before you save.
@@ -75,7 +75,7 @@ Notifications are posted as Block Kit messages: the event category, code, severi
 
 ## Notification policies
 
-A notification policy subscribes email recipients and Slack channels to a **specific event code**. KryptoVault registers 186 event codes, of which 106 are notifiable and can drive policies — the full catalog is browsable under [Events & audit](/system/events-audit).
+A notification policy subscribes email recipients and Slack channels to a **specific event code**. KryptoVault registers 186 event codes, of which 106 are notifiable and can drive policies. The full catalog is browsable under [Events and audit](/system/events-audit).
 
 Policies are organized by event category:
 
@@ -89,7 +89,7 @@ Policies are organized by event category:
 Each policy holds a name, an optional description, an enabled flag, a list of email recipients, and a list of Slack channels. When the event occurs and the policy is enabled, KryptoVault sends the email (subject to the shared CC/BCC preferences) and posts to the Slack channels. Policy creation, changes, and deletion are recorded in the audit trail.
 
 <Warning>
-Notification policies are **instantaneous subscriptions** — they fire when a matching event is recorded. They are not expiry lead-time rules: lead and post-expiry windows exist only on certificate-store and vault expiry digests and on auto-renewal triggers. See [where expiry alerts are configured](#where-expiry-alerts-are-configured).
+Notification policies are **instantaneous subscriptions**: they fire when a matching event is recorded. They are not expiry lead-time rules: lead and post-expiry windows exist only on certificate-store and vault expiry digests and on auto-renewal triggers. See [where expiry alerts are configured](#where-expiry-alerts-are-configured).
 </Warning>
 
 ## System emails
@@ -108,7 +108,7 @@ KryptoVault sends a set of built-in system emails that operate **independently o
 | Certificate owner expiry notification | On | A per-owner digest of expired certificates |
 
 <Note>
-System email templates are built in and render as HTML with the product's branding. Administrators control the sender address, subject prefix, shared CC/BCC, and per-type enablement — not the template bodies.
+System email templates are built in and render as HTML with the product's branding. Administrators control the sender address, subject prefix, shared CC/BCC, and per-type enablement, not the template bodies.
 </Note>
 
 ## Where expiry alerts are configured
@@ -119,6 +119,6 @@ Expiry digests use lead and post-expiry windows, which live **on the resource**,
 |---|---|---|
 | Certificate-store expiry digest | Each [certificate store](/certificates/certificate-stores) | Lead/follow-up windows, store owners, and additional recipients; the renewal-reminder system email must be enabled for the email to go out, and a store can also post its digest to a webhook configured on the store |
 | Vault secret expiry digest | Each [vault](/secrets/vaults) | Lead/post-expiry windows and recipients per vault |
-| Auto-renewal triggers | Each auto-renewal rule | Lead windows that start renewal — see [auto renewal](/certificates/auto-renewal) |
+| Auto-renewal triggers | Each auto-renewal rule | Lead windows that start renewal; see [auto renewal](/certificates/auto-renewal) |
 
 This page controls the delivery layer those digests depend on: the active email provider, the preferences, and the system-email switches.

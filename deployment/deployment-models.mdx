@@ -8,14 +8,14 @@ KryptoVault is single-tenant by design: every customer runs a dedicated instance
 Two models are available. In the **KryptoVault-managed dedicated instance** model, KryptoVault runs your dedicated stack on dedicated infrastructure in a region you choose. In the **self-hosted** model, you run the same signed container images inside your own environment. Both models use identical release artifacts, the same configuration surface, and the same licensing.
 
 <Note>
-  Both models are single-tenant. Whether KryptoVault operates your instance or you do, the application, database, and cache are dedicated to you — unlike shared SaaS platforms, there is no multi-tenant infrastructure where your certificates, private keys, or secrets could co-mingle with another customer's data.
+  Both models are single-tenant. Whether KryptoVault operates your instance or you do, the application, database, and cache are dedicated to you. Unlike shared SaaS platforms, there is no multi-tenant infrastructure where your certificates, private keys, or secrets could co-mingle with another customer's data.
 </Note>
 
 ## The two models
 
 <CardGroup cols={2}>
   <Card title="Managed dedicated instance" icon="server" href="/deployment/managed">
-    KryptoVault operates your dedicated stack — API, workers, frontend, MongoDB, and Redis/Valkey — on dedicated infrastructure in a region you choose, and coordinates upgrades with you.
+    KryptoVault operates your dedicated stack (API, workers, frontend, MongoDB, and Redis/Valkey) on dedicated infrastructure in a region you choose, and coordinates upgrades with you.
   </Card>
 
   <Card title="Self-hosted" icon="container" href="/deployment/self-hosted">
@@ -29,14 +29,14 @@ Two models are available. In the **KryptoVault-managed dedicated instance** mode
 |---|---|---|
 | Who operates the stack | KryptoVault operates the API, workers, frontend, MongoDB, and Redis/Valkey | You operate every component |
 | Infrastructure | Dedicated infrastructure per customer, provisioned and hosted by KryptoVault | Your own servers, cloud account, or air-gapped environment |
-| Data location | A region or geolocation you choose; MongoDB and Redis/Valkey stay in it | Wherever you run the containers — including fully offline environments |
+| Data location | A region or geolocation you choose; MongoDB and Redis/Valkey stay in it | Wherever you run the containers, including fully offline environments |
 | Upgrade timing | KryptoVault schedules and coordinates upgrades with you | You obtain, verify, and deploy each release when you choose |
 | Vendor access | KryptoVault requires access to the infrastructure to operate it | KryptoVault has no access unless you grant it for a support engagement |
 | Release artifacts | Same signed container images | Same signed container images |
 | Licensing | License check against the control plane | License check against the control plane |
 
 <Info>
-  Both models run the same two hardened images (backend and frontend) and validate the same license key at startup. Moving between models is a redeployment of the same artifacts, not a product change — state lives in MongoDB, so it moves with a database restore.
+  Both models run the same two hardened images (backend and frontend) and validate the same license key at startup. Moving between models is a redeployment of the same artifacts, not a product change. State lives in MongoDB, so it moves with a database restore.
 </Info>
 
 ## Data isolation comes first
@@ -48,7 +48,7 @@ Every deployment decision starts from the same fact: your certificates, private 
 
 ## Choosing a model
 
-Choose the **managed dedicated instance** when you want the vendor to own operations — patching, upgrades, database availability, and monitoring — while still getting a dedicated, region-pinned stack. This model keeps operational load off your team without giving up data isolation.
+Choose the **managed dedicated instance** when you want the vendor to own operations (patching, upgrades, database availability, and monitoring) while still getting a dedicated, region-pinned stack. This model keeps operational load off your team without giving up data isolation.
 
 Choose **self-hosted** when your security or compliance posture requires that the vendor has no access to the runtime environment, when the instance must run in an air-gapped network, or when your team wants full control over upgrade timing. You take on the operational work: provisioning, TLS termination, backups, and upgrades.
 

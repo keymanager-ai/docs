@@ -1,31 +1,31 @@
 ---
-title: "Core concepts & glossary"
-description: "Every object in a KryptoVault instance — users, service accounts, vaults, protection keys, issuers, gateways, events — defined in a sentence or two each."
+title: "Core concepts"
+description: "Every object in a KryptoVault instance (users, service accounts, vaults, protection keys, issuers, gateways, events), each defined in a sentence or two."
 ---
 
 Everything in KryptoVault is one of a handful of objects. This page is the vocabulary: each term in a sentence or two, with a link to the page that covers it in depth. Read it top to bottom once, then keep it as a reference for when the rest of the documentation uses a word you haven't met yet.
 
 ## The instance
 
-An **instance** is your single-tenant KryptoVault deployment — [KryptoVault-managed](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted). It runs its own application containers, its own MongoDB and Redis, and its own user directory; nothing is shared with any other customer. Every object below lives inside exactly one instance. See [single-tenancy & isolation](/platform/single-tenancy).
+An **instance** is your single-tenant KryptoVault deployment: [KryptoVault-managed](/deployment/managed) on dedicated infrastructure, or [self-hosted](/deployment/self-hosted). It runs its own application containers, its own MongoDB and Redis, and its own user directory; nothing is shared with any other customer. Every object below lives inside exactly one instance. See [single-tenancy](/platform/single-tenancy).
 
 ## People and machines
 
 | Term | What it is |
 |---|---|
 | **[User](/access/users)** | A human, interactive account. Users sign in with a username and password, reset that password on first login, and can be required to enroll [MFA](/access/mfa). |
-| **[Service account](/access/service-accounts)** | A non-human identity for machines. It authenticates to the [Agent API](/api-reference/authentication) with client credentials — a client ID and one or more client secrets — and a scoped permission set. It never signs in to the web UI. |
+| **[Service account](/access/service-accounts)** | A non-human identity for machines. It authenticates to the [Agent API](/api-reference/authentication) with client credentials (a client ID and one or more client secrets) and a scoped permission set. It never signs in to the web UI. |
 | **[Role](/access/roles-permissions)** | A named permission set assigned to users, targeted at certificate, key-vault, or system administration. A user can hold several roles at once. |
 
 ## Certificates
 
 | Term | What it is |
 |---|---|
-| **[Certificate](/certificates/inventory-private-keys)** | One record in the instance-wide inventory, carrying lifecycle stages — *discovered*, *generated*, *enrolled*, *renewed*, *revoked* (plus *expired*) — alongside validation verdicts such as chain validity, expiration, and cryptographic posture. |
+| **[Certificate](/certificates/inventory-private-keys)** | One record in the instance-wide inventory, carrying lifecycle stages (*discovered*, *generated*, *enrolled*, *renewed*, *revoked*, plus *expired*) alongside validation verdicts such as chain validity, expiration, and cryptographic posture. |
 | **[CSR](/certificates/csr-issuance)** | A certificate signing request, with its own state machine: created → submitted → validating → signed → imported, or rejected or cancelled. A signed CSR becomes a certificate in the inventory. |
 | **[Certificate store](/certificates/certificate-stores)** | A logical grouping of certificates, by application, environment, or team. Linking a certificate to a store is what makes it **managed**: owners, criticality, expiry notifications, and eligibility for automation. |
 | **[Issuer](/certificates/issuers)** | A root or intermediate CA you register directly in KryptoVault. You issue certificates from it, and it anchors chain validation for the certificates it signed. |
-| **[Remote CA](/certificates/remote-ca)** | A live connection to an external CA — ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI — through which the instance issues and revokes certificates. |
+| **[Remote CA](/certificates/remote-ca)** | A live connection to an external CA (ZeroSSL ACME, Let's Encrypt ACME, or HashiCorp Vault PKI) through which the instance issues and revokes certificates. |
 | **[Remote DNS](/certificates/remote-dns)** | A connection to a DNS provider, used to answer ACME DNS-01 challenges automatically during issuance and renewal. |
 | **[Discovery](/certificates/discovery)** | Finding certificates that already exist: scanning networks, domains, Cloudflare, Route 53, cloud accounts, and Certificate Transparency logs. |
 
@@ -35,7 +35,7 @@ An **instance** is your single-tenant KryptoVault deployment — [KryptoVault-ma
 |---|---|
 | **[Vault](/secrets/vaults)** | The container for secrets. Each vault binds exactly one protection key, enforces its own network and user ACLs, and carries an immutable namespace. |
 | **[Protection key](/secrets/protection-keys-encryption)** | The key material that encrypts a vault's secrets. The key's type decides where its master key lives: stored with the key record, or wrapped by AWS KMS or Azure Key Vault. |
-| **[Secret](/secrets/secrets)** | One credential in exactly one vault — typed (API key, token, password, SSH key, and so on), environment-scoped, and versioned. |
+| **[Secret](/secrets/secrets)** | One credential in exactly one vault: typed (API key, token, password, SSH key, and so on), environment-scoped, and versioned. |
 | **[Version](/secrets/secrets)** | An immutable snapshot of a secret's value. Each new value creates a new version, and exactly one version is the default that consumers read. |
 | **[Response wrapping](/secrets/vault-access-control)** | A vault option where reads return a single-use token instead of the plaintext, so a value can be delivered to a consumer without transiting an extra hop in the clear. |
 
@@ -43,8 +43,8 @@ An **instance** is your single-tenant KryptoVault deployment — [KryptoVault-ma
 
 | Term | What it is |
 |---|---|
-| **[Gateway](/system/gateways)** | A SOCKS or HTTP proxy connection object the instance uses to reach networks it cannot route to directly — discovery targets, Remote CAs, and deployment destinations. |
-| **[Event](/system/events-audit)** | A structured, auditable record of everything that happens, in four categories — audit, auth, activity, and system — each entry carrying a severity, actor, and timestamp. |
+| **[Gateway](/system/gateways)** | A SOCKS or HTTP proxy connection object the instance uses to reach networks it cannot route to directly: discovery targets, Remote CAs, and deployment destinations. |
+| **[Event](/system/events-audit)** | A structured, auditable record of everything that happens, in four categories (audit, auth, activity, and system), each entry carrying a severity, actor, and timestamp. |
 | **[Recycle bin](/system/recycle-bin)** | Soft-delete recovery. Deleted certificates, CSRs, issuers, vaults, secrets, users, and service accounts can be restored within a retention window. |
 | **[Agent API](/api-reference/introduction)** | The REST surface for third-party integrations and non-human clients. It shares the business logic, vault ACLs, and audit trail of the web UI. |
 
@@ -63,11 +63,11 @@ certificates   discovery / import / issuance
 
 secrets        protection key ─▶ vault ─▶ secret versions ─▶ read by apps
 
-identities     users (roles) and service accounts (scopes) work both lanes —
-               and every action lands in the event trail
+identities     users (roles) and service accounts (scopes) work both lanes.
+               Every action lands in the event trail
 ```
 
-Certificates are found or issued into a single inventory, organized into stores, watched and renewed, and deployed. Secrets are placed deliberately: the protection key exists before the vault, the vault before the secret, and every value change adds a version. Both lanes converge on one event trail — see [identities, certificates & secrets](/platform/identities-certs-secrets) for the full relationship map.
+Certificates are found or issued into a single inventory, organized into stores, watched and renewed, and deployed. Secrets are placed deliberately: the protection key exists before the vault, the vault before the secret, and every value change adds a version. Both lanes converge on one event trail; see [the object model](/platform/identities-certs-secrets) for the full relationship map.
 
 ## Next steps
 

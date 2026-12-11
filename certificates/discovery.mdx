@@ -3,7 +3,7 @@ title: "Certificate discovery"
 description: "Scan networks, domains, Cloudflare, Route 53, cloud connectors, and Certificate Transparency logs to find certificates deployed in your environment."
 ---
 
-Discovery finds certificates that already exist in your environment — deployed on servers, load balancers, and cloud services, or logged in Certificate Transparency — and brings them into the [inventory](/certificates/inventory-private-keys). It is the entry point for certificates that were not issued through KryptoVault and would otherwise be invisible until they expire.
+Discovery finds certificates that already exist in your environment (deployed on servers, load balancers, and cloud services, or logged in Certificate Transparency) and brings them into the [inventory](/certificates/inventory-private-keys). It is the entry point for certificates that were not issued through KryptoVault and would otherwise be invisible until they expire.
 
 Scanning is organized as **discovery jobs**: a reusable definition of what to scan and how, executed on a schedule or on demand. Each execution is recorded as a separate **run** with its own outcome, so a job accumulates history while its definition stays stable.
 
@@ -14,11 +14,11 @@ Scanning is organized as **discovery jobs**: a reusable definition of what to sc
 | **Network** | Static IP list, a CIDR, or an IP range; ports as a static list or a range | TLS-scans each host:port and records one certificate per endpoint |
 | **Domain** | An explicit list of hostnames; ports as a static list or a range | TLS-scans each hostname:port |
 | **Cloudflare** | API token, optionally restricted to specific zone IDs | Enumerates CNAME, A, and AAAA records across the reachable zones, then TLS-scans the distinct hostnames |
-| **Route 53** | AWS access key ID, secret access key, and region | Enumerates record sets in **public hosted zones only** — private zones are skipped — then TLS-scans the domain names |
+| **Route 53** | AWS access key ID, secret access key, and region | Enumerates record sets in **public hosted zones only** (private zones are skipped), then TLS-scans the domain names |
 
 Each job has advanced settings: a per-attempt timeout (default 60 seconds), a retry count (at most 3), and flags to override the blacklist or the blackout window for that job's runs.
 
-When a run finds a certificate, it is upserted into the inventory — an existing certificate is updated with a new location record, a new one is inserted — so repeat scans refresh rather than duplicate.
+When a run finds a certificate, it is upserted into the inventory (an existing certificate is updated with a new location record; a new one is inserted), so repeat scans refresh rather than duplicate.
 
 ## Cloud connectors
 
@@ -27,7 +27,7 @@ Cloud connectors are the fifth source. Instead of TLS-scanning, a connector read
 | Connector | Sources | Authentication |
 |---|---|---|
 | **Azure** | Azure Key Vault certificates | Service principal (tenant ID, client ID, client secret) or workload identity (client ID) |
-| **AWS** | ACM certificates and IAM server certificates — at least one must be enabled | Access key pair, or an IAM role to assume (role ARN) |
+| **AWS** | ACM certificates and IAM server certificates (at least one must be enabled) | Access key pair, or an IAM role to assume (role ARN) |
 
 Register the connector with its account details and a sync policy: auto-import tags and linked certificate stores. A nightly sync at 04:00 UTC verifies the credentials, imports certificates not yet tracked in the inventory, tags each import with `cloud_connector` (plus your configured tags), and auto-assigns the linked stores where the store's membership scope allows it.
 
@@ -37,11 +37,11 @@ Azure and AWS are the available cloud connectors. There is no GCP connector.
 
 ## Certificate Transparency logs
 
-For domains where you want everything ever issued — including certificates you do not know about — search the Certificate Transparency logs through the CertSpotter API (SSLMate). Enter a domain, review the certificates found in CT logs, and import the ones you want into the inventory with a `ct_logs` location. The CT Logs settings page holds the CertSpotter connection details.
+For domains where you want everything ever issued, including certificates you do not know about, search the Certificate Transparency logs through the CertSpotter API (SSLMate). Enter a domain, review the certificates found in CT logs, and import the ones you want into the inventory with a `ct_logs` location. The CT Logs settings page holds the CertSpotter connection details.
 
 ## How scans work
 
-Every scan — network, domain, Cloudflare, or Route 53 — performs a TLS handshake with SNI against each host:port, fetches the presented certificate chain, and parses it. If the scan target is reachable only through an on-prem network, assign a [gateway](/system/gateways) to the job: the scan then tunnels through the gateway's SOCKS or HTTP-CONNECT proxy.
+Every scan (network, domain, Cloudflare, or Route 53) performs a TLS handshake with SNI against each host:port, fetches the presented certificate chain, and parses it. If the scan target is reachable only through an on-prem network, assign a [gateway](/system/gateways) to the job: the scan then tunnels through the gateway's SOCKS or HTTP-CONNECT proxy.
 
 ## Scheduling
 
@@ -54,25 +54,25 @@ A job runs on demand, on a schedule, or both.
 | Fortnightly | Every two weeks at 00:00 UTC |
 | Monthly | Every month at 00:00 UTC |
 
-Only one run of a job executes at a time — a scheduled trigger while a run is still in progress is skipped. If a run never finishes (a crashed worker, a hung network), the system force-recovers the job after 12 hours and marks the run failed, so scheduling continues on the next occurrence.
+Only one run of a job executes at a time. A scheduled trigger while a run is still in progress is skipped. If a run never finishes (a crashed worker, a hung network), the system force-recovers the job after 12 hours and marks the run failed, so scheduling continues on the next occurrence.
 
 ## Run history
 
 Each job keeps its **last 10 runs**. For every run you see when it started and ended, how long it ran, whether it was manual or scheduled, any error messages, and how many certificates it discovered.
 
-A run is marked **successful** only when it discovered at least one certificate. A run that scanned its whole scope and found no certificates is recorded as failed — that is deliberate: on a schedule, "no certificates found" usually means the scan broke, not that the estate shrank.
+A run is marked **successful** only when it discovered at least one certificate. A run that scanned its whole scope and found no certificates is recorded as failed. That is deliberate: on a schedule, "no certificates found" usually means the scan broke, not that the estate shrank.
 
 <Warning>
-Deleting a discovery job is permanent — jobs and their run history are hard-deleted, with no recycle bin. A bulk delete with an empty job list deletes every job. Jobs must be in the created or completed state to be deleted individually.
+Deleting a discovery job is permanent: jobs and their run history are hard-deleted, with no recycle bin. A bulk delete with an empty job list deletes every job. Jobs must be in the created or completed state to be deleted individually.
 </Warning>
 
 ## Blacklist
 
-The discovery settings hold a blacklist that applies to every job: domains, IPs, ports, and certificate issuers. Domain and issuer entries support wildcard matching, so `*.internal.example.com` blocks every subdomain. During a run, blacklisted targets are skipped and reported in the run's errors. A job can override the blacklist per run when your policy allows it — restrict that override to trusted roles.
+The discovery settings hold a blacklist that applies to every job: domains, IPs, ports, and certificate issuers. Domain and issuer entries support wildcard matching, so `*.internal.example.com` blocks every subdomain. During a run, blacklisted targets are skipped and reported in the run's errors. A job can override the blacklist per run when your policy allows it. Restrict that override to trusted roles.
 
 ## Blackout window
 
-A blackout window stops scheduled scans during restricted periods — peak business hours, maintenance windows. Runs that start inside the window are skipped and recorded as failed. Jobs with the blackout override flag are exempt.
+A blackout window stops scheduled scans during restricted periods: peak business hours, maintenance windows. Runs that start inside the window are skipped and recorded as failed. Jobs with the blackout override flag are exempt.
 
 <Warning>
 Blackout window times are interpreted in IST (Asia/Kolkata), not UTC or your local timezone. A window configured as 09:00–18:00 blocks scans between 09:00 and 18:00 IST.
@@ -80,11 +80,11 @@ Blackout window times are interpreted in IST (Asia/Kolkata), not UTC or your loc
 
 ## Quick discovery
 
-Quick discovery is a one-off, synchronous scan of a single host — a domain or an IP — on the ports you choose. It honors the blacklist but ignores the blackout window, and it saves any certificate it finds directly into the inventory with a location record. Use it to answer "what is this server presenting right now?" without creating a job.
+Quick discovery is a one-off, synchronous scan of a single host (a domain or an IP) on the ports you choose. It honors the blacklist but ignores the blackout window, and it saves any certificate it finds directly into the inventory with a location record. Use it to answer "what is this server presenting right now?" without creating a job.
 
 ## Automatic cleanup
 
-Discovery can accumulate certificates nobody claims. Daily, certificates that are **discovered only** — no certificate store, no usable private key, never generated or enrolled — and older than 90 days are soft-deleted automatically. They move to the [recycle bin](/system/recycle-bin) like any other deleted certificate. The age threshold and the toggle live in the discovery settings.
+Discovery can accumulate certificates nobody claims. Daily, certificates that are **discovered only** (no certificate store, no usable private key, never generated or enrolled) and older than 90 days are soft-deleted automatically. They move to the [recycle bin](/system/recycle-bin) like any other deleted certificate. The age threshold and the toggle live in the discovery settings.
 
 ## Discovery settings
 
