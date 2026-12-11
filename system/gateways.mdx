@@ -10,9 +10,37 @@ Gateways are assigned in two places:
 - **[Discovery jobs](/certificates/discovery)**: the scan runs through the assigned proxy, so it can enumerate certificates on hosts in the proxied network.
 - **[Remote deployment](/certificates/remote-deployment) SSH targets**: file pushes to the target travel through the assigned proxy.
 
+<Warning>
+Gateways are **not** the egress HTTP proxy and are not related to it at all. The egress HTTP proxy (the `HTTP_PROXY` and `HTTPS_PROXY` environment variables) controls the instance's own outbound API calls to CAs, DNS providers, and notification services. A gateway routes scan and deployment traffic into networks the instance cannot reach. The two mechanisms solve different problems and are configured separately. See [egress HTTP](/platform/egress-http).
+</Warning>
+
 <Info>
 A gateway runs in the instance's egress path; no software is installed in your network. KryptoVault dials your existing proxy server; the proxy opens the connection to the target host. See [architecture](/get-started/architecture).
 </Info>
+
+## Scenarios
+
+### Cloud instance reaching on-prem networks
+
+![A cloud-hosted instance scans on-prem networks through a gateway while reaching internet services directly](/images/gateway-scenario-cloud.svg)
+
+Your instance runs in the cloud (a [managed dedicated instance](/deployment/managed) or your own cloud account) while the certificates you need to find and renew live on-prem. The instance talks to internet services directly where egress is allowed: Remote CAs, Remote DNS providers, email, and Slack. For everything behind your firewall, one gateway provides the path: the instance dials your proxy, and scans enumerate hosts on the far side. Point multiple discovery jobs at the same gateway, or register one gateway per segment.
+
+### Pushing certificates into an isolated segment
+
+![A certificate push to an SSH target through a gateway, with pre-commands, backups, file writes, and post-commands](/images/gateway-scenario-deploy.svg)
+
+When a certificate is renewed, [remote deployment](/certificates/remote-deployment) pushes the new certificate and its key to every target over SSH. Targets that sit in a segment the instance cannot route to get the same treatment through an assigned gateway: pre-commands run first, existing files are backed up, the new files are written with 0600 permissions, and post-commands finish the rollout. The target's per-command log records each step.
+
+### Air-gapped deployment
+
+![An air-gapped deployment managing internal networks and an internal CA through a gateway, with no route to the internet](/images/gateway-scenario-airgap.svg)
+
+An instance can run with no internet access at all. The license key is validated at boot by its presence in the environment, not by a network call, and every mandatory component (MongoDB, Redis) is internal. What an air-gapped instance manages is what it can reach: internal networks scanned directly or through a gateway, and an internal CA such as HashiCorp Vault PKI for issuance. Public ACME providers and telemetry simply have no route, which is the point.
+
+<Note>
+In any of these scenarios the gateway is the same object: a proxy endpoint you own, dialed by the instance. What changes is what sits on the far side of it.
+</Note>
 
 ## Proxy types
 
@@ -55,7 +83,8 @@ This flag only controls proxy-side DNS resolution for the proxied connection. It
 
 ## What gateways are not
 
-Two other product features share vocabulary with gateways, and neither is related:
+Three other concepts share vocabulary with gateways, and none is related:
 
-- **Remote DNS connections** are integrations with external DNS providers for ACME DNS-01 challenges. A gateway's SOCKS "remote DNS" flag is a proxy-resolution setting. See [Remote DNS](/certificates/remote-dns).
+- **The [egress HTTP proxy](/platform/egress-http)** routes the instance's own outbound API traffic through `HTTP_PROXY` and `HTTPS_PROXY` environment variables. Gateways route scan and deployment traffic into unreachable networks. Different purpose, different configuration.
+- **[Remote DNS connections](/certificates/remote-dns)** are integrations with external DNS providers for ACME DNS-01 challenges. A gateway's SOCKS "remote DNS" flag is a proxy-resolution setting.
 - **Service accounts** in the [agent API](/api-reference/introduction) are machine identities that call the instance's API. No KryptoVault software is deployed into your network to act as a gateway.

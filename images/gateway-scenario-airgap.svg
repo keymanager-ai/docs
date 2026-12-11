@@ -1,0 +1,86 @@
+<svg width="940" height="340" viewBox="0 0 940 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An air-gapped KryptoVault deployment managing internal networks and an internal CA through a gateway, with no route to the internet">
+  <style>
+    .boundary { fill: #7C3AED; fill-opacity: 0.04; stroke: #7C3AED; stroke-opacity: 0.45; stroke-width: 1.5; }
+    .boundary-label { fill: #6D28D9; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+    .box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .gw { fill: #F3EFFC; stroke: #7C3AED; stroke-width: 1.6; }
+    .ext { fill: #F7F5FB; stroke: #D6CDEB; stroke-width: 1.2; stroke-dasharray: 5 3; }
+    .title { fill: #1A1523; font-size: 13px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .arrow { stroke: #8B7BB8; stroke-width: 1.7; fill: none; }
+    .cross { stroke: #C0392B; stroke-width: 2.4; fill: none; }
+    .arrow-head { fill: #8B7BB8; }
+    .label { fill: #6D5A9C; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .label-red { fill: #C0392B; font-size: 10.5px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .boundary { fill: #7C3AED; fill-opacity: 0.10; stroke: #9F7AEA; stroke-opacity: 0.55; }
+      .boundary-label { fill: #B794F4; }
+      .box { fill: #201C2E; stroke: #5C4A8E; }
+      .gw { fill: #241E38; stroke: #9F7AEA; }
+      .ext { fill: #171422; stroke: #3E3560; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .arrow { stroke: #8F84B3; }
+      .cross { stroke: #E74C3C; }
+      .arrow-head { fill: #8F84B3; }
+      .label { fill: #A79BD0; }
+      .label-red { fill: #E74C3C; }
+    }
+  </style>
+  <defs>
+    <marker id="ga3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
+    </marker>
+  </defs>
+
+  <!-- Air-gapped boundary -->
+  <rect class="boundary" x="20" y="30" width="690" height="290" rx="14"/>
+  <text class="boundary-label" x="365" y="52" text-anchor="middle">AIR-GAPPED NETWORK · NO INTERNET</text>
+
+  <!-- Instance -->
+  <rect class="box" x="50" y="80" width="200" height="110" rx="10"/>
+  <text class="title" x="150" y="110" text-anchor="middle">KryptoVault instance</text>
+  <text class="sub" x="150" y="128" text-anchor="middle">your MongoDB + Redis</text>
+  <text class="sub" x="150" y="146" text-anchor="middle">license key checked at</text>
+  <text class="sub" x="150" y="162" text-anchor="middle">boot, no call required</text>
+
+  <!-- Internal CA -->
+  <rect class="box" x="50" y="220" width="200" height="76" rx="10"/>
+  <text class="title" x="150" y="248" text-anchor="middle">Internal CA</text>
+  <text class="sub" x="150" y="266" text-anchor="middle">HashiCorp Vault PKI</text>
+
+  <!-- Gateway -->
+  <rect class="gw" x="320" y="100" width="140" height="80" rx="10"/>
+  <text class="title" x="390" y="130" text-anchor="middle">Gateway</text>
+  <text class="sub" x="390" y="148" text-anchor="middle">SOCKS proxy</text>
+  <text class="sub" x="390" y="164" text-anchor="middle">east-west only</text>
+
+  <!-- Restricted segment -->
+  <rect class="box" x="510" y="80" width="180" height="76" rx="10"/>
+  <text class="title" x="600" y="108" text-anchor="middle">Restricted segment</text>
+  <text class="sub" x="600" y="126" text-anchor="middle">scans · SSH targets</text>
+
+  <!-- Core segment -->
+  <rect class="box" x="510" y="185" width="180" height="76" rx="10"/>
+  <text class="title" x="600" y="213" text-anchor="middle">Core segment</text>
+  <text class="sub" x="600" y="231" text-anchor="middle">directly routed</text>
+
+  <!-- Internet, blocked -->
+  <rect class="ext" x="760" y="120" width="160" height="86" rx="10"/>
+  <text class="title" x="840" y="150" text-anchor="middle">Internet</text>
+  <text class="sub" x="840" y="168" text-anchor="middle">public CAs · telemetry</text>
+  <text class="sub" x="840" y="186" text-anchor="middle">none of it required</text>
+
+  <!-- Arrows -->
+  <line class="arrow" x1="250" y1="140" x2="318" y2="140" marker-end="url(#ga3)"/>
+  <line class="arrow" x1="460" y1="130" x2="508" y2="120" marker-end="url(#ga3)"/>
+  <text class="label" x="484" y="104" text-anchor="middle">proxied</text>
+  <path class="arrow" d="M 250 200 L 480 200 L 480 218 L 508 222" marker-end="url(#ga3)"/>
+  <text class="label" x="380" y="192" text-anchor="middle">direct</text>
+  <line class="arrow" x1="150" y1="190" x2="150" y2="218" marker-end="url(#ga3)"/>
+
+  <!-- Blocked path -->
+  <line class="cross" x1="720" y1="152" x2="752" y2="174"/>
+  <line class="cross" x1="720" y1="174" x2="752" y2="152"/>
+  <text class="label-red" x="736" y="140" text-anchor="middle">no route</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg width="940" height="300" viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A KryptoVault instance pushes a certificate to an SSH target through a gateway, with pre-commands, file writes, and post-commands">
+  <style>
+    .box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .gw { fill: #F3EFFC; stroke: #7C3AED; stroke-width: 1.6; }
+    .title { fill: #1A1523; font-size: 13px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .chip { fill: #F6F3FB; stroke: #D6CDEB; stroke-width: 1; rx: 6; }
+    .chip-fill { fill: #F6F3FB; stroke: #D6CDEB; stroke-width: 1; }
+    .chip-text { fill: #57506A; font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .arrow { stroke: #8B7BB8; stroke-width: 1.7; fill: none; }
+    .arrow-head { fill: #8B7BB8; }
+    .label { fill: #6D5A9C; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #201C2E; stroke: #5C4A8E; }
+      .gw { fill: #241E38; stroke: #9F7AEA; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .chip-fill { fill: #1A1728; stroke: #3E3560; }
+      .chip-text { fill: #B0A6CC; }
+      .arrow { stroke: #8F84B3; }
+      .arrow-head { fill: #8F84B3; }
+      .label { fill: #A79BD0; }
+    }
+  </style>
+  <defs>
+    <marker id="ga2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
+    </marker>
+  </defs>
+
+  <!-- Instance -->
+  <rect class="box" x="30" y="90" width="200" height="120" rx="10"/>
+  <text class="title" x="130" y="122" text-anchor="middle">KryptoVault instance</text>
+  <text class="sub" x="130" y="140" text-anchor="middle">certificate is renewed</text>
+  <text class="sub" x="130" y="156" text-anchor="middle">private key held in vault</text>
+
+  <!-- Gateway -->
+  <rect class="gw" x="370" y="100" width="160" height="100" rx="10"/>
+  <text class="title" x="450" y="132" text-anchor="middle">Gateway</text>
+  <text class="sub" x="450" y="150" text-anchor="middle">assigned to the</text>
+  <text class="sub" x="450" y="166" text-anchor="middle">SSH target</text>
+
+  <!-- SSH target -->
+  <rect class="box" x="660" y="30" width="250" height="240" rx="10"/>
+  <text class="title" x="785" y="58" text-anchor="middle">SSH target</text>
+  <text class="sub" x="785" y="76" text-anchor="middle">lb-01.internal · port 22</text>
+
+  <rect class="chip-fill" x="685" y="90" width="200" height="26" rx="6"/>
+  <text class="chip-text" x="695" y="107">1. pre-commands</text>
+  <rect class="chip-fill" x="685" y="124" width="200" height="26" rx="6"/>
+  <text class="chip-text" x="695" y="141">2. backup *.bak-timestamp</text>
+  <rect class="chip-fill" x="685" y="158" width="200" height="26" rx="6"/>
+  <text class="chip-text" x="695" y="175">3. write cert + key (0600)</text>
+  <rect class="chip-fill" x="685" y="192" width="200" height="26" rx="6"/>
+  <text class="chip-text" x="695" y="209">4. post-commands</text>
+  <text class="sub" x="785" y="248" text-anchor="middle">per-command outcome logged</text>
+
+  <!-- Arrows -->
+  <line class="arrow" x1="230" y1="150" x2="368" y2="150" marker-end="url(#ga2)"/>
+  <text class="label" x="299" y="140" text-anchor="middle">SSH/SFTP</text>
+  <text class="label" x="299" y="170" text-anchor="middle">dialed out</text>
+
+  <line class="arrow" x1="530" y1="150" x2="658" y2="150" marker-end="url(#ga2)"/>
+  <text class="label" x="594" y="140" text-anchor="middle">into the segment</text>
+</svg>

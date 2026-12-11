@@ -1,0 +1,64 @@
+<svg width="900" height="330" viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The TLS_CA_BUNDLE environment variable fans out to six trust-store variables for requests, OpenSSL, AWS, curl, MongoDB, and Redis">
+  <style>
+    .src { fill: #F3EFFC; stroke: #7C3AED; stroke-width: 1.6; }
+    .target { fill: #F6F3FB; stroke: #D6CDEB; stroke-width: 1; }
+    .title { fill: #1A1523; font-size: 13px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .mono { fill: #3D3560; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .arrow { stroke: #8B7BB8; stroke-width: 1.5; fill: none; }
+    .arrow-head { fill: #8B7BB8; }
+    .note { fill: #6D5A9C; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .src { fill: #241E38; stroke: #9F7AEA; }
+      .target { fill: #1A1728; stroke: #3E3560; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .mono { fill: #C5BCE8; }
+      .arrow { stroke: #8F84B3; }
+      .arrow-head { fill: #8F84B3; }
+      .note { fill: #A79BD0; }
+    }
+  </style>
+  <defs>
+    <marker id="ef1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
+    </marker>
+  </defs>
+
+  <!-- Source -->
+  <rect class="src" x="30" y="105" width="250" height="90" rx="10"/>
+  <text class="mono" x="155" y="140" text-anchor="middle" font-weight="600">TLS_CA_BUNDLE</text>
+  <text class="sub" x="155" y="160" text-anchor="middle">one PEM file,</text>
+  <text class="sub" x="155" y="176" text-anchor="middle">validated at boot</text>
+
+  <!-- Targets -->
+  <rect class="target" x="560" y="30" width="300" height="34" rx="6"/>
+  <text class="mono" x="575" y="52">REQUESTS_CA_BUNDLE</text>
+  <rect class="target" x="560" y="74" width="300" height="34" rx="6"/>
+  <text class="mono" x="575" y="96">SSL_CERT_FILE</text>
+  <rect class="target" x="560" y="118" width="300" height="34" rx="6"/>
+  <text class="mono" x="575" y="140">AWS_CA_BUNDLE</text>
+  <rect class="target" x="560" y="162" width="300" height="34" rx="6"/>
+  <text class="mono" x="575" y="184">CURL_CA_BUNDLE</text>
+  <rect class="target" x="560" y="206" width="300" height="34" rx="6"/>
+  <text class="mono" x="575" y="228">MONGO_TLS_CA_FILE</text>
+  <rect class="target" x="560" y="250" width="300" height="34" rx="6"/>
+  <text class="mono" x="575" y="272">REDIS_SSL_CA_FILE</text>
+
+  <!-- Fan-out arrows -->
+  <path class="arrow" d="M 280 128 L 420 128 L 420 47 L 558 47" marker-end="url(#ef1)"/>
+  <path class="arrow" d="M 280 138 L 400 138 L 400 91 L 558 91" marker-end="url(#ef1)"/>
+  <path class="arrow" d="M 280 148 L 380 148 L 380 135 L 558 135" marker-end="url(#ef1)"/>
+  <path class="arrow" d="M 280 158 L 380 158 L 380 179 L 558 179" marker-end="url(#ef1)"/>
+  <path class="arrow" d="M 280 168 L 400 168 L 400 223 L 558 223" marker-end="url(#ef1)"/>
+  <path class="arrow" d="M 280 178 L 420 178 L 420 267 L 558 267" marker-end="url(#ef1)"/>
+
+  <!-- Note -->
+  <text class="note" x="155" y="230" text-anchor="middle">applied with setdefault:</text>
+  <text class="note" x="155" y="248" text-anchor="middle">explicit targets are</text>
+  <text class="note" x="155" y="266" text-anchor="middle">never overwritten</text>
+
+  <!-- Caption side -->
+  <text class="sub" x="155" y="300" text-anchor="middle">egress trust · database trust</text>
+  <text class="sub" x="710" y="310" text-anchor="middle">requests · OpenSSL · AWS SDK · curl · MongoDB · Redis</text>
+</svg>
