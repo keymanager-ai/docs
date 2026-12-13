@@ -47,7 +47,7 @@ The env file and the container environment hold `MONGO_URI` (with its embedded c
 - Store them in your secrets manager, not in the image, not in plain files on a shared host, and not in version control.
 - Back up the *variable names and values* as well. A database restore without the matching environment (or with a rotated database password) is not a working instance.
 
-See [configuration parameters](/deployment/config-parameters) for the full list of keys.
+See [configuration parameters](/deployment/self-hosted/config-parameters) for the full list of keys.
 
 ## Redis is ephemeral by design
 
@@ -91,7 +91,7 @@ Both steps are idempotent: they create anything missing and change nothing that 
 
 <Step title="Recreate the containers">
 
-Start the API, workers, and frontend containers with the same environment file as before, following [self-hosted deployment](/deployment/self-hosted). Boot validation re-checks database and Redis connectivity before the instance serves traffic.
+Start the API, workers, and frontend containers with the same environment file as before, following [self-hosted deployment](/deployment/self-hosted/install). Boot validation re-checks database and Redis connectivity before the instance serves traffic.
 
 </Step>
 
@@ -118,6 +118,6 @@ Sign in, confirm inventory and vaults are present in the UI, and check **Diagnos
 
 ## Related pages
 
-- [Upgrades](/deployment/upgrades): the pre-upgrade backup and the upgrade runbook
-- [Configuration parameters](/deployment/config-parameters): the keys your environment file must carry
+- [Upgrades](/deployment/self-hosted/upgrades): the pre-upgrade backup and the upgrade runbook
+- [Configuration parameters](/deployment/self-hosted/config-parameters): the keys your environment file must carry
 - [Data residency](/security/data-residency): where backups and snapshots must live

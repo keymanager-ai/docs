@@ -18,7 +18,7 @@ What an instance holds, and therefore what every control in this model defends:
 
 ## The isolation boundary
 
-Every KryptoVault deployment is single-tenant: one customer, one instance, whether [managed on dedicated infrastructure](/deployment/managed) or [self-hosted](/deployment/self-hosted). Nothing in the architecture is shared with another customer. Ever.
+Every KryptoVault deployment is single-tenant: one customer, one instance, whether [managed on dedicated infrastructure](/deployment/managed) or [self-hosted](/deployment/self-hosted/install). Nothing in the architecture is shared with another customer. Ever.
 
 | Layer | Yours alone |
 |---|---|
@@ -71,7 +71,7 @@ That is the complete list. There is no other telemetry. What this means for wher
 
 ## Hardening pointers
 
-The default configuration is safe to run, but the edges (TLS, firewalling, MFA enforcement, transport to the databases) are operator-owned. Work through the checklist on [hardening](/security/hardening); the variables behind every item are documented in [configuration parameters](/deployment/config-parameters).
+The default configuration is safe to run, but the edges (TLS, firewalling, MFA enforcement, transport to the databases) are operator-owned. Work through the checklist on [hardening](/security/hardening); the variables behind every item are documented in [configuration parameters](/deployment/self-hosted/config-parameters).
 
 <CardGroup cols={3}>
   <Card title="How data is encrypted" icon="shield-halved" href="/security/encryption">

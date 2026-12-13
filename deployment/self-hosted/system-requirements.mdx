@@ -35,7 +35,7 @@ The full stack is small: the API and workers are stateless processes, MongoDB ho
 | MongoDB | 2 GB RAM, 34 GiB SSD | Matches the vendor's managed production reference; scale with estate size and retention |
 | Redis / Valkey | 1 GB | In-memory; sessions, rate limits, and the task queue |
 
-Sizing beyond the reference is driven by certificate inventory size, discovery job frequency, and concurrent users, not by the application itself. See [reference deployments](/deployment/reference-deployments) for how the components distribute across hosts at each scale.
+Sizing beyond the reference is driven by certificate inventory size, discovery job frequency, and concurrent users, not by the application itself. See [reference deployments](/deployment/self-hosted/reference-deployments) for how the components distribute across hosts at each scale.
 
 ## Ports
 
@@ -55,6 +55,6 @@ Only 8443 and 8080 need to be published to your users (via the load balancer). M
 
 ## Next steps
 
-- Review every variable you will set in [configuration parameters](/deployment/config-parameters).
-- Follow the install runbook in [self-hosted deployment](/deployment/self-hosted).
-- Compare topologies in [reference deployments](/deployment/reference-deployments).
+- Review every variable you will set in [configuration parameters](/deployment/self-hosted/config-parameters).
+- Follow the install runbook in [self-hosted deployment](/deployment/self-hosted/install).
+- Compare topologies in [reference deployments](/deployment/self-hosted/reference-deployments).

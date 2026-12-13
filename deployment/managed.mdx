@@ -48,7 +48,7 @@ KryptoVault schedules and coordinates upgrades with you: releases are planned, c
 
 The in-product [Diagnostics](/system/diagnostics) page shows your current application versions next to the latest released versions, so you can confirm at any time whether your instance is aligned with the current release. That comparison data comes from the control plane license check described below.
 
-For what an upgrade involves technically (recreating containers against the same MongoDB and Redis/Valkey, and re-running the idempotent install steps), see [upgrades](/deployment/upgrades).
+For what an upgrade involves technically (recreating containers against the same MongoDB and Redis/Valkey, and re-running the idempotent install steps), see [upgrades](/deployment/self-hosted/upgrades).
 
 ## Licensing
 
@@ -59,8 +59,8 @@ Every instance, managed or self-hosted, validates a license key at startup and p
 - If the control plane is unreachable, your instance keeps running: an unreachable control plane never blocks startup or normal operation. License data simply goes stale until connectivity returns.
 - License keys are masked in the UI and in logs.
 
-The full set of control-plane settings is documented in [configuration parameters](/deployment/config-parameters).
+The full set of control-plane settings is documented in [configuration parameters](/deployment/self-hosted/config-parameters).
 
 ## Support and operations
 
-Day-to-day operational questions, incident response, and upgrade scheduling go through [support](/help/support). For the underlying deployment decision, see [deployment models](/deployment/deployment-models); if you later move the stack in-house, the same artifacts and procedures in [self-hosted deployment](/deployment/self-hosted) apply.
+Day-to-day operational questions, incident response, and upgrade scheduling go through [support](/help/support). For the underlying deployment decision, see [deployment models](/deployment/deployment-models); if you later move the stack in-house, the same artifacts and procedures in [self-hosted deployment](/deployment/self-hosted/install) apply.

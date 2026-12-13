@@ -111,12 +111,12 @@
             "pages": [
               "deployment/deployment-models",
               "deployment/managed",
-              "deployment/system-requirements",
-              "deployment/self-hosted",
-              "deployment/config-parameters",
-              "deployment/reference-deployments",
-              "deployment/upgrades",
-              "deployment/backup-restore"
+              "deployment/self-hosted/install",
+              "deployment/self-hosted/system-requirements",
+              "deployment/self-hosted/config-parameters",
+              "deployment/self-hosted/reference-deployments",
+              "deployment/self-hosted/upgrades",
+              "deployment/self-hosted/backup-restore"
             ]
           },
           {
