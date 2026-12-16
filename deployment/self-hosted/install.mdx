@@ -5,7 +5,7 @@ description: "Install the signed KryptoVault containers in your own environment,
 
 Self-hosting means running the same signed container images KryptoVault ships to every customer, inside an environment you fully control. You download versioned release tarballs from the vendor's releases repository, verify their GPG signatures and checksums, load them into your Docker engine, and inject all configuration at runtime. Nothing calls home for code, and the instance does not need internet access to run.
 
-The full install is a sequence of ten steps. Set aside an hour for a first install, and read [system requirements](/deployment/system-requirements) and [configuration parameters](/deployment/config-parameters) before you start.
+The full install is a sequence of ten steps. Set aside an hour for a first install, and read [system requirements](/deployment/self-hosted/system-requirements) and [configuration parameters](/deployment/self-hosted/config-parameters) before you start.
 
 <Info>
   The images carry zero configuration. `.dockerignore` excludes `.env` and every `*.env` file from the build, so no secrets or deployment values are baked in; all configuration is injected at runtime through the container environment. One image runs in any environment.
@@ -17,7 +17,7 @@ The full install is a sequence of ten steps. Set aside an hour for a first insta
 
 <Step title="Check prerequisites">
 
-Confirm your environment meets [system requirements](/deployment/system-requirements): a Docker host, a reachable MongoDB (standalone, replica set, sharded, or Atlas), and Redis 5.0+ or Valkey 8. Collect the values you will need: the MongoDB connection string, Redis credentials, your license key, and the public URLs the instance will be served on (for example `https://kv.example.com` and `https://kv-api.example.com`).
+Confirm your environment meets [system requirements](/deployment/self-hosted/system-requirements): a Docker host, a reachable MongoDB (standalone, replica set, sharded, or Atlas), and Redis 5.0+ or Valkey 8. Collect the values you will need: the MongoDB connection string, Redis credentials, your license key, and the public URLs the instance will be served on (for example `https://kv.example.com` and `https://kv-api.example.com`).
 
 </Step>
 
@@ -67,7 +67,7 @@ This registers `customer-backend:<v>` and `customer-frontend:<v>` locally. Optio
 
 <Step title="Prepare the environment file">
 
-Create the environment file for the backend from the reference in [configuration parameters](/deployment/config-parameters). At minimum you need `APP_FRONTEND_URL`, `APP_CORS_ALLOWED_ORIGINS`, `MONGO_URI`, `MONGO_DB_NAME`, `REDIS_HOST`, `REDIS_PORT`, and `CONTROL_PLANE_LICENSE_KEY`.
+Create the environment file for the backend from the reference in [configuration parameters](/deployment/self-hosted/config-parameters). At minimum you need `APP_FRONTEND_URL`, `APP_CORS_ALLOWED_ORIGINS`, `MONGO_URI`, `MONGO_DB_NAME`, `REDIS_HOST`, `REDIS_PORT`, and `CONTROL_PLANE_LICENSE_KEY`.
 
 ```bash
 APP_FRONTEND_URL=https://kv.example.com
@@ -79,7 +79,7 @@ REDIS_PORT=6379
 CONTROL_PLANE_LICENSE_KEY=<LICENSE_KEY>
 ```
 
-If you set `TLS_CA_BUNDLE` or any `*_CA_FILE` variable, mount the CA bundle into the container too (see [configuration parameters](/deployment/config-parameters)).
+If you set `TLS_CA_BUNDLE` or any `*_CA_FILE` variable, mount the CA bundle into the container too (see [configuration parameters](/deployment/self-hosted/config-parameters)).
 
 <Warning>
   `docker run --env-file` does not strip quotes or comments. A line such as `APP_ENV="production"` passes the literal quotes to the application, and a trailing `# comment` becomes part of the value. Use plain `KEY=value` lines (no quotes, no inline comments) or mount a dotenv-style file read-only at `/app/.env` instead. The process environment always wins over the mounted file, so variables passed with `-e` or `--env-file` override `/app/.env`.
@@ -133,7 +133,7 @@ docker run -d --name kv-frontend \
   customer-frontend:<v>
 ```
 
-The frontend container serves the static application with nginx on port 8080. The three `VITE_*` variables are resolved at runtime from `/env/config.json`, which the container generates from its environment. See [configuration parameters](/deployment/config-parameters). Set `VITE_REACT_APP_SENTRY_DSN` only if you run a Sentry project for the frontend; leave it out to disable frontend error reporting.
+The frontend container serves the static application with nginx on port 8080. The three `VITE_*` variables are resolved at runtime from `/env/config.json`, which the container generates from its environment. See [configuration parameters](/deployment/self-hosted/config-parameters). Set `VITE_REACT_APP_SENTRY_DSN` only if you run a Sentry project for the frontend; leave it out to disable frontend error reporting.
 
 </Step>
 
@@ -182,17 +182,17 @@ curl https://kv.example.com/health
 ## Where to go next
 
 <CardGroup cols={3}>
-  <Card title="Configuration parameters" icon="settings" href="/deployment/config-parameters">
+  <Card title="Configuration parameters" icon="settings" href="/deployment/self-hosted/config-parameters">
     Every environment variable, its default, and the boot validation rules.
   </Card>
 
-  <Card title="Reference deployments" icon="layers" href="/deployment/reference-deployments">
+  <Card title="Reference deployments" icon="layers" href="/deployment/self-hosted/reference-deployments">
     Single-node, standard production, and high-availability topologies.
   </Card>
 
-  <Card title="Backup and restore" icon="archive" href="/deployment/backup-restore">
+  <Card title="Backup and restore" icon="archive" href="/deployment/self-hosted/backup-restore">
     What to back up, and how to recover your instance.
   </Card>
 </CardGroup>
 
-When a new release is available, follow [upgrades](/deployment/upgrades). If something does not start, see [troubleshooting](/guides/troubleshooting).
+When a new release is available, follow [upgrades](/deployment/self-hosted/upgrades). If something does not start, see [troubleshooting](/guides/troubleshooting).

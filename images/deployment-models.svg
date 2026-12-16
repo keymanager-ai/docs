@@ -1,0 +1,62 @@
+<svg width="940" height="410" viewBox="0 0 940 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The two deployment models side by side: a KryptoVault-managed dedicated instance and a self-hosted deployment, both single-tenant">
+  <style>
+    .panel { fill: #7C3AED; fill-opacity: 0.04; stroke: #7C3AED; stroke-opacity: 0.45; stroke-width: 1.5; }
+    .panel-label { fill: #6D28D9; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+    .box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
+    .vendor { fill: #F3EFFC; stroke: #7C3AED; stroke-width: 1.4; }
+    .you { fill: #F7F5FB; stroke: #D6CDEB; stroke-width: 1.2; }
+    .title { fill: #1A1523; font-size: 13px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .chip { fill: #F6F3FB; stroke: #D6CDEB; stroke-width: 1; }
+    .strip { fill: #7C3AED; fill-opacity: 0.06; stroke: #7C3AED; stroke-opacity: 0.35; stroke-width: 1.2; }
+    .strip-text { fill: #6D28D9; font-size: 11.5px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #7C3AED; fill-opacity: 0.10; stroke: #9F7AEA; stroke-opacity: 0.55; }
+      .panel-label { fill: #B794F4; }
+      .box { fill: #201C2E; stroke: #5C4A8E; }
+      .vendor { fill: #241E38; stroke: #9F7AEA; }
+      .you { fill: #171422; stroke: #3E3560; }
+      .title { fill: #F0EAFB; }
+      .sub { fill: #B0A6CC; }
+      .chip { fill: #1A1728; stroke: #3E3560; }
+      .strip { fill: #7C3AED; fill-opacity: 0.14; stroke: #9F7AEA; stroke-opacity: 0.45; }
+      .strip-text { fill: #C5B8F0; }
+    }
+  </style>
+
+  <!-- Managed panel -->
+  <rect class="panel" x="20" y="30" width="440" height="300" rx="14"/>
+  <text class="panel-label" x="240" y="52" text-anchor="middle">MANAGED DEDICATED INSTANCE</text>
+  <rect class="box" x="50" y="75" width="185" height="120" rx="10"/>
+  <text class="title" x="142" y="108" text-anchor="middle">Your instance</text>
+  <text class="sub" x="142" y="126" text-anchor="middle">frontend · API · workers</text>
+  <text class="sub" x="142" y="142" text-anchor="middle">GPG-signed images</text>
+  <rect class="box" x="255" y="75" width="180" height="120" rx="10"/>
+  <text class="title" x="345" y="108" text-anchor="middle">MongoDB + Redis</text>
+  <text class="sub" x="345" y="126" text-anchor="middle">dedicated per customer</text>
+  <text class="sub" x="345" y="142" text-anchor="middle">region you choose</text>
+  <rect class="vendor" x="50" y="215" width="385" height="34" rx="8"/>
+  <text class="title" x="242" y="237" text-anchor="middle">operated by KryptoVault</text>
+  <text class="sub" x="240" y="285" text-anchor="middle">you provide: domain, DNS records, firewall rules</text>
+  <text class="sub" x="240" y="303" text-anchor="middle">upgrades coordinated with you</text>
+
+  <!-- Self-hosted panel -->
+  <rect class="panel" x="480" y="30" width="440" height="300" rx="14"/>
+  <text class="panel-label" x="700" y="52" text-anchor="middle">SELF-HOSTED</text>
+  <rect class="box" x="510" y="75" width="185" height="120" rx="10"/>
+  <text class="title" x="602" y="108" text-anchor="middle">Your instance</text>
+  <text class="sub" x="602" y="126" text-anchor="middle">frontend · API · workers</text>
+  <text class="sub" x="602" y="142" text-anchor="middle">same signed images</text>
+  <rect class="you" x="715" y="75" width="180" height="120" rx="10"/>
+  <text class="title" x="805" y="108" text-anchor="middle">Your environment</text>
+  <text class="sub" x="805" y="126" text-anchor="middle">datacenter · cloud</text>
+  <text class="sub" x="805" y="142" text-anchor="middle">or air-gapped</text>
+  <rect class="chip" x="510" y="215" width="385" height="34" rx="8"/>
+  <text class="title" x="702" y="237" text-anchor="middle">operated by you</text>
+  <text class="sub" x="700" y="285" text-anchor="middle">you control: network, TLS edge, upgrade timing</text>
+  <text class="sub" x="700" y="303" text-anchor="middle">vendor access only if you grant it</text>
+
+  <!-- Shared strip -->
+  <rect class="strip" x="20" y="350" width="900" height="44" rx="10"/>
+  <text class="strip-text" x="470" y="377" text-anchor="middle">single-tenant either way · same artifacts · same configuration · same license check</text>
+</svg>

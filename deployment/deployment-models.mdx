@@ -11,6 +11,8 @@ Two models are available. In the **KryptoVault-managed dedicated instance** mode
   Both models are single-tenant. Whether KryptoVault operates your instance or you do, the application, database, and cache are dedicated to you. Unlike shared SaaS platforms, there is no multi-tenant infrastructure where your certificates, private keys, or secrets could co-mingle with another customer's data.
 </Note>
 
+![The two deployment models side by side](/images/deployment-models.svg)
+
 ## The two models
 
 <CardGroup cols={2}>
@@ -18,7 +20,7 @@ Two models are available. In the **KryptoVault-managed dedicated instance** mode
     KryptoVault operates your dedicated stack (API, workers, frontend, MongoDB, and Redis/Valkey) on dedicated infrastructure in a region you choose, and coordinates upgrades with you.
   </Card>
 
-  <Card title="Self-hosted" icon="container" href="/deployment/self-hosted">
+  <Card title="Self-hosted" icon="container" href="/deployment/self-hosted/install">
     You run the same signed container images in your own environment. You control the environment, the network boundaries, and the upgrade timing.
   </Card>
 </CardGroup>
@@ -59,11 +61,11 @@ Choose **self-hosted** when your security or compliance posture requires that th
     What KryptoVault operates, what you provide, and how upgrade coordination works.
   </Card>
 
-  <Card title="Self-hosted deployment" icon="container" href="/deployment/self-hosted">
+  <Card title="Self-hosted deployment" icon="container" href="/deployment/self-hosted/install">
     The full install runbook, from artifact verification to first login.
   </Card>
 
-  <Card title="Reference deployments" icon="layers" href="/deployment/reference-deployments">
+  <Card title="Reference deployments" icon="layers" href="/deployment/self-hosted/reference-deployments">
     Single-node, standard production, and high-availability topologies.
   </Card>
 </CardGroup>

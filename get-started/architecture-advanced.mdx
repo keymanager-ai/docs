@@ -39,7 +39,7 @@ MongoDB is the single source of truth. Redis holds nine logical databases with f
 | 7 | License cache |
 | 8 | Recently forwarded events |
 
-The split matters for operations: [backups](/deployment/backup-restore) need MongoDB (and your env files), not Redis.
+The split matters for operations: [backups](/deployment/self-hosted/backup-restore) need MongoDB (and your env files), not Redis.
 
 ## Request flow
 
@@ -70,7 +70,7 @@ The API and workers hold no local state; all state lives in MongoDB and Redis, a
   <Card title="Deployment models" icon="server" href="/deployment/deployment-models">
     Managed dedicated instance or self-hosted: the same architecture either way.
   </Card>
-  <Card title="Configuration" icon="sliders" href="/deployment/config-parameters">
+  <Card title="Configuration" icon="sliders" href="/deployment/self-hosted/config-parameters">
     Every environment variable, its default, and what it controls.
   </Card>
   <Card title="The Agent API" icon="plug" href="/api-reference/introduction">

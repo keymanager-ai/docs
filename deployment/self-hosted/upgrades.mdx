@@ -8,7 +8,7 @@ Upgrading a KryptoVault instance means replacing its containers with a newer ver
 Two facts make upgrades predictable. First, schema changes between releases are additive and handled by the idempotent install steps in the management CLI: re-running them on an up-to-date database is a no-op. Second, configuration is read at process start, so recreating containers applies any environment changes at the same time.
 
 <Note>
-  Major version boundaries can carry a different cutover plan. For example, a planned full-data-flush release requires backup, new deployment, and restore/import rather than an in-place upgrade. Always check the release notes for the version you are moving to before starting, and follow [backup and restore](/deployment/backup-restore) for the pre-upgrade backup.
+  Major version boundaries can carry a different cutover plan. For example, a planned full-data-flush release requires backup, new deployment, and restore/import rather than an in-place upgrade. Always check the release notes for the version you are moving to before starting, and follow [backup and restore](/deployment/self-hosted/backup-restore) for the pre-upgrade backup.
 </Note>
 
 ## Check your current version
@@ -23,7 +23,7 @@ The comparison data comes from the control plane license check: the instance rep
 
 <Step title="Back up first">
 
-Take a fresh backup of MongoDB (and confirm your environment file is stored in your secrets manager) as described in [backup and restore](/deployment/backup-restore). An upgrade recreates containers only, but you want a restore point before touching the database with a new version.
+Take a fresh backup of MongoDB (and confirm your environment file is stored in your secrets manager) as described in [backup and restore](/deployment/self-hosted/backup-restore). An upgrade recreates containers only, but you want a restore point before touching the database with a new version.
 
 </Step>
 
@@ -54,7 +54,7 @@ The running containers are unaffected until you recreate them, so loading images
 
 <Step title="Recreate the containers">
 
-Stop and remove the old containers, then start the new ones with the same environment, the same MongoDB, and the same Redis/Valkey, following the same commands as [self-hosted deployment](/deployment/self-hosted):
+Stop and remove the old containers, then start the new ones with the same environment, the same MongoDB, and the same Redis/Valkey, following the same commands as [self-hosted deployment](/deployment/self-hosted/install):
 
 ```bash
 docker rm -f kv-api kv-worker-primary kv-worker-secondary kv-frontend
@@ -97,7 +97,7 @@ curl https://kv-api.example.com/api/ready
 curl https://kv-api.example.com/api/v1/health
 ```
 
-Then open **Diagnostics** and confirm the running versions now match the latest released versions. User sessions live in Redis, which the upgrade does not touch, so users stay signed in. (If you also flush Redis as part of the window, everyone signs in again; see [backup and restore](/deployment/backup-restore) for what Redis holds.)
+Then open **Diagnostics** and confirm the running versions now match the latest released versions. User sessions live in Redis, which the upgrade does not touch, so users stay signed in. (If you also flush Redis as part of the window, everyone signs in again; see [backup and restore](/deployment/self-hosted/backup-restore) for what Redis holds.)
 
 </Step>
 
@@ -109,6 +109,6 @@ Three properties of the product shape this runbook:
 
 - **No auto-upgrade.** The instance never downloads or applies code by itself. Self-hosted, you decide when to upgrade; managed, KryptoVault schedules and coordinates the same steps with you (see [deployment models](/deployment/deployment-models)).
 - **No database migration framework.** Schema changes ship as additive collection and index definitions that the CLI applies idempotently; there is no migration version table and no rollback script, which is why the pre-upgrade backup matters.
-- **Config applies at restart.** All variables are read once at process start (see [configuration parameters](/deployment/config-parameters)), so an upgrade window doubles as the moment env changes take effect.
+- **Config applies at restart.** All variables are read once at process start (see [configuration parameters](/deployment/self-hosted/config-parameters)), so an upgrade window doubles as the moment env changes take effect.
 
-For sizing and port planning, see [system requirements](/deployment/system-requirements). For problems during or after an upgrade, see [troubleshooting](/guides/troubleshooting) or contact [support](/help/support).
+For sizing and port planning, see [system requirements](/deployment/self-hosted/system-requirements). For problems during or after an upgrade, see [troubleshooting](/guides/troubleshooting) or contact [support](/help/support).

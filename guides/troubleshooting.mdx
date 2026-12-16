@@ -64,7 +64,7 @@ curl https://<your-api-host>/api/v1/health
 | Health endpoint returns 400 | A dependency is degraded | Read the response payload (it names the failing component), then open Diagnostics for database and worker detail |
 | Periodic tasks stopped running | No primary worker | Periodic schedules run only on the **primary** worker; secondary workers process queued tasks only. Start the primary worker |
 | Queues keep growing | Workers down or saturated | Restart the workers, or add secondary workers for capacity. Clearing queues from Diagnostics drops the pending work; use it with care |
-| Database is degraded | Connectivity or TLS settings | Check MongoDB and Redis connectivity; in production, Redis TLS verification should be set to `required` (see [configuration parameters](/deployment/config-parameters)) |
+| Database is degraded | Connectivity or TLS settings | Check MongoDB and Redis connectivity; in production, Redis TLS verification should be set to `required` (see [configuration parameters](/deployment/self-hosted/config-parameters)) |
 
 ## Getting help
 
