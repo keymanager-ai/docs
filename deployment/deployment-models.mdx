@@ -1,11 +1,11 @@
 ---
 title: "Deployment models"
-description: "Compare the KryptoVault-managed dedicated instance with self-hosting the same signed container images."
+description: "Compare the KryptoVault managed service with self-hosting the same signed container images."
 ---
 
 KryptoVault is single-tenant by design: every customer runs a dedicated instance with its own application containers, its own MongoDB database, and its own Redis/Valkey. There are no shared databases, no shared application processes, and no cross-customer data paths. The only deployment decision you make is who operates that dedicated stack.
 
-Two models are available. In the **KryptoVault-managed dedicated instance** model, KryptoVault runs your dedicated stack on dedicated infrastructure in a region you choose. In the **self-hosted** model, you run the same signed container images inside your own environment. Both models use identical release artifacts, the same configuration surface, and the same licensing.
+Two models are available. In the **KryptoVault managed service** model, KryptoVault runs your dedicated stack on dedicated infrastructure in a region you choose. In the **self-hosted** model, you run the same signed container images inside your own environment. Both models use identical release artifacts, the same configuration surface, and the same licensing.
 
 <Note>
   Both models are single-tenant. Whether KryptoVault operates your instance or you do, the application, database, and cache are dedicated to you. Unlike shared SaaS platforms, there is no multi-tenant infrastructure where your certificates, private keys, or secrets could co-mingle with another customer's data.
@@ -16,7 +16,7 @@ Two models are available. In the **KryptoVault-managed dedicated instance** mode
 ## The two models
 
 <CardGroup cols={2}>
-  <Card title="Managed dedicated instance" icon="server" href="/deployment/managed">
+  <Card title="Managed service" icon="server" href="/deployment/managed">
     KryptoVault operates your dedicated stack (API, workers, frontend, MongoDB, and Redis/Valkey) on dedicated infrastructure in a region you choose, and coordinates upgrades with you.
   </Card>
 
@@ -27,7 +27,7 @@ Two models are available. In the **KryptoVault-managed dedicated instance** mode
 
 ## Comparison
 
-| Dimension | Managed dedicated instance | Self-hosted |
+| Dimension | Managed service | Self-hosted |
 |---|---|---|
 | Who operates the stack | KryptoVault operates the API, workers, frontend, MongoDB, and Redis/Valkey | You operate every component |
 | Infrastructure | Dedicated infrastructure per customer, provisioned and hosted by KryptoVault | Your own servers, cloud account, or air-gapped environment |
@@ -50,14 +50,14 @@ Every deployment decision starts from the same fact: your certificates, private 
 
 ## Choosing a model
 
-Choose the **managed dedicated instance** when you want the vendor to own operations (patching, upgrades, database availability, and monitoring) while still getting a dedicated, region-pinned stack. This model keeps operational load off your team without giving up data isolation.
+Choose the **managed service** when you want the vendor to own operations (patching, upgrades, database availability, and monitoring) while still getting a dedicated, region-pinned stack. This model keeps operational load off your team without giving up data isolation.
 
 Choose **self-hosted** when your security or compliance posture requires that the vendor has no access to the runtime environment, when the instance must run in an air-gapped network, or when your team wants full control over upgrade timing. You take on the operational work: provisioning, TLS termination, backups, and upgrades.
 
 ## Where to go next
 
 <CardGroup cols={3}>
-  <Card title="Managed dedicated instance" icon="server" href="/deployment/managed">
+  <Card title="Managed service" icon="server" href="/deployment/managed">
     What KryptoVault operates, what you provide, and how upgrade coordination works.
   </Card>
 

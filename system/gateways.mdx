@@ -24,7 +24,7 @@ A gateway runs in the instance's egress path; no software is installed in your n
 
 ![A cloud-hosted instance scans on-prem networks through a gateway while reaching internet services directly](/images/gateway-scenario-cloud.svg)
 
-Your instance runs in the cloud (a [managed dedicated instance](/deployment/managed) or your own cloud account) while the certificates you need to find and renew live on-prem. The instance talks to internet services directly where egress is allowed: Remote CAs, Remote DNS providers, email, and Slack. For everything behind your firewall, one gateway provides the path: the instance dials your proxy, and scans enumerate hosts on the far side. Point multiple discovery jobs at the same gateway, or register one gateway per segment.
+Your instance runs in the cloud (a [managed service](/deployment/managed) or your own cloud account) while the certificates you need to find and renew live on-prem. The instance talks to internet services directly where egress is allowed: Remote CAs, Remote DNS providers, email, and Slack. For everything behind your firewall, one gateway provides the path: the instance dials your proxy, and scans enumerate hosts on the far side. Point multiple discovery jobs at the same gateway, or register one gateway per segment.
 
 ### Pushing certificates into an isolated segment
 
