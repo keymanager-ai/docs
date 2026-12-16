@@ -39,7 +39,7 @@ All of `grant_type`, `client_id`, and `client_secret` are required. Missing any 
 
 ## Response
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Access token generated successfully for client_id = <CLIENT_ID>.",
@@ -99,7 +99,7 @@ See [Errors](/api-reference/errors) for the common catalog.
 
 ## Example
 
-```bash
+```bash title="Request"
 curl -X POST "https://<your-api-host>/api/v1/agent/auth/oauth2/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
@@ -107,7 +107,7 @@ curl -X POST "https://<your-api-host>/api/v1/agent/auth/oauth2/token" \
   -d "client_secret=<SECRET_VALUE>"
 ```
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Access token generated successfully for client_id = <CLIENT_ID>.",

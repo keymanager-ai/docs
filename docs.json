@@ -7,11 +7,94 @@
     "light": "#7C3AED",
     "dark": "#3A1370"
   },
+  "banner": {
+    "content": "New: see how KryptoVault compares with **KeyFactor**, **Sectigo**, and **DigiCert**. [Read the comparisons](/comparison/overview)",
+    "type": "info",
+    "dismissible": true,
+    "color": {
+      "light": "#7C3AED",
+      "dark": "#5B21B6"
+    }
+  },
   "favicon": "/favicon.svg",
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
+  "redirects": [
+    {
+      "source": "/deployment/saas",
+      "destination": "/deployment/managed"
+    },
+    {
+      "source": "/deployment/saas-vs-self-hosted",
+      "destination": "/deployment/deployment-models"
+    },
+    {
+      "source": "/platform/tenancy-namespaces",
+      "destination": "/platform/single-tenancy"
+    },
+    {
+      "source": "/platform/gateway-model",
+      "destination": "/system/gateways"
+    },
+    {
+      "source": "/certificates/issuers-remote-ca",
+      "destination": "/certificates/issuers"
+    },
+    {
+      "source": "/untitled-page",
+      "destination": "/certificates/remote-ca"
+    },
+    {
+      "source": "/untitled-page-2",
+      "destination": "/certificates/remote-deployment"
+    },
+    {
+      "source": "/untitled-page-3",
+      "destination": "/certificates/remote-dns"
+    },
+    {
+      "source": "/untitled-page-4",
+      "destination": "/certificates/monitoring"
+    },
+    {
+      "source": "/nhi/overview",
+      "destination": "/access/service-accounts"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/"
+    },
+    {
+      "source": "/help/glossary",
+      "destination": "/get-started/core-concepts"
+    },
+    {
+      "source": "/deployment/self-hosted",
+      "destination": "/deployment/self-hosted/install"
+    },
+    {
+      "source": "/deployment/system-requirements",
+      "destination": "/deployment/self-hosted/system-requirements"
+    },
+    {
+      "source": "/deployment/config-parameters",
+      "destination": "/deployment/self-hosted/config-parameters"
+    },
+    {
+      "source": "/deployment/reference-deployments",
+      "destination": "/deployment/self-hosted/reference-deployments"
+    },
+    {
+      "source": "/deployment/upgrades",
+      "destination": "/deployment/self-hosted/upgrades"
+    },
+    {
+      "source": "/deployment/backup-restore",
+      "destination": "/deployment/self-hosted/backup-restore"
+    }
+  ],
   "navigation": {
     "tabs": [
       {
@@ -49,16 +132,34 @@
             "group": "Certificate Management",
             "pages": [
               "certificates/overview",
-              "certificates/discovery",
-              "certificates/inventory-private-keys",
-              "certificates/certificate-stores",
-              "certificates/csr-issuance",
-              "certificates/self-service",
-              "certificates/issuers",
-              "certificates/remote-ca",
-              "certificates/remote-dns",
-              "certificates/auto-renewal",
-              "certificates/remote-deployment",
+              {
+                "group": "Find",
+                "expanded": true,
+                "pages": [
+                  "certificates/discovery",
+                  "certificates/inventory-private-keys",
+                  "certificates/certificate-stores"
+                ]
+              },
+              {
+                "group": "Issue",
+                "expanded": true,
+                "pages": [
+                  "certificates/csr-issuance",
+                  "certificates/self-service",
+                  "certificates/issuers"
+                ]
+              },
+              {
+                "group": "Automate",
+                "expanded": true,
+                "pages": [
+                  "certificates/auto-renewal",
+                  "certificates/remote-ca",
+                  "certificates/remote-dns",
+                  "certificates/remote-deployment"
+                ]
+              },
               "certificates/monitoring"
             ]
           },
@@ -111,12 +212,18 @@
             "pages": [
               "deployment/deployment-models",
               "deployment/managed",
-              "deployment/self-hosted/install",
-              "deployment/self-hosted/system-requirements",
-              "deployment/self-hosted/config-parameters",
-              "deployment/self-hosted/reference-deployments",
-              "deployment/self-hosted/upgrades",
-              "deployment/self-hosted/backup-restore"
+              {
+                "group": "Self-hosted",
+                "expanded": true,
+                "pages": [
+                  "deployment/self-hosted/install",
+                  "deployment/self-hosted/system-requirements",
+                  "deployment/self-hosted/config-parameters",
+                  "deployment/self-hosted/reference-deployments",
+                  "deployment/self-hosted/upgrades",
+                  "deployment/self-hosted/backup-restore"
+                ]
+              }
             ]
           },
           {
@@ -179,7 +286,16 @@
     ]
   },
   "navbar": {
-    "links": [],
+    "links": [
+      {
+        "label": "Comparisons",
+        "href": "/comparison/overview"
+      },
+      {
+        "label": "Agent API",
+        "href": "/api-reference/introduction"
+      }
+    ],
     "primary": {
       "type": "button",
       "label": "Get Started",

@@ -46,7 +46,7 @@ Multi-value filters accept a single value, a comma-separated string, or a JSON a
 
 `data.records` holds one object per certificate; `data.counters` summarizes the whole inventory.
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Certificates listed successfully",
@@ -199,13 +199,13 @@ See [Errors](/api-reference/errors) for the common catalog.
 
 ## Example
 
-```bash
+```bash title="Request"
 curl -G "https://<your-api-host>/api/v1/agent/certificate" \
   -H "Authorization: Bearer st.<TOKEN>" \
   --data-urlencode 'request_body={"page":1,"limit":10,"search":"api.example.com","issuer_types":["public_ca"],"expiry_date_start":"2027-01-01","expiry_date_end":"2027-03-31","sort_by":"modified_at","sort_order":"desc"}'
 ```
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Certificates listed successfully",
