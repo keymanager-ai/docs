@@ -133,7 +133,7 @@
             "pages": [
               "certificates/overview",
               {
-                "group": "Find",
+                "group": "Discover",
                 "expanded": true,
                 "pages": [
                   "certificates/discovery",
