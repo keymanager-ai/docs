@@ -1,84 +1,107 @@
 <svg width="940" height="360" viewBox="0 0 940 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Standard production topology: a TLS load balancer in front of compute hosts running the API and frontend, a separate worker host, and managed MongoDB and Redis services">
-  <style>
-    .zone { fill: #7C3AED; fill-opacity: 0.04; stroke: #7C3AED; stroke-opacity: 0.45; stroke-width: 1.5; }
-    .zone-label { fill: #6D28D9; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
-    .box { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
-    .db { fill: #ffffff; stroke: #C4B5FD; stroke-width: 1.4; }
-    .ext { fill: #F7F5FB; stroke: #D6CDEB; stroke-width: 1.2; stroke-dasharray: 5 3; }
-    .title { fill: #1A1523; font-size: 12.5px; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    .sub { fill: #57506A; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    .arrow { stroke: #8B7BB8; stroke-width: 1.7; fill: none; }
-    .arrow-dim { stroke: #8B7BB8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
-    .arrow-head { fill: #8B7BB8; }
-    .label { fill: #6D5A9C; font-size: 10.5px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    @media (prefers-color-scheme: dark) {
-      .zone { fill: #7C3AED; fill-opacity: 0.10; stroke: #9F7AEA; stroke-opacity: 0.55; }
-      .zone-label { fill: #B794F4; }
-      .box { fill: #201C2E; stroke: #5C4A8E; }
-      .db { fill: #201C2E; stroke: #5C4A8E; }
-      .ext { fill: #171422; stroke: #3E3560; }
-      .title { fill: #F0EAFB; }
-      .sub { fill: #B0A6CC; }
-      .arrow { stroke: #8F84B3; }
-      .arrow-dim { stroke: #8F84B3; }
-      .arrow-head { fill: #8F84B3; }
-      .label { fill: #A79BD0; }
-    }
-  </style>
-  <defs>
-    <marker id="dn2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="arrow-head" d="M 0 1 L 9 5 L 0 9 z"/>
-    </marker>
-  </defs>
-
-  <!-- Edge -->
-  <rect class="ext" x="20" y="60" width="110" height="70" rx="10"/>
-  <text class="title" x="75" y="90" text-anchor="middle">Browser</text>
-  <rect class="box" x="20" y="190" width="110" height="86" rx="10"/>
-  <text class="title" x="75" y="220" text-anchor="middle">TLS LB</text>
-  <text class="sub" x="75" y="238" text-anchor="middle">health:</text>
-  <text class="sub" x="75" y="254" text-anchor="middle">/api/ready</text>
-
-  <!-- Compute zone -->
-  <rect class="zone" x="190" y="30" width="330" height="180" rx="14"/>
-  <text class="zone-label" x="355" y="52" text-anchor="middle">COMPUTE HOST</text>
-  <rect class="box" x="215" y="72" width="130" height="62" rx="10"/>
-  <text class="title" x="280" y="98" text-anchor="middle">API</text>
-  <text class="sub" x="280" y="116" text-anchor="middle">gunicorn :8443</text>
-  <rect class="box" x="365" y="72" width="130" height="62" rx="10"/>
-  <text class="title" x="430" y="98" text-anchor="middle">Frontend</text>
-  <text class="sub" x="430" y="116" text-anchor="middle">nginx :8080</text>
-  <rect class="box" x="215" y="140" width="280" height="50" rx="10"/>
-  <text class="title" x="355" y="160" text-anchor="middle">API replicas (optional)</text>
-  <text class="sub" x="355" y="176" text-anchor="middle">same env, stateless</text>
-
-  <!-- Worker zone -->
-  <rect class="zone" x="190" y="230" width="330" height="110" rx="14"/>
-  <text class="zone-label" x="355" y="252" text-anchor="middle">WORKER HOST</text>
-  <rect class="box" x="215" y="265" width="130" height="56" rx="10"/>
-  <text class="title" x="280" y="288" text-anchor="middle">Primary</text>
-  <text class="sub" x="280" y="304" text-anchor="middle">tasks + schedules</text>
-  <rect class="box" x="365" y="265" width="130" height="56" rx="10"/>
-  <text class="title" x="430" y="288" text-anchor="middle">Secondary</text>
-  <text class="sub" x="430" y="304" text-anchor="middle">tasks (optional)</text>
-
-  <!-- Data zone -->
-  <rect class="zone" x="570" y="30" width="350" height="310" rx="14"/>
-  <text class="zone-label" x="745" y="52" text-anchor="middle">MANAGED DATA · PRIVATE NETWORK</text>
-  <rect class="db" x="600" y="80" width="290" height="90" rx="10"/>
-  <text class="title" x="745" y="115" text-anchor="middle">MongoDB</text>
-  <text class="sub" x="745" y="133" text-anchor="middle">managed service · replica set ready</text>
-  <text class="sub" x="745" y="151" text-anchor="middle">2 GB RAM / 34 GiB SSD reference</text>
-  <rect class="db" x="600" y="200" width="290" height="90" rx="10"/>
-  <text class="title" x="745" y="235" text-anchor="middle">Redis / Valkey</text>
-  <text class="sub" x="745" y="253" text-anchor="middle">managed · 1 GB reference</text>
-  <text class="sub" x="745" y="271" text-anchor="middle">task queue on DB 3</text>
-
-  <!-- Arrows -->
-  <line class="arrow" x1="130" y1="95" x2="188" y2="95" marker-end="url(#dn2)"/>
-  <path class="arrow" d="M 75 190 L 75 132" marker-end="url(#dn2)"/>
-  <path class="arrow" d="M 130 225 L 160 225 L 160 285 L 188 285" marker-end="url(#dn2)"/>
-  <path class="arrow" d="M 520 100 L 545 100 L 545 125 L 598 125" marker-end="url(#dn2)"/>
-  <path class="arrow" d="M 520 290 L 545 290 L 545 245 L 598 245" marker-end="url(#dn2)"/>
-  <text class="label" x="560" y="190" text-anchor="middle">private network</text>
+<style>
+.bt { fill: #FFFFFF; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bs { fill: #57506A; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; }
+.bn { fill: #8B84A0; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 9.5px; font-style: italic; }
+.ct { fill: #3D3560; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
+.al { fill: #55607A; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; }
+.al-dg { fill: #DC2626; font-weight: 600; font-family: ui-sans-serif, -apple-system, sans-serif; font-size: 10.5px; }
+.halo { fill: rgba(255,255,255,0.9); }
+.ar { stroke: #7C8797; stroke-width: 2; fill: none; }
+.ar-dg { stroke: #DC2626; stroke-width: 2.4; fill: none; }
+.mk { fill: #7C8797; } .mkd { fill: #DC2626; }
+.bh-app { fill: #7C3AED; } .bx-app { fill: #F5F1FE; stroke: #D8C8FA; stroke-width: 1.4; }
+.zx-app { fill: #F5F1FE; fill-opacity: 0.55; stroke: #D8C8FA; stroke-width: 1.4; stroke-dasharray: 7 4; }
+.zl-app { fill: #6D28D9; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ch-app { fill: #F5F1FE; stroke: #D8C8FA; stroke-width: 1.2; }
+.bh-data { fill: #0F766E; } .bx-data { fill: #EFFAF8; stroke: #BFE5E0; stroke-width: 1.4; }
+.zx-data { fill: #EFFAF8; fill-opacity: 0.55; stroke: #BFE5E0; stroke-width: 1.4; stroke-dasharray: 7 4; }
+.zl-data { fill: #0F766E; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ch-data { fill: #EFFAF8; stroke: #BFE5E0; stroke-width: 1.2; }
+.bh-gw { fill: #B45309; } .bx-gw { fill: #FEF7EC; stroke: #F3DCB2; stroke-width: 1.4; }
+.zx-gw { fill: #FEF7EC; fill-opacity: 0.55; stroke: #F3DCB2; stroke-width: 1.4; stroke-dasharray: 7 4; }
+.zl-gw { fill: #B45309; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ch-gw { fill: #FEF7EC; stroke: #F3DCB2; stroke-width: 1.2; }
+.bh-ext { fill: #64748B; } .bx-ext { fill: #F8FAFC; stroke: #DDE3EA; stroke-width: 1.4; }
+.zx-ext { fill: #F8FAFC; fill-opacity: 0.55; stroke: #DDE3EA; stroke-width: 1.4; stroke-dasharray: 7 4; }
+.zl-ext { fill: #475569; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ch-ext { fill: #F8FAFC; stroke: #DDE3EA; stroke-width: 1.2; }
+.bh-vendor { fill: #4F46E5; } .bx-vendor { fill: #EEF0FE; stroke: #CCD0F8; stroke-width: 1.4; }
+.zx-vendor { fill: #EEF0FE; fill-opacity: 0.55; stroke: #CCD0F8; stroke-width: 1.4; stroke-dasharray: 7 4; }
+.zl-vendor { fill: #4F46E5; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ch-vendor { fill: #EEF0FE; stroke: #CCD0F8; stroke-width: 1.2; }
+.bh-danger { fill: #DC2626; } .bx-danger { fill: #FEF2F2; stroke: #F8C9C9; stroke-width: 1.4; }
+.zx-danger { fill: #FEF2F2; fill-opacity: 0.55; stroke: #F8C9C9; stroke-width: 1.4; stroke-dasharray: 7 4; }
+.zl-danger { fill: #DC2626; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ch-danger { fill: #FEF2F2; stroke: #F8C9C9; stroke-width: 1.2; }
+@media (prefers-color-scheme: dark) {
+.bs { fill: #B0A6CC; } .bn { fill: #8B84A0; } .ct { fill: #C5BCE8; } .al { fill: #A7B2C9; } .halo { fill: rgba(20,17,31,0.88); } .ar { stroke: #7E8899; } .mk { fill: #7E8899; }
+.bh-app { fill: #9F67F0; } .bx-app { fill: #241E38; stroke: #4E3E82; }
+.zx-app { fill: #241E38; fill-opacity: 0.5; stroke: #4E3E82; }
+.zl-app { fill: #C4B5FD; }
+.ch-app { fill: #241E38; stroke: #4E3E82; }
+.bh-data { fill: #14B8A6; } .bx-data { fill: #12262A; stroke: #2C5D57; }
+.zx-data { fill: #12262A; fill-opacity: 0.5; stroke: #2C5D57; }
+.zl-data { fill: #5EEAD4; }
+.ch-data { fill: #12262A; stroke: #2C5D57; }
+.bh-gw { fill: #E08A2E; } .bx-gw { fill: #2A2014; stroke: #7A5A22; }
+.zx-gw { fill: #2A2014; fill-opacity: 0.5; stroke: #7A5A22; }
+.zl-gw { fill: #FBBF24; }
+.ch-gw { fill: #2A2014; stroke: #7A5A22; }
+.bh-ext { fill: #8B98AB; } .bx-ext { fill: #1A2029; stroke: #39424F; }
+.zx-ext { fill: #1A2029; fill-opacity: 0.5; stroke: #39424F; }
+.zl-ext { fill: #B3BDCB; }
+.ch-ext { fill: #1A2029; stroke: #39424F; }
+.bh-vendor { fill: #7C74F0; } .bx-vendor { fill: #1D1B33; stroke: #413B85; }
+.zx-vendor { fill: #1D1B33; fill-opacity: 0.5; stroke: #413B85; }
+.zl-vendor { fill: #C7CDF9; }
+.ch-vendor { fill: #1D1B33; stroke: #413B85; }
+.bh-danger { fill: #EF5350; } .bx-danger { fill: #2B1516; stroke: #7A2E2E; }
+.zx-danger { fill: #2B1516; fill-opacity: 0.5; stroke: #7A2E2E; }
+.zl-danger { fill: #FCA5A5; }
+.ch-danger { fill: #2B1516; stroke: #7A2E2E; }
+}
+</style>
+<defs><filter id="ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1A1523" flood-opacity="0.14"/></filter><marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mk" d="M 0 1 L 9 5 L 0 9 z"/></marker><marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mkd" d="M 0 1 L 9 5 L 0 9 z"/></marker></defs>
+<g filter="url(#ds)"><path class="bh-ext" d="M 20,69 Q 20,60 29,60 H 121 Q 130,60 130,69 V 84 H 20 Z"/><path class="bx-ext" d="M 20,84 H 130 V 121 Q 130,130 121,130 H 29 Q 20,130 20,121 Z"/></g>
+<text class="bt" x="75.0" y="76.5" text-anchor="middle" style="font-size:12.5px">Browser</text>
+<g filter="url(#ds)"><path class="bh-gw" d="M 20,199 Q 20,190 29,190 H 121 Q 130,190 130,199 V 214 H 20 Z"/><path class="bx-gw" d="M 20,214 H 130 V 267 Q 130,276 121,276 H 29 Q 20,276 20,267 Z"/></g>
+<text class="bt" x="75.0" y="206.5" text-anchor="middle" style="font-size:12.5px">TLS LB</text>
+<text class="bs" x="75.0" y="232" text-anchor="middle">health:</text>
+<text class="bs" x="75.0" y="248" text-anchor="middle">/api/ready</text>
+<rect class="zx-app" x="190" y="30" width="330" height="180" rx="14"/>
+<text class="zl-app" x="355.0" y="50" text-anchor="middle">COMPUTE HOST</text>
+<g filter="url(#ds)"><path class="bh-app" d="M 215,81 Q 215,72 224,72 H 336 Q 345,72 345,81 V 96 H 215 Z"/><path class="bx-app" d="M 215,96 H 345 V 127 Q 345,136 336,136 H 224 Q 215,136 215,127 Z"/></g>
+<text class="bt" x="280.0" y="88.5" text-anchor="middle" style="font-size:12.5px">API</text>
+<text class="bs" x="280.0" y="114" text-anchor="middle">gunicorn :8443</text>
+<g filter="url(#ds)"><path class="bh-app" d="M 365,81 Q 365,72 374,72 H 486 Q 495,72 495,81 V 96 H 365 Z"/><path class="bx-app" d="M 365,96 H 495 V 127 Q 495,136 486,136 H 374 Q 365,136 365,127 Z"/></g>
+<text class="bt" x="430.0" y="88.5" text-anchor="middle" style="font-size:12.5px">Frontend</text>
+<text class="bs" x="430.0" y="114" text-anchor="middle">nginx :8080</text>
+<g filter="url(#ds)"><path class="bh-app" d="M 215,155 Q 215,146 224,146 H 486 Q 495,146 495,155 V 170 H 215 Z"/><path class="bx-app" d="M 215,170 H 495 V 187 Q 495,196 486,196 H 224 Q 215,196 215,187 Z"/></g>
+<text class="bt" x="355.0" y="162.5" text-anchor="middle" style="font-size:12.5px">API replicas</text>
+<text class="bs" x="355.0" y="188" text-anchor="middle">optional · same env, stateless</text>
+<rect class="zx-app" x="190" y="230" width="330" height="110" rx="14"/>
+<text class="zl-app" x="355.0" y="250" text-anchor="middle">WORKER HOST</text>
+<g filter="url(#ds)"><path class="bh-app" d="M 215,271 Q 215,262 224,262 H 336 Q 345,262 345,271 V 286 H 215 Z"/><path class="bx-app" d="M 215,286 H 345 V 311 Q 345,320 336,320 H 224 Q 215,320 215,311 Z"/></g>
+<text class="bt" x="280.0" y="278.5" text-anchor="middle" style="font-size:12.5px">Primary</text>
+<text class="bs" x="280.0" y="304" text-anchor="middle">tasks + schedules</text>
+<g filter="url(#ds)"><path class="bh-app" d="M 365,271 Q 365,262 374,262 H 486 Q 495,262 495,271 V 286 H 365 Z"/><path class="bx-app" d="M 365,286 H 495 V 311 Q 495,320 486,320 H 374 Q 365,320 365,311 Z"/></g>
+<text class="bt" x="430.0" y="278.5" text-anchor="middle" style="font-size:12.5px">Secondary</text>
+<text class="bs" x="430.0" y="304" text-anchor="middle">tasks · optional</text>
+<rect class="zx-data" x="570" y="30" width="350" height="310" rx="14"/>
+<text class="zl-data" x="745.0" y="50" text-anchor="middle">MANAGED DATA · PRIVATE NETWORK</text>
+<g filter="url(#ds)"><path class="bh-data" d="M 600,89 Q 600,80 609,80 H 881 Q 890,80 890,89 V 104 H 600 Z"/><path class="bx-data" d="M 600,104 H 890 V 163 Q 890,172 881,172 H 609 Q 600,172 600,163 Z"/></g>
+<text class="bt" x="745.0" y="96.5" text-anchor="middle" style="font-size:12.5px">MongoDB</text>
+<text class="bs" x="745.0" y="122" text-anchor="middle">managed service · replica-set ready</text>
+<text class="bs" x="745.0" y="138" text-anchor="middle">2 GB RAM / 34 GiB SSD reference</text>
+<g filter="url(#ds)"><path class="bh-data" d="M 600,209 Q 600,200 609,200 H 881 Q 890,200 890,209 V 224 H 600 Z"/><path class="bx-data" d="M 600,224 H 890 V 283 Q 890,292 881,292 H 609 Q 600,292 600,283 Z"/></g>
+<text class="bt" x="745.0" y="216.5" text-anchor="middle" style="font-size:12.5px">Redis / Valkey</text>
+<text class="bs" x="745.0" y="242" text-anchor="middle">managed · 1 GB reference</text>
+<text class="bs" x="745.0" y="258" text-anchor="middle">task queue on DB 3</text>
+<path class="ar" d="M 130 95 L 188 95" marker-end="url(#mk)"/>
+<path class="ar" d="M 75 190 L 75 132" marker-end="url(#mk)"/>
+<path class="ar" d="M 130 225 L 160 225 L 160 288 L 188 288" marker-end="url(#mk)"/>
+<path class="ar" d="M 520 100 L 545 100 L 545 126 L 598 126" marker-end="url(#mk)"/>
+<path class="ar" d="M 520 290 L 545 290 L 545 246 L 598 246" marker-end="url(#mk)"/>
+<text class="al" x="560" y="190" text-anchor="middle" style="font-size:10.5px;">private network</text>
 </svg>
