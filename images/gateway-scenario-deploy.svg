@@ -1,92 +1,66 @@
 <svg width="940" height="300" viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A certificate push to an SSH target through a gateway, with pre-commands, backups, file writes, and post-commands">
 <style>
-.bt { fill: #FFFFFF; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.bs { fill: #57506A; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; }
-.bn { fill: #8B84A0; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 9.5px; font-style: italic; }
-.ct { fill: #3D3560; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
-.al { fill: #55607A; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; }
-.al-dg { fill: #DC2626; font-weight: 600; font-family: ui-sans-serif, -apple-system, sans-serif; font-size: 10.5px; }
-.halo { fill: rgba(255,255,255,0.9); }
-.ar { stroke: #7C8797; stroke-width: 2; fill: none; }
-.ar-dg { stroke: #DC2626; stroke-width: 2.4; fill: none; }
-.mk { fill: #7C8797; } .mkd { fill: #DC2626; }
-.bh-app { fill: #7C3AED; } .bx-app { fill: #F5F1FE; stroke: #D8C8FA; stroke-width: 1.4; }
-.zx-app { fill: #F5F1FE; fill-opacity: 0.55; stroke: #D8C8FA; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-app { fill: #6D28D9; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-app { fill: #F5F1FE; stroke: #D8C8FA; stroke-width: 1.2; }
-.bh-data { fill: #0F766E; } .bx-data { fill: #EFFAF8; stroke: #BFE5E0; stroke-width: 1.4; }
-.zx-data { fill: #EFFAF8; fill-opacity: 0.55; stroke: #BFE5E0; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-data { fill: #0F766E; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-data { fill: #EFFAF8; stroke: #BFE5E0; stroke-width: 1.2; }
-.bh-gw { fill: #B45309; } .bx-gw { fill: #FEF7EC; stroke: #F3DCB2; stroke-width: 1.4; }
-.zx-gw { fill: #FEF7EC; fill-opacity: 0.55; stroke: #F3DCB2; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-gw { fill: #B45309; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-gw { fill: #FEF7EC; stroke: #F3DCB2; stroke-width: 1.2; }
-.bh-ext { fill: #64748B; } .bx-ext { fill: #F8FAFC; stroke: #DDE3EA; stroke-width: 1.4; }
-.zx-ext { fill: #F8FAFC; fill-opacity: 0.55; stroke: #DDE3EA; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-ext { fill: #475569; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-ext { fill: #F8FAFC; stroke: #DDE3EA; stroke-width: 1.2; }
-.bh-vendor { fill: #4F46E5; } .bx-vendor { fill: #EEF0FE; stroke: #CCD0F8; stroke-width: 1.4; }
-.zx-vendor { fill: #EEF0FE; fill-opacity: 0.55; stroke: #CCD0F8; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-vendor { fill: #4F46E5; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-vendor { fill: #EEF0FE; stroke: #CCD0F8; stroke-width: 1.2; }
-.bh-danger { fill: #DC2626; } .bx-danger { fill: #FEF2F2; stroke: #F8C9C9; stroke-width: 1.4; }
-.zx-danger { fill: #FEF2F2; fill-opacity: 0.55; stroke: #F8C9C9; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-danger { fill: #DC2626; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-danger { fill: #FEF2F2; stroke: #F8C9C9; stroke-width: 1.2; }
 @media (prefers-color-scheme: dark) {
-.bs { fill: #B0A6CC; } .bn { fill: #8B84A0; } .ct { fill: #C5BCE8; } .al { fill: #A7B2C9; } .halo { fill: rgba(20,17,31,0.88); } .ar { stroke: #7E8899; } .mk { fill: #7E8899; }
 .bh-app { fill: #9F67F0; } .bx-app { fill: #241E38; stroke: #4E3E82; }
-.zx-app { fill: #241E38; fill-opacity: 0.5; stroke: #4E3E82; }
+.zx-app { fill: #241E38; stroke: #4E3E82; }
 .zl-app { fill: #C4B5FD; }
 .ch-app { fill: #241E38; stroke: #4E3E82; }
 .bh-data { fill: #14B8A6; } .bx-data { fill: #12262A; stroke: #2C5D57; }
-.zx-data { fill: #12262A; fill-opacity: 0.5; stroke: #2C5D57; }
+.zx-data { fill: #12262A; stroke: #2C5D57; }
 .zl-data { fill: #5EEAD4; }
 .ch-data { fill: #12262A; stroke: #2C5D57; }
 .bh-gw { fill: #E08A2E; } .bx-gw { fill: #2A2014; stroke: #7A5A22; }
-.zx-gw { fill: #2A2014; fill-opacity: 0.5; stroke: #7A5A22; }
+.zx-gw { fill: #2A2014; stroke: #7A5A22; }
 .zl-gw { fill: #FBBF24; }
 .ch-gw { fill: #2A2014; stroke: #7A5A22; }
 .bh-ext { fill: #8B98AB; } .bx-ext { fill: #1A2029; stroke: #39424F; }
-.zx-ext { fill: #1A2029; fill-opacity: 0.5; stroke: #39424F; }
+.zx-ext { fill: #1A2029; stroke: #39424F; }
 .zl-ext { fill: #B3BDCB; }
 .ch-ext { fill: #1A2029; stroke: #39424F; }
 .bh-vendor { fill: #7C74F0; } .bx-vendor { fill: #1D1B33; stroke: #413B85; }
-.zx-vendor { fill: #1D1B33; fill-opacity: 0.5; stroke: #413B85; }
+.zx-vendor { fill: #1D1B33; stroke: #413B85; }
 .zl-vendor { fill: #C7CDF9; }
 .ch-vendor { fill: #1D1B33; stroke: #413B85; }
 .bh-danger { fill: #EF5350; } .bx-danger { fill: #2B1516; stroke: #7A2E2E; }
-.zx-danger { fill: #2B1516; fill-opacity: 0.5; stroke: #7A2E2E; }
+.zx-danger { fill: #2B1516; stroke: #7A2E2E; }
 .zl-danger { fill: #FCA5A5; }
 .ch-danger { fill: #2B1516; stroke: #7A2E2E; }
+.bs { fill: #B0A6CC; } .bn { fill: #8B84A0; } .ct { fill: #C5BCE8; } .al { fill: #A7B2C9; }
+.halo { fill: #14111F; fill-opacity: 0.88; }
+.ar { stroke: #7E8899; } .ar-dg { stroke: #EF5350; } .mk { fill: #7E8899; } .mkd { fill: #EF5350; }
 }
 </style>
-<defs><filter id="ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1A1523" flood-opacity="0.14"/></filter><marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mk" d="M 0 1 L 9 5 L 0 9 z"/></marker><marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mkd" d="M 0 1 L 9 5 L 0 9 z"/></marker></defs>
-<g filter="url(#ds)"><path class="bh-app" d="M 30,99 Q 30,90 39,90 H 221 Q 230,90 230,99 V 114 H 30 Z"/><path class="bx-app" d="M 30,114 H 230 V 205 Q 230,214 221,214 H 39 Q 30,214 30,205 Z"/></g>
-<text class="bt" x="130.0" y="106.5" text-anchor="middle" style="font-size:12.5px">KryptoVault instance</text>
-<text class="bs" x="130.0" y="132" text-anchor="middle">certificate is renewed</text>
-<text class="bs" x="130.0" y="148" text-anchor="middle">private key held in vault</text>
-<g filter="url(#ds)"><path class="bh-gw" d="M 370,109 Q 370,100 379,100 H 521 Q 530,100 530,109 V 124 H 370 Z"/><path class="bx-gw" d="M 370,124 H 530 V 195 Q 530,204 521,204 H 379 Q 370,204 370,195 Z"/></g>
-<text class="bt" x="450.0" y="116.5" text-anchor="middle" style="font-size:12.5px">Gateway</text>
-<text class="bs" x="450.0" y="142" text-anchor="middle">assigned to the</text>
-<text class="bs" x="450.0" y="158" text-anchor="middle">SSH target</text>
-<g filter="url(#ds)"><path class="bh-data" d="M 660,39 Q 660,30 669,30 H 901 Q 910,30 910,39 V 54 H 660 Z"/><path class="bx-data" d="M 660,54 H 910 V 261 Q 910,270 901,270 H 669 Q 660,270 660,261 Z"/></g>
-<text class="bt" x="785.0" y="46.5" text-anchor="middle" style="font-size:12.5px">SSH target</text>
-<text class="bs" x="785.0" y="72" text-anchor="middle">lb-01.internal · port 22</text>
-<g filter="url(#ds)"><rect class="ch-gw" x="685" y="92" width="200" height="28" rx="7"/></g>
-<text class="ct" x="785.0" y="110.0" text-anchor="middle">1. pre-commands</text>
-<g filter="url(#ds)"><rect class="ch-gw" x="685" y="128" width="200" height="28" rx="7"/></g>
-<text class="ct" x="785.0" y="146.0" text-anchor="middle">2. backup *.bak-timestamp</text>
-<g filter="url(#ds)"><rect class="ch-gw" x="685" y="164" width="200" height="28" rx="7"/></g>
-<text class="ct" x="785.0" y="182.0" text-anchor="middle">3. write cert + key (0600)</text>
-<g filter="url(#ds)"><rect class="ch-gw" x="685" y="200" width="200" height="28" rx="7"/></g>
-<text class="ct" x="785.0" y="218.0" text-anchor="middle">4. post-commands</text>
-<text class="bs" x="785" y="252" text-anchor="middle" style="font-size:10px;">per-command outcome logged</text>
-<path class="ar" d="M 230 150 L 368 150" marker-end="url(#mk)"/>
-<rect class="halo" x="231.155" y="129" width="135.69" height="15" rx="4"/>
-<text class="al" x="299" y="142" text-anchor="middle">SSH/SFTP dialed out</text>
-<path class="ar" d="M 530 150 L 658 150" marker-end="url(#mk)"/>
-<rect class="halo" x="535.92" y="129" width="116.16" height="15" rx="4"/>
-<text class="al" x="594" y="142" text-anchor="middle">into the segment</text>
+<defs><marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mk" fill="#7C8797" d="M 0 1 L 9 5 L 0 9 z"/></marker><marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mkd" fill="#DC2626" d="M 0 1 L 9 5 L 0 9 z"/></marker></defs>
+<rect x="32.5" y="93" width="200" height="124" rx="9" fill="#1A1523" fill-opacity="0.10"/>
+<path class="bh-app" fill="#7C3AED" d="M 30,99 Q 30,90 39,90 H 221 Q 230,90 230,99 V 114 H 30 Z"/>
+<path class="bx-app" fill="#F5F1FE" stroke="#D8C8FA" stroke-width="1.4" d="M 30,114 H 230 V 205 Q 230,214 221,214 H 39 Q 30,214 30,205 Z"/>
+<text class="bt" x="130.0" y="106.5" text-anchor="middle" fill="#FFFFFF" font-weight="600" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">KryptoVault instance</text>
+<text class="bs" x="130.0" y="132" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">certificate is renewed</text>
+<text class="bs" x="130.0" y="148" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">private key held in vault</text>
+<rect x="372.5" y="103" width="160" height="104" rx="9" fill="#1A1523" fill-opacity="0.10"/>
+<path class="bh-gw" fill="#B45309" d="M 370,109 Q 370,100 379,100 H 521 Q 530,100 530,109 V 124 H 370 Z"/>
+<path class="bx-gw" fill="#FEF7EC" stroke="#F3DCB2" stroke-width="1.4" d="M 370,124 H 530 V 195 Q 530,204 521,204 H 379 Q 370,204 370,195 Z"/>
+<text class="bt" x="450.0" y="116.5" text-anchor="middle" fill="#FFFFFF" font-weight="600" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Gateway</text>
+<text class="bs" x="450.0" y="142" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">assigned to the</text>
+<text class="bs" x="450.0" y="158" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">SSH target</text>
+<rect x="662.5" y="33" width="250" height="240" rx="9" fill="#1A1523" fill-opacity="0.10"/>
+<path class="bh-data" fill="#0F766E" d="M 660,39 Q 660,30 669,30 H 901 Q 910,30 910,39 V 54 H 660 Z"/>
+<path class="bx-data" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.4" d="M 660,54 H 910 V 261 Q 910,270 901,270 H 669 Q 660,270 660,261 Z"/>
+<text class="bt" x="785.0" y="46.5" text-anchor="middle" fill="#FFFFFF" font-weight="600" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">SSH target</text>
+<text class="bs" x="785.0" y="72" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">lb-01.internal · port 22</text>
+<rect class="ch-gw" x="685" y="92" width="200" height="28" rx="7" fill="#FEF7EC" stroke="#F3DCB2" stroke-width="1.2"/>
+<text class="ct" x="785.0" y="110.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1. pre-commands</text>
+<rect class="ch-gw" x="685" y="128" width="200" height="28" rx="7" fill="#FEF7EC" stroke="#F3DCB2" stroke-width="1.2"/>
+<text class="ct" x="785.0" y="146.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2. backup *.bak-timestamp</text>
+<rect class="ch-gw" x="685" y="164" width="200" height="28" rx="7" fill="#FEF7EC" stroke="#F3DCB2" stroke-width="1.2"/>
+<text class="ct" x="785.0" y="182.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">3. write cert + key (0600)</text>
+<rect class="ch-gw" x="685" y="200" width="200" height="28" rx="7" fill="#FEF7EC" stroke="#F3DCB2" stroke-width="1.2"/>
+<text class="ct" x="785.0" y="218.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">4. post-commands</text>
+<text class="bs" x="785" y="252" text-anchor="middle" fill="#57506A" font-size="10" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">per-command outcome logged</text>
+<path class="ar" d="M 230 150 L 368 150" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<rect class="halo" x="231.155" y="129" width="135.69" height="15" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
+<text class="al" x="299" y="142" text-anchor="middle" fill="#55607A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">SSH/SFTP dialed out</text>
+<path class="ar" d="M 530 150 L 658 150" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<rect class="halo" x="535.92" y="129" width="116.16" height="15" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
+<text class="al" x="594" y="142" text-anchor="middle" fill="#55607A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">into the segment</text>
 </svg>

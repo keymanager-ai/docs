@@ -1,92 +1,62 @@
 <svg width="900" height="330" viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The TLS_CA_BUNDLE environment variable fans out to six trust-store variables for requests, OpenSSL, AWS, curl, MongoDB, and Redis">
 <style>
-.bt { fill: #FFFFFF; font-weight: 600; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.bs { fill: #57506A; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; }
-.bn { fill: #8B84A0; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 9.5px; font-style: italic; }
-.ct { fill: #3D3560; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
-.al { fill: #55607A; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; }
-.al-dg { fill: #DC2626; font-weight: 600; font-family: ui-sans-serif, -apple-system, sans-serif; font-size: 10.5px; }
-.halo { fill: rgba(255,255,255,0.9); }
-.ar { stroke: #7C8797; stroke-width: 2; fill: none; }
-.ar-dg { stroke: #DC2626; stroke-width: 2.4; fill: none; }
-.mk { fill: #7C8797; } .mkd { fill: #DC2626; }
-.bh-app { fill: #7C3AED; } .bx-app { fill: #F5F1FE; stroke: #D8C8FA; stroke-width: 1.4; }
-.zx-app { fill: #F5F1FE; fill-opacity: 0.55; stroke: #D8C8FA; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-app { fill: #6D28D9; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-app { fill: #F5F1FE; stroke: #D8C8FA; stroke-width: 1.2; }
-.bh-data { fill: #0F766E; } .bx-data { fill: #EFFAF8; stroke: #BFE5E0; stroke-width: 1.4; }
-.zx-data { fill: #EFFAF8; fill-opacity: 0.55; stroke: #BFE5E0; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-data { fill: #0F766E; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-data { fill: #EFFAF8; stroke: #BFE5E0; stroke-width: 1.2; }
-.bh-gw { fill: #B45309; } .bx-gw { fill: #FEF7EC; stroke: #F3DCB2; stroke-width: 1.4; }
-.zx-gw { fill: #FEF7EC; fill-opacity: 0.55; stroke: #F3DCB2; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-gw { fill: #B45309; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-gw { fill: #FEF7EC; stroke: #F3DCB2; stroke-width: 1.2; }
-.bh-ext { fill: #64748B; } .bx-ext { fill: #F8FAFC; stroke: #DDE3EA; stroke-width: 1.4; }
-.zx-ext { fill: #F8FAFC; fill-opacity: 0.55; stroke: #DDE3EA; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-ext { fill: #475569; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-ext { fill: #F8FAFC; stroke: #DDE3EA; stroke-width: 1.2; }
-.bh-vendor { fill: #4F46E5; } .bx-vendor { fill: #EEF0FE; stroke: #CCD0F8; stroke-width: 1.4; }
-.zx-vendor { fill: #EEF0FE; fill-opacity: 0.55; stroke: #CCD0F8; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-vendor { fill: #4F46E5; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-vendor { fill: #EEF0FE; stroke: #CCD0F8; stroke-width: 1.2; }
-.bh-danger { fill: #DC2626; } .bx-danger { fill: #FEF2F2; stroke: #F8C9C9; stroke-width: 1.4; }
-.zx-danger { fill: #FEF2F2; fill-opacity: 0.55; stroke: #F8C9C9; stroke-width: 1.4; stroke-dasharray: 7 4; }
-.zl-danger { fill: #DC2626; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.ch-danger { fill: #FEF2F2; stroke: #F8C9C9; stroke-width: 1.2; }
 @media (prefers-color-scheme: dark) {
-.bs { fill: #B0A6CC; } .bn { fill: #8B84A0; } .ct { fill: #C5BCE8; } .al { fill: #A7B2C9; } .halo { fill: rgba(20,17,31,0.88); } .ar { stroke: #7E8899; } .mk { fill: #7E8899; }
 .bh-app { fill: #9F67F0; } .bx-app { fill: #241E38; stroke: #4E3E82; }
-.zx-app { fill: #241E38; fill-opacity: 0.5; stroke: #4E3E82; }
+.zx-app { fill: #241E38; stroke: #4E3E82; }
 .zl-app { fill: #C4B5FD; }
 .ch-app { fill: #241E38; stroke: #4E3E82; }
 .bh-data { fill: #14B8A6; } .bx-data { fill: #12262A; stroke: #2C5D57; }
-.zx-data { fill: #12262A; fill-opacity: 0.5; stroke: #2C5D57; }
+.zx-data { fill: #12262A; stroke: #2C5D57; }
 .zl-data { fill: #5EEAD4; }
 .ch-data { fill: #12262A; stroke: #2C5D57; }
 .bh-gw { fill: #E08A2E; } .bx-gw { fill: #2A2014; stroke: #7A5A22; }
-.zx-gw { fill: #2A2014; fill-opacity: 0.5; stroke: #7A5A22; }
+.zx-gw { fill: #2A2014; stroke: #7A5A22; }
 .zl-gw { fill: #FBBF24; }
 .ch-gw { fill: #2A2014; stroke: #7A5A22; }
 .bh-ext { fill: #8B98AB; } .bx-ext { fill: #1A2029; stroke: #39424F; }
-.zx-ext { fill: #1A2029; fill-opacity: 0.5; stroke: #39424F; }
+.zx-ext { fill: #1A2029; stroke: #39424F; }
 .zl-ext { fill: #B3BDCB; }
 .ch-ext { fill: #1A2029; stroke: #39424F; }
 .bh-vendor { fill: #7C74F0; } .bx-vendor { fill: #1D1B33; stroke: #413B85; }
-.zx-vendor { fill: #1D1B33; fill-opacity: 0.5; stroke: #413B85; }
+.zx-vendor { fill: #1D1B33; stroke: #413B85; }
 .zl-vendor { fill: #C7CDF9; }
 .ch-vendor { fill: #1D1B33; stroke: #413B85; }
 .bh-danger { fill: #EF5350; } .bx-danger { fill: #2B1516; stroke: #7A2E2E; }
-.zx-danger { fill: #2B1516; fill-opacity: 0.5; stroke: #7A2E2E; }
+.zx-danger { fill: #2B1516; stroke: #7A2E2E; }
 .zl-danger { fill: #FCA5A5; }
 .ch-danger { fill: #2B1516; stroke: #7A2E2E; }
+.bs { fill: #B0A6CC; } .bn { fill: #8B84A0; } .ct { fill: #C5BCE8; } .al { fill: #A7B2C9; }
+.halo { fill: #14111F; fill-opacity: 0.88; }
+.ar { stroke: #7E8899; } .ar-dg { stroke: #EF5350; } .mk { fill: #7E8899; } .mkd { fill: #EF5350; }
 }
 </style>
-<defs><filter id="ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1A1523" flood-opacity="0.14"/></filter><marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mk" d="M 0 1 L 9 5 L 0 9 z"/></marker><marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mkd" d="M 0 1 L 9 5 L 0 9 z"/></marker></defs>
-<g filter="url(#ds)"><path class="bh-app" d="M 30,114 Q 30,105 39,105 H 271 Q 280,105 280,114 V 129 H 30 Z"/><path class="bx-app" d="M 30,129 H 280 V 190 Q 280,199 271,199 H 39 Q 30,199 30,190 Z"/></g>
-<text class="bt" x="155.0" y="121.5" text-anchor="middle" style="font-size:12px">TLS_CA_BUNDLE</text>
-<text class="bs" x="155.0" y="147" text-anchor="middle">one PEM file,</text>
-<text class="bs" x="155.0" y="163" text-anchor="middle">validated at boot</text>
-<g filter="url(#ds)"><rect class="ch-data" x="560" y="30" width="300" height="34" rx="7"/></g>
-<text class="ct" x="710.0" y="51.0" text-anchor="middle">REQUESTS_CA_BUNDLE</text>
-<g filter="url(#ds)"><rect class="ch-data" x="560" y="74" width="300" height="34" rx="7"/></g>
-<text class="ct" x="710.0" y="95.0" text-anchor="middle">SSL_CERT_FILE</text>
-<g filter="url(#ds)"><rect class="ch-data" x="560" y="118" width="300" height="34" rx="7"/></g>
-<text class="ct" x="710.0" y="139.0" text-anchor="middle">AWS_CA_BUNDLE</text>
-<g filter="url(#ds)"><rect class="ch-data" x="560" y="162" width="300" height="34" rx="7"/></g>
-<text class="ct" x="710.0" y="183.0" text-anchor="middle">CURL_CA_BUNDLE</text>
-<g filter="url(#ds)"><rect class="ch-data" x="560" y="206" width="300" height="34" rx="7"/></g>
-<text class="ct" x="710.0" y="227.0" text-anchor="middle">MONGO_TLS_CA_FILE</text>
-<g filter="url(#ds)"><rect class="ch-data" x="560" y="250" width="300" height="34" rx="7"/></g>
-<text class="ct" x="710.0" y="271.0" text-anchor="middle">REDIS_SSL_CA_FILE</text>
-<path class="ar" d="M 280 128 L 420 128 L 420 47 L 558 47" marker-end="url(#mk)"/>
-<path class="ar" d="M 280 138 L 400 138 L 400 91 L 558 91" marker-end="url(#mk)"/>
-<path class="ar" d="M 280 148 L 380 148 L 380 135 L 558 135" marker-end="url(#mk)"/>
-<path class="ar" d="M 280 158 L 380 158 L 380 179 L 558 179" marker-end="url(#mk)"/>
-<path class="ar" d="M 280 168 L 400 168 L 400 223 L 558 223" marker-end="url(#mk)"/>
-<path class="ar" d="M 280 178 L 420 178 L 420 267 L 558 267" marker-end="url(#mk)"/>
-<text class="al" x="155" y="230" text-anchor="middle" style="font-size:10.5px;">applied with setdefault:</text>
-<text class="al" x="155" y="247" text-anchor="middle" style="font-size:10.5px;">explicit targets are</text>
-<text class="al" x="155" y="264" text-anchor="middle" style="font-size:10.5px;">never overwritten</text>
-<text class="bs" x="710" y="312" text-anchor="middle" style="font-size:10px;">requests · OpenSSL · AWS SDK · curl · MongoDB · Redis</text>
+<defs><marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mk" fill="#7C8797" d="M 0 1 L 9 5 L 0 9 z"/></marker><marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mkd" fill="#DC2626" d="M 0 1 L 9 5 L 0 9 z"/></marker></defs>
+<rect x="32.5" y="108" width="250" height="94" rx="9" fill="#1A1523" fill-opacity="0.10"/>
+<path class="bh-app" fill="#7C3AED" d="M 30,114 Q 30,105 39,105 H 271 Q 280,105 280,114 V 129 H 30 Z"/>
+<path class="bx-app" fill="#F5F1FE" stroke="#D8C8FA" stroke-width="1.4" d="M 30,129 H 280 V 190 Q 280,199 271,199 H 39 Q 30,199 30,190 Z"/>
+<text class="bt" x="155.0" y="121.5" text-anchor="middle" fill="#FFFFFF" font-weight="600" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">TLS_CA_BUNDLE</text>
+<text class="bs" x="155.0" y="147" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">one PEM file,</text>
+<text class="bs" x="155.0" y="163" text-anchor="middle" fill="#57506A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">validated at boot</text>
+<rect class="ch-data" x="560" y="30" width="300" height="34" rx="7" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.2"/>
+<text class="ct" x="710.0" y="51.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">REQUESTS_CA_BUNDLE</text>
+<rect class="ch-data" x="560" y="74" width="300" height="34" rx="7" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.2"/>
+<text class="ct" x="710.0" y="95.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SSL_CERT_FILE</text>
+<rect class="ch-data" x="560" y="118" width="300" height="34" rx="7" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.2"/>
+<text class="ct" x="710.0" y="139.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">AWS_CA_BUNDLE</text>
+<rect class="ch-data" x="560" y="162" width="300" height="34" rx="7" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.2"/>
+<text class="ct" x="710.0" y="183.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CURL_CA_BUNDLE</text>
+<rect class="ch-data" x="560" y="206" width="300" height="34" rx="7" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.2"/>
+<text class="ct" x="710.0" y="227.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MONGO_TLS_CA_FILE</text>
+<rect class="ch-data" x="560" y="250" width="300" height="34" rx="7" fill="#EFFAF8" stroke="#BFE5E0" stroke-width="1.2"/>
+<text class="ct" x="710.0" y="271.0" text-anchor="middle" fill="#3D3560" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">REDIS_SSL_CA_FILE</text>
+<path class="ar" d="M 280 128 L 420 128 L 420 47 L 558 47" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<path class="ar" d="M 280 138 L 400 138 L 400 91 L 558 91" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<path class="ar" d="M 280 148 L 380 148 L 380 135 L 558 135" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<path class="ar" d="M 280 158 L 380 158 L 380 179 L 558 179" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<path class="ar" d="M 280 168 L 400 168 L 400 223 L 558 223" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<path class="ar" d="M 280 178 L 420 178 L 420 267 L 558 267" fill="none" stroke="#7C8797" stroke-width="2.0" marker-end="url(#mk)"/>
+<text class="al" x="155" y="230" text-anchor="middle" fill="#55607A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">applied with setdefault:</text>
+<text class="al" x="155" y="247" text-anchor="middle" fill="#55607A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">explicit targets are</text>
+<text class="al" x="155" y="264" text-anchor="middle" fill="#55607A" font-size="10.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">never overwritten</text>
+<text class="bs" x="710" y="312" text-anchor="middle" fill="#57506A" font-size="10" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">requests · OpenSSL · AWS SDK · curl · MongoDB · Redis</text>
 </svg>
