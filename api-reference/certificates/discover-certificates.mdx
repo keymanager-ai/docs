@@ -31,7 +31,7 @@ Optional per entry. A PEM-encoded, unencrypted private key matching the leaf cer
 
 One result object per submitted entry, plus totals. The endpoint returns **200 even when some entries fail**; check each entry's `status`:
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Certificate discovery completed",
@@ -136,7 +136,7 @@ See [Errors](/api-reference/errors) for the common catalog.
 
 Submit one certificate with its private key. PEM is multi-line, so the newlines are escaped inside the JSON string. This is exactly how a real submission looks:
 
-```bash
+```bash title="Request"
 curl -X POST "https://<your-api-host>/api/v1/agent/certificate/discover" \
   -H "Authorization: Bearer st.<TOKEN>" \
   -H "Content-Type: application/json" \
@@ -150,7 +150,7 @@ curl -X POST "https://<your-api-host>/api/v1/agent/certificate/discover" \
   }'
 ```
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Certificate discovery completed",

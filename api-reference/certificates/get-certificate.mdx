@@ -23,7 +23,7 @@ The certificate's id: a MongoDB ObjectId string, as returned in `records[]._id` 
 
 The payload is a single `data.inventory_data` object (the enriched certificate document):
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Certificate fetched successfully",
@@ -180,14 +180,14 @@ See [Errors](/api-reference/errors) for the common catalog.
 
 ## Example
 
-```bash
+```bash title="Request"
 curl -X POST "https://<your-api-host>/api/v1/agent/certificate" \
   -H "Authorization: Bearer st.<TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"certificate_id": "6a689aad31ce947e13c24925"}'
 ```
 
-```json
+```json title="Response"
 {
   "success": true,
   "message": "Certificate fetched successfully",

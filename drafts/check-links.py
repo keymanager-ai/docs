@@ -36,14 +36,17 @@ except Exception as e:
     sys.exit(1)
 
 nav_pages = set()
-def walk(groups):
-    for g in groups:
-        for p in g.get("pages", []):
+def walk(pages):
+    for p in pages:
+        if isinstance(p, dict):  # nested group
+            walk(p.get("pages", []))
+        else:
             nav_pages.add(p)
 
 tabs = nav.get("navigation", {}).get("tabs", [])
 for t in tabs:
-    walk(t.get("groups", []))
+    for g in t.get("groups", []):
+        walk(g.get("pages", []))
 
 for p in sorted(nav_pages):
     path = os.path.join(ROOT, p + ".mdx")
