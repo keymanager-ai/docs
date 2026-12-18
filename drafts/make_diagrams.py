@@ -31,7 +31,7 @@ ROLES = {
 HDR = 24          # header bar height
 PAGE_BG_L, PAGE_BG_D = "#FFFFFF", "#14111F"
 
-SANS = 'ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+SANS = "ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace'
 
 
@@ -59,8 +59,10 @@ class Svg:
     def zone(self, x, y, w, h, label, role="app", ls=2.0):
         r = ROLES[role]
         fits(label, w - 24, 10, ls, ctx=f"zone '{label}'")
-        self.raw(f'<rect class="zx-{role}" x="{x}" y="{y}" width="{w}" height="{h}" rx="14"/>')
-        self.raw(f'<text class="zl-{role}" x="{x + w/2}" y="{y + 20}" text-anchor="middle">{label}</text>')
+        self.raw(f'<rect class="zx-{role}" x="{x}" y="{y}" width="{w}" height="{h}" rx="14" '
+                 f'fill="{r[1]}" fill-opacity="0.55" stroke="{r[2]}" stroke-width="1.4" stroke-dasharray="7 4"/>')
+        self.raw(f'<text class="zl-{role}" x="{x + w/2}" y="{y + 20}" text-anchor="middle" '
+                 f'fill="{r[3]}" font-weight="700" font-size="10" letter-spacing="{ls}" font-family="{SANS}">{label}</text>')
 
     def box(self, x, y, w, h, role, title, subs=None, title_size=12.5, note=None):
         subs = subs or []
@@ -68,88 +70,92 @@ class Svg:
         fits(title, w - 16, title_size, 0, ctx=f"title '{title}'")
         for s in subs:
             fits(s, w - 12, 10.5, ctx=f"sub '{s}' in '{title}'")
-        top = _rtop(x, y, w, HDR, 9)
-        bot = _rbot(x, y + HDR, w, h - HDR, 9)
-        self.raw(f'<g filter="url(#ds)"><path class="bh-{role}" d="{top}"/>'
-                 f'<path class="bx-{role}" d="{bot}"/></g>')
-        self.raw(f'<text class="bt" x="{x + w/2}" y="{y + HDR/2 + 4.5}" '
-                 f'text-anchor="middle" style="font-size:{title_size}px">{title}</text>')
+        r = ROLES[role]
+        top, bot = _rtop(x, y, w, HDR, 9), _rbot(x, y + HDR, w, h - HDR, 9)
+        self.raw(f'<rect x="{x+2.5}" y="{y+3}" width="{w}" height="{h}" rx="9" fill="#1A1523" fill-opacity="0.10"/>')
+        self.raw(f'<path class="bh-{role}" fill="{r[0]}" d="{top}"/>')
+        self.raw(f'<path class="bx-{role}" fill="{r[1]}" stroke="{r[2]}" stroke-width="1.4" d="{bot}"/>')
+        self.raw(f'<text class="bt" x="{x + w/2}" y="{y + HDR/2 + 4.5}" text-anchor="middle" fill="#FFFFFF" '
+                 f'font-weight="600" font-size="{title_size}" font-family="{SANS}">{title}</text>')
         ty = y + HDR + 18
         for s in subs:
-            self.raw(f'<text class="bs" x="{x + w/2}" y="{ty}" text-anchor="middle">{s}</text>')
+            self.raw(f'<text class="bs" x="{x + w/2}" y="{ty}" text-anchor="middle" fill="#57506A" '
+                     f'font-size="10.5" font-family="{SANS}">{s}</text>')
             ty += 16
         if note:
-            self.raw(f'<text class="bn" x="{x + w/2}" y="{y + h - 8}" text-anchor="middle">{note}</text>')
+            self.raw(f'<text class="bn" x="{x + w/2}" y="{y + h - 8}" text-anchor="middle" fill="#8B84A0" '
+                     f'font-size="9.5" font-style="italic" font-family="{SANS}">{note}</text>')
 
     def chip(self, x, y, w, h, text, role="app"):
         fits(text, w - 14, 10.5, mono=True, ctx=f"chip '{text}'")
-        self.raw(f'<g filter="url(#ds)"><rect class="ch-{role}" x="{x}" y="{y}" width="{w}" height="{h}" rx="7"/></g>')
-        self.raw(f'<text class="ct" x="{x + w/2}" y="{y + h/2 + 4}" text-anchor="middle">{text}</text>')
+        r = ROLES[role]
+        self.raw(f'<rect class="ch-{role}" x="{x}" y="{y}" width="{w}" height="{h}" rx="7" '
+                 f'fill="{r[1]}" stroke="{r[2]}" stroke-width="1.2"/>')
+        self.raw(f'<text class="ct" x="{x + w/2}" y="{y + h/2 + 4}" text-anchor="middle" fill="#3D3560" '
+                 f'font-size="10.5" font-family="{MONO}">{text}</text>')
 
     def arrow(self, d, label=None, lx=None, ly=None, danger=False, dashed=False, cls=None):
-        k = "ar-dg" if danger else (cls or "ar")
+        if danger:
+            stroke, width, marker = "#DC2626", 2.4, "mkd"
+        else:
+            stroke, width, marker = "#7C8797", 2.0, "mk"
         dash = ' stroke-dasharray="6 4"' if dashed else ""
-        self.raw(f'<path class="{k}"{dash} d="{d}" marker-end="url(#{ "mkd" if danger else "mk" })"/>')
+        k = "ar-dg" if danger else (cls or "ar")
+        self.raw(f'<path class="{k}" d="{d}" fill="none" stroke="{stroke}" stroke-width="{width}"{dash} marker-end="url(#{marker})"/>')
         if label:
             w = text_w(label, 10.5) + 12
             if lx is None or ly is None:
                 raise ValueError("label needs lx/ly")
-            self.raw(f'<rect class="halo" x="{lx - w/2}" y="{ly - 9}" width="{w}" height="15" rx="4"/>')
-            self.raw(f'<text class="al" x="{lx}" y="{ly + 4}" text-anchor="middle">{label}</text>')
+            fill = "#DC2626" if danger else "#55607A"
+            cls2 = "al-dg" if danger else "al"
+            self.raw(f'<rect class="halo" x="{lx - w/2}" y="{ly - 9}" width="{w}" height="15" rx="4" '
+                     f'fill="#FFFFFF" fill-opacity="0.9"/>')
+            self.raw(f'<text class="{cls2}" x="{lx}" y="{ly + 4}" text-anchor="middle" fill="{fill}" '
+                     f'font-size="10.5" font-family="{SANS}">{label}</text>')
 
     def plain_text(self, x, y, s, size=10.5, anchor="middle", cls="bs", mono=False, color=None):
         w = text_w(s, size, mono=mono)
         if anchor == "middle":
             assert x - w/2 >= 0 and x + w/2 <= self.w, \
                 f"TEXT OFF-CANVAS: '{s}' at x={x} ~{w:.0f}px wide (canvas {self.w})"
-        style = f"font-size:{size}px;"
-        if mono:
-            style += f"font-family:{MONO};"
-        if color:
-            style += f"fill:{color};"
-        self.raw(f'<text class="{cls}" x="{x}" y="{y}" text-anchor="{anchor}" style="{style}">{s}</text>')
+        fill = color or ("#57506A" if cls == "bs" else "#55607A")
+        fam = MONO if mono else SANS
+        self.raw(f'<text class="{cls}" x="{x}" y="{y}" text-anchor="{anchor}" fill="{fill}" '
+                 f'font-size="{size}" font-family="{fam}">{s}</text>')
 
     def blocked(self, x1, y1, x2, y2, label, lx, ly):
-        self.raw(f'<line class="ar-dg" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>')
-        self.raw(f'<line class="ar-dg" x1="{x1}" y1="{y2}" x2="{x2}" y2="{y1}"/>')
-        self.raw(f'<rect class="halo" x="{lx - 42}" y="{ly - 9}" width="84" height="15" rx="4"/>')
-        self.raw(f'<text class="al-dg" x="{lx}" y="{ly + 4}" text-anchor="middle">{label}</text>')
+        self.raw(f'<line class="ar-dg" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#DC2626" stroke-width="2.4"/>')
+        self.raw(f'<line class="ar-dg" x1="{x1}" y1="{y2}" x2="{x2}" y2="{y1}" stroke="#DC2626" stroke-width="2.4"/>')
+        self.raw(f'<rect class="halo" x="{lx - 42}" y="{ly - 9}" width="84" height="15" rx="4" '
+                 f'fill="#FFFFFF" fill-opacity="0.9"/>')
+        self.raw(f'<text class="al-dg" x="{lx}" y="{ly + 4}" text-anchor="middle" fill="#DC2626" '
+                 f'font-weight="600" font-size="10.5" font-family="{SANS}">{label}</text>')
 
     def render(self):
-        style = ["<style>", f".bt {{ fill: #FFFFFF; font-weight: 600; font-family: {SANS}; }}",
-                 f".bs {{ fill: #57506A; font-family: {SANS}; font-size: 10.5px; }}",
-                 f".bn {{ fill: #8B84A0; font-family: {SANS}; font-size: 9.5px; font-style: italic; }}",
-                 f".ct {{ fill: #3D3560; font-family: {MONO}; font-size: 10.5px; }}",
-                 f".al {{ fill: #55607A; font-family: {SANS}; font-size: 10.5px; }}",
-                 ".al-dg { fill: #DC2626; font-weight: 600; font-family: ui-sans-serif, -apple-system, sans-serif; font-size: 10.5px; }",
-                 ".halo { fill: rgba(255,255,255,0.9); }",
-                 ".ar { stroke: #7C8797; stroke-width: 2; fill: none; }",
-                 ".ar-dg { stroke: #DC2626; stroke-width: 2.4; fill: none; }",
-                 ".mk { fill: #7C8797; } .mkd { fill: #DC2626; }"]
+        # <style> carries ONLY dark-mode overrides; light mode is fully encoded in
+        # presentation attributes so the diagrams render even if CSS is stripped.
+        # Mintlify lowercases element tags on deploy, so no camelCase tags are used.
+        d = ["<style>", "@media (prefers-color-scheme: dark) {"]
         for name, r in ROLES.items():
-            style.append(f".bh-{name} {{ fill: {r[0]}; }} .bx-{name} {{ fill: {r[1]}; stroke: {r[2]}; stroke-width: 1.4; }}")
-            style.append(f".zx-{name} {{ fill: {r[1]}; fill-opacity: 0.55; stroke: {r[2]}; stroke-width: 1.4; stroke-dasharray: 7 4; }}")
-            style.append(f".zl-{name} {{ fill: {r[3]}; font-weight: 700; font-size: 10px; letter-spacing: 2px; font-family: {SANS}; }}")
-            style.append(f".ch-{name} {{ fill: {r[1]}; stroke: {r[2]}; stroke-width: 1.2; }}")
-        style.append("@media (prefers-color-scheme: dark) {")
-        style.append(f".bs {{ fill: #B0A6CC; }} .bn {{ fill: #8B84A0; }} .ct {{ fill: #C5BCE8; }} "
-                     f".al {{ fill: #A7B2C9; }} .halo {{ fill: rgba(20,17,31,0.88); }} .ar {{ stroke: #7E8899; }} .mk {{ fill: #7E8899; }}")
-        for name, r in ROLES.items():
-            style.append(f".bh-{name} {{ fill: {r[4]}; }} .bx-{name} {{ fill: {r[5]}; stroke: {r[6]}; }}")
-            style.append(f".zx-{name} {{ fill: {r[5]}; fill-opacity: 0.5; stroke: {r[6]}; }}")
-            style.append(f".zl-{name} {{ fill: {r[7]}; }}")
-            style.append(f".ch-{name} {{ fill: {r[5]}; stroke: {r[6]}; }}")
-        style.append("}")
-        style.append("</style>")
-        defs = ('<defs><filter id="ds" x="-20%" y="-20%" width="140%" height="150%">'
-                 '<feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1A1523" flood-opacity="0.14"/></filter>'
-                 '<marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" '
-                 'orient="auto-start-reverse"><path class="mk" d="M 0 1 L 9 5 L 0 9 z"/></marker>'
-                 '<marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" '
-                 'orient="auto-start-reverse"><path class="mkd" d="M 0 1 L 9 5 L 0 9 z"/></marker></defs>')
+            d.append(f".bh-{name} {{ fill: {r[4]}; }} .bx-{name} {{ fill: {r[5]}; stroke: {r[6]}; }}")
+            d.append(f".zx-{name} {{ fill: {r[5]}; stroke: {r[6]}; }}")
+            d.append(f".zl-{name} {{ fill: {r[7]}; }}")
+            d.append(f".ch-{name} {{ fill: {r[5]}; stroke: {r[6]}; }}")
+        d.append(f".bs {{ fill: #B0A6CC; }} .bn {{ fill: #8B84A0; }} .ct {{ fill: #C5BCE8; }} .al {{ fill: #A7B2C9; }}")
+        d.append(".halo { fill: #14111F; fill-opacity: 0.88; }")
+        d.append(".ar { stroke: #7E8899; } .ar-dg { stroke: #EF5350; } .mk { fill: #7E8899; } .mkd { fill: #EF5350; }")
+        d.append("}")
+        d.append("</style>")
+        defs = ('<defs>'
+                '<marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" '
+                'orient="auto-start-reverse"><path class="mk" fill="#7C8797" d="M 0 1 L 9 5 L 0 9 z"/></marker>'
+                '<marker id="mkd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" '
+                'orient="auto-start-reverse"><path class="mkd" fill="#DC2626" d="M 0 1 L 9 5 L 0 9 z"/></marker>'
+                '</defs>')
         return (f'<svg width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" '
                 f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{self.aria}">\n'
-                + "\n".join(style) + "\n" + defs + "\n" + "\n".join(self.parts) + "\n</svg>\n")
+                + "\n".join(d) + "\n" + defs + "\n" + "\n".join(self.parts) + "\n</svg>\n")
+
 
 
 def _rtop(x, y, w, h, r):
@@ -286,10 +292,10 @@ def deployment_models():
     s.chip(510, 215, 385, 34, "operated by you", role="gw")
     s.plain_text(700, 285, "you control: network, TLS edge, upgrade timing", 10.5)
     s.plain_text(700, 303, "vendor access only if you grant it", 10.5)
-    s.raw('<rect class="zx-app" x="20" y="350" width="900" height="44" rx="10"/>')
+    r = ROLES["app"]
+    s.raw(f'<rect class="zx-app" x="20" y="350" width="900" height="44" rx="10" fill="{r[1]}" fill-opacity="0.55" stroke="{r[2]}" stroke-width="1.4" stroke-dasharray="7 4"/>')
     fits("single-tenant either way · same artifacts · same configuration · same license check", 880, 11.5, ctx="models strip")
-    s.raw('<text class="zl-app" x="470" y="377" text-anchor="middle" '
-          'style="font-size:11.5px;letter-spacing:0">single-tenant either way · same artifacts · same configuration · same license check</text>')
+    s.raw(f'<text class="zl-app" x="470" y="377" text-anchor="middle" fill="{r[3]}" font-weight="700" font-size="11.5" font-family="{SANS}">single-tenant either way · same artifacts · same configuration · same license check</text>')
     save(s, "deployment-models.svg")
 
 
