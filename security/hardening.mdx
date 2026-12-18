@@ -9,50 +9,61 @@ Work through it top to bottom. Every item links to the page with the detail, and
 
 ## Network
 
-<Check>Terminate TLS in front of both the frontend (`:8080`) and the API (`:8443`). The containers themselves speak plain HTTP. See [self-hosted deployment](/deployment/self-hosted/install).</Check>
-<Check>Restrict `APP_CORS_ALLOWED_ORIGINS` to your frontend origin, never `*`.</Check>
-<Check>Firewall the instance to its dependencies: inbound only from your proxy, outbound only to MongoDB, Redis, and the destinations you have configured.</Check>
-<Check>Run MongoDB and Redis on a private network, unreachable from outside the deployment.</Check>
-<Check>Apply per-scope IP restrictions so local, SSO, service-account, and break-glass logins succeed only from approved networks.</Check>
-<Check>Enable vault network ACLs so secret reads originate only from approved IP ranges; see [vault access control](/secrets/vault-access-control).</Check>
+1. **Terminate TLS at the edge** for both the frontend (`:8080`) and the API (`:8443`). The containers themselves speak plain HTTP. See [self-hosted deployment](/deployment/self-hosted/install).
+2. **Restrict `APP_CORS_ALLOWED_ORIGINS`** to your frontend origin, never `*`.
+3. **Firewall the instance to its dependencies**: inbound only from your proxy, outbound only to MongoDB, Redis, and the destinations you have configured.
+4. **Run MongoDB and Redis on a private network**, unreachable from outside the deployment.
+5. **Apply per-scope IP restrictions** so local, SSO, service-account, and break-glass logins succeed only from approved networks.
+6. **Enable vault network ACLs** so secret reads originate only from approved IP ranges. See [vault access control](/secrets/vault-access-control).
 
 ## Transport to dependencies
 
-<Check>Enable Redis TLS (`REDIS_USE_SSL=true`) and set certificate verification to `required` (`REDIS_SSL_CERT_REQS=required`); the default is encrypted-but-unverified.</Check>
-<Check>Enable MongoDB TLS, and leave `MONGO_TLS_ALLOW_INVALID_CERTIFICATES` unset.</Check>
-<Check>In split-trust environments, point `TLS_CA_BUNDLE` at a single concatenated PEM holding both trust anchors; it fans out to every outbound TLS library. See [configuration parameters](/deployment/self-hosted/config-parameters).</Check>
+1. **Enable Redis TLS** (`REDIS_USE_SSL=true`) and set certificate verification to `required` (`REDIS_SSL_CERT_REQS=required`).
+2. **Enable MongoDB TLS**, and leave `MONGO_TLS_ALLOW_INVALID_CERTIFICATES` unset.
+3. **Set `TLS_CA_BUNDLE`** when your environment needs a custom trust anchor; it fans out to every outbound TLS library. See [egress HTTP](/platform/egress-http).
+
+<Warning>
+Redis TLS is encrypted-but-unverified by default: `REDIS_SSL_CERT_REQS` ships as `none`, so the connection is encrypted but the server certificate is not checked. Set it to `required` explicitly in production.
+</Warning>
+
+<Info>
+In split-trust environments, point `TLS_CA_BUNDLE` at a single concatenated PEM holding both trust anchors (for example, an egress-inspection CA plus your internal CA). Explicitly set target variables such as `MONGO_TLS_CA_FILE` are never overwritten, which is what makes the split work. See [egress HTTP](/platform/egress-http).
+</Info>
 
 ## Authentication
 
-<Check>Enforce [MFA](/access/mfa) in Strict mode, or at minimum require it for every user holding an admin role.</Check>
-<Check>Tighten the [password policy](/access/password-policy) above the installed defaults for your instance.</Check>
-<Check>Keep login lockout active to stop brute-force attempts against accounts.</Check>
-<Check>Set session lifetimes and concurrency limits that match your risk posture: short enough to limit a stolen session, long enough to operate. See [session management](/access/session-management).</Check>
-<Check>Keep the break-glass user list minimal, and review break-glass sign-ins in the events view.</Check>
+1. **Enforce [MFA](/access/mfa) in Strict mode**, or at minimum require it for every user holding an admin role.
+2. **Tighten the [password policy](/access/password-policy)** above the installed defaults for your instance.
+3. **Keep login lockout active** to stop brute-force attempts against accounts.
+4. **Set session lifetimes and concurrency limits** that match your risk posture: short enough to limit a stolen session, long enough to operate. See [session management](/access/session-management).
+5. **Keep the break-glass user list minimal**, and review break-glass sign-ins in the events view.
 
 ## Secrets hygiene
 
-<Check>Give each [service account](/access/service-accounts) the narrowest permission set that works: one per integration, never one shared.</Check>
-<Check>Rotate service-account client secrets before they expire.</Check>
-<Check>Enable response wrapping on high-value vaults so secret reads return single-use tokens rather than plaintext.</Check>
-<Check>Review vault access logs regularly; default retention is 30 days, so review on a shorter cadence than the retention. See [audit and compliance](/security/audit-compliance).</Check>
+1. **Give each [service account](/access/service-accounts) the narrowest permission set that works**: one per integration, never one shared.
+2. **Rotate service-account client secrets** before they expire.
+3. **Enable response wrapping on high-value vaults** so secret reads return single-use tokens rather than plaintext.
+4. **Review vault access logs regularly**; default retention is 30 days, so review on a shorter cadence than the retention. See [audit and compliance](/security/audit-compliance).
 
 ## Configuration
 
-<Check>Keep the Swagger UI flag (`FLAG_SWAGGER_ENABLE`) off in production; the product warns at boot when production and Swagger are combined.</Check>
-<Check>Keep `SENTRY_SEND_DEFAULT_PII` at `false`. Error reporting does not need PII to be useful.</Check>
-<Check>Review the read-only system-settings view in [Diagnostics](/system/diagnostics) periodically, and treat any boot warning as a finding.</Check>
+1. **Keep the Swagger UI flag (`FLAG_SWAGGER_ENABLE`) off in production.** The product warns at boot when production and Swagger are combined.
+2. **Keep `SENTRY_SEND_DEFAULT_PII` at `false`.** Error reporting does not need PII to be useful.
+3. **Review the effective-configuration view in [Diagnostics](/system/diagnostics) periodically**, and treat any boot warning as a finding.
 
 ## Operations
 
-<Check>Back up MongoDB on a schedule, and protect the backups with the same care as the live database. See [backup and restore](/deployment/self-hosted/backup-restore).</Check>
-<Check>Apply [upgrades](/deployment/self-hosted/upgrades) promptly; running the current release is itself a security control, and version currency is visible in Diagnostics.</Check>
-<Check>Monitor `GET /api/v1/health` and `GET /api/ready` so a degraded dependency becomes an alert, not a discovery.</Check>
+1. **Back up MongoDB on a schedule**, and apply [upgrades](/deployment/self-hosted/upgrades) promptly; running the current release is itself a security control, and version currency is visible in Diagnostics.
+2. **Monitor `GET /api/v1/health` and `GET /api/ready`** so a degraded dependency becomes an alert, not a discovery.
+
+<Warning>
+Protect backups with the same care as the live database. For vaults on **local** protection keys the master key lives in MongoDB itself, so a stolen backup can decrypt those secrets. See [backup and restore](/deployment/self-hosted/backup-restore).
+</Warning>
 
 ## Platform
 
-<Check>Keep the container host OS and Docker Engine patched on your cadence.</Check>
-<Check>Run the containers as shipped (minimal images that do not run as root) and do not bake configuration or secrets into custom rebuilds.</Check>
+1. **Keep the container host OS and Docker Engine patched** on your cadence.
+2. **Run the containers as shipped** (minimal images that do not run as root), and do not bake configuration or secrets into custom rebuilds.
 
 <CardGroup cols={2}>
   <Card title="Configuration parameters" icon="sliders" href="/deployment/self-hosted/config-parameters">
